@@ -143,3 +143,122 @@
  .rekap-grade-page .rekap-save .btn { width:100%; }
  .rekap-grade-page .rekap-weights form > strong { flex-basis:100%; }
 }
+
+/* Spreadsheet presentation; form fields and score calculation are unchanged. */
+.rekap-grade-page{--rk-blue:#196b49;--rk-ink:#2d414d;--rk-line:#cdd4da;background:#f3f5f6}
+.rekap-grade-page .nm-card{border-radius:5px;box-shadow:none;background:#fff}
+.rekap-grade-page .rekap-title-icon{background:#196b49;border-radius:5px}
+.rekap-grade-page .top-navbar h1{color:#243d4b}
+.rekap-grade-page .top-navbar>a{color:#196b49;background:#f1f7f3;border-color:#bdcfc4;border-radius:4px;font-size:13px}
+.rekap-grade-page .rekap-class-picker{border-left:3px solid #196b49;padding:15px 18px!important}
+.rekap-grade-page .rekap-class-picker .form-label>i{color:#196b49}
+.rekap-grade-page .form-select{background-color:#fff;border-color:#bfc9d0;border-radius:4px;min-height:42px}
+.rekap-grade-page .rekap-settings details{border-radius:4px;padding:11px 14px!important}
+.rekap-grade-page .rekap-guide,.rekap-grade-page .rekap-weights{color:#3e5665}
+.rekap-grade-page .rekap-section-icon{background:#edf1f3!important;color:#526976!important;border-radius:4px}
+.rekap-grade-page .rekap-weight-total{background:#eaf3ed;color:#196b49;border-radius:3px}
+.rekap-grade-page .rekap-actions{padding:10px 12px;background:#fff;border:1px solid var(--rk-line);border-radius:5px;gap:10px;margin-bottom:14px}
+.rekap-grade-page .rekap-actions .btn{background:#fff;border-color:#c7d1d7;color:#3d5969;border-radius:4px;min-height:38px;font-size:12px}
+.rekap-grade-page .rekap-actions .rekap-import-action{background:#edf6f0;color:#196b49;border-color:#b9d3c3}
+.rekap-grade-page .rekap-table-heading{padding:14px 18px;background:#fff;gap:10px}
+.rekap-grade-page .rekap-table-heading h2{font-size:15px;color:#293f4d}
+.rekap-grade-page .rekap-table-icon{background:#edf4ef;color:#196b49;border-radius:4px}
+.rekap-grade-page .rekap-table-help{color:#4f6573}
+.rekap-grade-page .rekap-scroll-hint{color:#4d6978;font-size:12px}
+.rekap-grade-page .rekap-table-scroll{max-height:600px;max-height:65dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a9b7bf #f0f2f4}
+.rekap-grade-page .rekap-results .table{border-collapse:separate;border-spacing:0;table-layout:auto;font-size:13px;--bs-table-border-color:#cdd4da}
+.rekap-grade-page .rekap-results .table :is(th,td){border:0;border-right:1px solid #cdd4da;border-bottom:1px solid #cdd4da;background-clip:padding-box}
+.rekap-grade-page .rekap-results .table thead th{position:sticky;top:0;z-index:3;background:#e9edef;color:#354c5a;min-width:135px;padding:11px 10px;text-align:center;line-height:1.5;box-shadow:0 1px 0 #bfc9cf}
+.rekap-grade-page .rekap-results .table thead th:first-child{left:0;z-index:5;width:230px;min-width:200px;text-align:left;padding-left:16px;background:#e9edef}
+.rekap-grade-page .rekap-results .rekap-student{left:0;z-index:2;width:230px;min-width:200px;max-width:260px;padding:12px 16px;background:#fff;line-height:1.6;font-size:13px;font-weight:600}
+.rekap-grade-page .rekap-results .table td{min-width:135px;padding:8px 10px;text-align:center}
+.rekap-grade-page .rekap-results tbody tr:nth-child(even)>*{background-color:#f8fafb}
+.rekap-grade-page .rekap-results tbody tr:hover>*{background-color:#eff7f2}
+.rekap-grade-page .rekap-results .nm-score{width:100%;max-width:108px;min-height:34px;margin-inline:auto;border:1px solid transparent;border-radius:0;background:transparent;color:#263f4e;box-shadow:none;font-size:14px;font-weight:500;text-align:center;font-variant-numeric:tabular-nums}
+.rekap-grade-page td:has(.score-source[value="manual"]) .score-input{background:#fff;border-color:#bdc9d0}
+.rekap-grade-page .rekap-results .score-input:disabled{background:#edf2f0;border-color:transparent;color:#3f6253;opacity:1}
+.rekap-grade-page .rekap-results .score-input:focus{border-color:#196b49;outline:2px solid #196b49;outline-offset:-1px;background:#fff;box-shadow:none}
+.rekap-grade-page .rekap-results .score-label{display:block;width:auto;margin:4px 0 0;padding:0;background:none!important;color:#536a60!important;font-size:10px;border-radius:0;line-height:1.4}
+.rekap-grade-page .rekap-results td:has(.score-source[value="manual"]) .score-label{color:#756334!important}
+.rekap-grade-page .score-label::before{display:none}
+.rekap-grade-page .score-toggle{margin:0 auto;padding:3px 0;min-height:30px;white-space:normal;line-height:1.4;text-align:center;font-size:11px;color:#196b49}
+.rekap-grade-page .rekap-results .table thead .rekap-final-heading{position:sticky;right:0;z-index:4;background:#deece3;color:#235b40;min-width:145px;box-shadow:-1px 0 0 #bfcfc5,0 1px 0 #bfc9cf}
+.rekap-grade-page .rekap-results .rekap-final{position:sticky;right:0;z-index:2;min-width:145px;background:#f0f7f2;box-shadow:-1px 0 0 #c4d4ca}
+.rekap-grade-page .rekap-results tbody tr:nth-child(even)>.rekap-final{background:#eaf3ed}
+.rekap-grade-page .rekap-results tbody tr:hover>.rekap-final{background:#e0efe5}
+.rekap-grade-page .rekap-final strong{padding:0;background:none;border-radius:0;color:#235b40;font-size:14px;line-height:1.6;min-width:0}
+.rekap-grade-page .rekap-save{padding:12px 18px!important;background:#f7f9f8;border-top-color:#cdd4da!important}
+.rekap-grade-page .rekap-save .btn{border-radius:4px;min-height:42px;font-size:13px}
+.rekap-grade-page .btn-primary:hover{background:#135438;border-color:#135438}
+.rekap-grade-page .rekap-component-table{border-collapse:separate;border-spacing:0}
+.rekap-grade-page .rekap-component-table :is(th,td){border-right:1px solid #d2d9de;border-bottom:1px solid #d2d9de;padding:10px 12px}
+.rekap-grade-page .rekap-component-table thead th{background:#edf0f2;color:#405765}
+@media(max-width:767.98px){
+.rekap-grade-page .rekap-results .rekap-student,.rekap-grade-page .rekap-results .table thead th:first-child{width:135px;min-width:135px;max-width:155px;padding:10px;font-size:12px}
+.rekap-grade-page .rekap-results .table td,.rekap-grade-page .rekap-results .table thead th:not(:first-child){min-width:125px;padding:8px}
+.rekap-grade-page .rekap-results .table thead .rekap-final-heading,.rekap-grade-page .rekap-results .rekap-final{position:static;min-width:130px}
+.rekap-grade-page .rekap-table-scroll{max-height:62dvh}
+.rekap-grade-page .rekap-actions{padding:10px}
+.rekap-grade-page .rekap-table-heading{padding:13px}
+.rekap-grade-page .rekap-save-note{font-size:12px}
+}
+
+/* Keep scores and icons on one line; only remedial needs a second line. */
+.rekap-grade-page .rekap-results .table td{vertical-align:top}
+.rekap-score-cell{display:grid;grid-template-columns:minmax(48px,1fr) 12px 26px;grid-template-rows:32px auto;align-items:center;justify-items:center;gap:2px 4px;min-width:0;max-width:132px;margin-inline:auto}
+.rekap-score-cell>.score-input{grid-row:1;grid-column:1}
+.rekap-score-cell>.rekap-remedial{grid-row:2;grid-column:1 / -1}
+.rekap-grade-page .rekap-score-cell>.score-label{grid-row:1;grid-column:2;margin:0!important}
+.rekap-grade-page .rekap-score-cell>.score-toggle{grid-row:1;grid-column:3;margin:0;padding:0;max-width:100%}
+.rekap-grade-page .rekap-remedial{display:block;color:#bd2424!important;font-size:11px;font-weight:650;line-height:18px}
+.rekap-grade-page .rekap-remedial[hidden]{display:none!important}
+.rekap-final-value{display:grid;grid-template-rows:32px auto;justify-items:center;align-items:center;gap:2px}
+.rekap-grade-page .rekap-final-value>strong{grid-row:1}
+.rekap-grade-page .rekap-final-value>.rekap-remedial{grid-row:2}
+
+/* Icons retain the existing manual/automatic controls and accessible labels. */
+.rekap-grade-page .rekap-score-cell>.score-label{font-size:0!important;line-height:16px}
+.rekap-grade-page .rekap-score-cell>.score-label::before{content:'\f0e7';display:inline-block;font-family:'Font Awesome 6 Free';font-weight:900;font-size:11px;width:auto;height:auto;margin:0;border-radius:0;background:none;color:#4d7561;vertical-align:baseline}
+.rekap-grade-page .rekap-score-cell:has(.score-source[value="manual"])>.score-label::before{content:'\f303';color:#8a651f}
+.rekap-grade-page .rekap-score-cell>.score-toggle{display:inline-grid;place-items:center;width:26px;height:28px;min-height:28px;font-size:0!important;padding:0;border:1px solid #c8d8ce;border-radius:4px;background:#fff;color:#196b49;text-decoration:none}
+.rekap-grade-page .rekap-score-cell>.score-toggle::before{content:'\f303';font-family:'Font Awesome 6 Free';font-weight:900;font-size:13px;line-height:1}
+.rekap-grade-page .rekap-score-cell>.score-toggle[aria-pressed="true"]::before{content:'\f0e2'}
+.rekap-grade-page .rekap-score-cell>.score-toggle:hover{background:#e4f1e8;border-color:#86b396;text-decoration:none}
+
+/* Compact worksheet dimensions, including the save toolbar. */
+.rekap-grade-page .rekap-results .table thead th{padding:8px 9px;min-width:118px;font-size:12px}
+.rekap-grade-page .rekap-results .table td{padding:7px 8px;min-width:118px}
+.rekap-grade-page .rekap-results .rekap-student,.rekap-grade-page .rekap-results .table thead th:first-child{width:180px;min-width:160px;max-width:220px;padding:8px 12px}
+.rekap-grade-page .rekap-results .rekap-score-cell>.score-input{min-height:32px;height:32px;padding:4px 3px;max-width:82px;font-size:13px}
+.rekap-grade-page .rekap-results .table thead .rekap-final-heading,.rekap-grade-page .rekap-results .rekap-final{min-width:110px}
+.rekap-grade-page .rekap-table-heading{padding:10px 14px}
+.rekap-grade-page .rekap-save{padding:9px 14px!important}
+.rekap-grade-page .rekap-save .btn{min-height:36px;padding:7px 13px}
+@media(max-width:767.98px){.rekap-grade-page .rekap-results .rekap-student,.rekap-grade-page .rekap-results .table thead th:first-child{width:125px;min-width:125px;max-width:145px;padding:8px}.rekap-grade-page .rekap-results .table td,.rekap-grade-page .rekap-results .table thead th:not(:first-child){min-width:118px;padding:7px}}
+
+/* Remedial applies to the final-score display only. */
+.rekap-grade-page .rekap-score-cell>.rekap-remedial{display:none!important}
+
+/* Batik header and restrained color accents for the teacher worksheet. */
+.rekap-grade-page .top-navbar{background-color:#244da5;background-image:linear-gradient(110deg,rgba(23,37,84,.94),rgba(29,78,216,.82) 58%,rgba(59,130,246,.65)),url('../img/batikjb.webp');background-size:cover;background-position:center;background-repeat:no-repeat;border-bottom:1px solid #3158a0;color:#fff}
+.rekap-grade-page .top-navbar h1{color:#fff}
+.rekap-grade-page .top-navbar small{color:#e3ecff!important}
+.rekap-grade-page .rekap-title-icon{background:#ffffff1c;border:1px solid #ffffff42;color:#fff}
+.rekap-grade-page .top-navbar>a{background:#fff;color:#24477a;border-color:#fff;font-weight:600}
+.rekap-grade-page .top-navbar>a:hover{background:#eef4ff;color:#183660}
+.rekap-grade-page .top-navbar>[data-install-pwa]{color:#fff;border-color:#ffffff70;background:#ffffff15}
+.rekap-grade-page .rekap-class-picker{background:linear-gradient(110deg,#f0f8f3,#fff 65%);border-left-color:#218352}
+.rekap-grade-page .rekap-settings .rekap-guide{background:#fffaf0;border-color:#e8d9b7;color:#76551e}
+.rekap-grade-page .rekap-settings .rekap-weights{background:#f5f2fc;border-color:#d9d1ed;color:#61478c}
+.rekap-grade-page .rekap-guide .rekap-section-icon{background:#fff0c7!important;color:#936b22!important}
+.rekap-grade-page .rekap-weights .rekap-section-icon{background:#eae2fa!important;color:#73509f!important}
+.rekap-grade-page .rekap-weight-total{background:#e4efe7;color:#23643e}
+.rekap-grade-page .rekap-actions .rekap-task-action{background:#edf4ff;color:#2e5c93;border-color:#c6d8ef}
+.rekap-grade-page .rekap-actions .rekap-exam-action{background:#f3edfb;color:#725099;border-color:#ddceee}
+.rekap-grade-page .rekap-actions .rekap-import-action{background:#eaf6ef;color:#236b47;border-color:#bfdcc9}
+.rekap-grade-page .rekap-actions .rekap-download-action{background:#fff5e8;color:#92601e;border-color:#ecd5b2}
+.rekap-grade-page .rekap-table-heading{background:linear-gradient(90deg,#eff7f2,#fff 65%)}
+.rekap-grade-page .rekap-results .table thead th{background:#eaf0f5;color:#354f65}
+.rekap-grade-page .rekap-results .table thead th:first-child{background:#eaf0f5}
+.rekap-grade-page .rekap-results .table thead .rekap-final-heading{background:#dceee2;color:#246040}
+.rekap-grade-page .rekap-save{background:#f0f6f2}

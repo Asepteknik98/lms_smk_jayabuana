@@ -316,3 +316,217 @@ Hasil cetak rapor siswa mencantumkan peringkat kelas pada halaman pertama.
 Cetak individual tetap membandingkan dengan seluruh kelas, bukan hanya siswa
 yang dibuka. Nilai dan peringkat dibaca dalam satu transaksi yang konsisten.
 Laporan peringkat kelas dicetak terpisah dari dua halaman F4 rapor siswa.
+
+## Tahap 3: peringkat berdasarkan tiga kriteria
+
+Aturan ini menggantikan peringkat berdasarkan rata-rata pada bagian sebelumnya.
+Dalam kelas, tahun ajaran, semester, dan jenis rapor yang sama, urutan mengikuti
+jumlah nilai akhir tertinggi, persentase kehadiran tertinggi, lalu jumlah
+ekstrakurikuler berbeda terbanyak. Ketiga kriteria sama menghasilkan peringkat
+bersama dengan urutan kompetisi, misalnya 1, 2, 2, 4. Mulok otomatis tidak
+menambahkan kembali nilai mata pelajaran sumber.
+
+Nilai mapel yang masih terhubung ke pengajaran dibaca dari rekap terbaru saat
+peringkat dimuat; mapel arsip tanpa tautan memakai nilai rapor tersimpan.
+Kehadiran mengikuti rekap guru: Hadir dibagi seluruh sesi Ditutup pada kelas,
+tahun ajaran, dan semester tersebut. PKL tersimpan sebagai Hadir; Sakit, Izin,
+Alpa, dan sesi ditutup tanpa check-in tidak menambah Hadir. Sesi terbuka tidak
+dihitung. Tanpa sesi ditutup hasilnya 0%. Absensi manual dalam dokumen rapor
+bukan sumber persentase ini karena tidak mencatat total sesi maupun Hadir.
+
+Ekstrakurikuler dihitung dari kegiatan pada rapor dengan grade A–D terisi;
+normalisasi nama mencegah penghitungan ganda (misalnya OSIS dan Osis).
+Kolom template dengan grade kosong tidak dianggap keikutsertaan. Perbandingan
+kehadiran memakai rasio asli, bukan persentase tampilan yang dibulatkan.
+Rekap wali kelas menampilkan jumlah nilai, persentase beserta jumlah sesi,
+dan jumlah kegiatan. Peringkat pada rapor individual dan cetak kelas memakai
+aturan yang sama. Tidak ada penyimpanan peringkat atau migrasi database baru.
+
+Validasi: 50 pengujian lulus untuk peringkat, pembaruan nilai sumber, Mulok,
+cetak per siswa/kelas, tata letak Chrome, dan regresi alur rapor. Pengujian
+database menggunakan tabel sementara tanpa mengubah data siswa asli.
+
+## Tahap 4: catatan pribadi dan catatan umum kelas
+
+Migrasi tambahan `2026_11_30_rapor_catatan.sql` membuat tabel `rapor_catatan`.
+Migrasi tidak menghapus, menyalin ulang, atau menimpa catatan lama pada `rapor`.
+Pemasangan migrasi ke database aktif dilakukan terpisah. Sebelum tabel tersedia,
+rapor tetap membaca catatan lama dan halaman catatan memberi petunjuk migrasi.
+
+Buka Kehadiran & Catatan → Catatan Wali Kelas, lalu pilih Satu Siswa atau
+Seluruh Kelas. Data terpisah berdasarkan kelas, tahun ajaran, dan semester yang
+dipilih pada rapor, berlaku untuk UTS dan UAS pada semester itu. Aplikasi belum
+memiliki penanda semester aktif terpusat; halaman memakai periode rapor yang
+sedang dikerjakan dan menampilkannya secara eksplisit.
+
+`siswa_id=0` menyimpan catatan umum; ID siswa lainnya menyimpan catatan pribadi.
+Catatan pribadi yang terisi didahulukan. Catatan pribadi kosong memakai catatan
+umum kelas. Jika belum ada entri pribadi baru, catatan lama pada rapor tetap
+diperlakukan sebagai catatan pribadi agar dokumen lama tidak kehilangan isi.
+Mengosongkan catatan pribadi melalui halaman baru membuat fallback ke catatan
+kelas, tanpa perlu menghapus data lama. Tidak ada penyalinan otomatis antarsemester.
+
+Guru hanya dapat mengelola kelas dengan penugasan `wali_guru_id` pada
+`rapor_administrasi` di semester/tahun yang sama; admin dapat mengelola seluruh
+kelas. Validasi dilakukan kembali saat simpan, termasuk keanggotaan siswa,
+CSRF, versi catatan, dan kunci UTS/UAS. Catatan kelas dan pribadi disimpan
+independen. Impor Excel tetap mengubah catatan pribadi saja dan memakai validasi
+penugasan yang sama. Pratinjau/cetak/PDF memakai catatan yang sudah diselesaikan
+dengan aturan prioritas tersebut tanpa mengubah salinan rapor.
+
+## Penugasan rapor oleh admin
+
+Seluruh akses guru ke rapor sekarang mengikuti `rapor_administrasi.wali_guru_id`
+untuk kombinasi kelas, tahun ajaran, semester, dan jenis UTS/UAS. Tidak ada tabel
+atau migrasi tambahan. Admin membuka Rapor Siswa, memilih periode/jenis/kelas,
+lalu memilih **Guru yang ditugaskan** dan menyimpan penugasan. Guru penanggung
+jawab UTS dan UAS boleh berbeda. Nilai 0 mencabut penugasan untuk kombinasi itu.
+Satu guru dapat menangani beberapa kelas atau periode melalui penugasan terpisah.
+
+Dropdown guru hanya memuat tahun, semester, jenis, dan kelas yang ditugaskan.
+Mengubah tahun/semester memperbarui pilihan berikutnya dan menghapus pilihan
+siswa lama. Jika belum ditugaskan, halaman menampilkan petunjuk menghubungi admin.
+Nama wali kelas pada rapor mengikuti guru yang ditugaskan, tanpa memberi guru
+hak mengubah penugasan itu sendiri. Admin tetap dapat mengelola seluruh kelas.
+
+Pembatasan diperiksa di server saat membuka rapor per siswa, membuat/menyimpan
+rapor kelas, mengisi kehadiran/eskul/catatan, mengimpor Excel, mengatur judul,
+membuka peringkat, dan mencetak per siswa/satu kelas/PDF. Menebak ID atau mengubah
+parameter URL/POST tidak memberikan akses ke kelas atau jenis rapor lain.
+Pencabutan atau pemindahan penugasan langsung berlaku, termasuk pada formulir
+yang sudah dibuka. Pemeriksaan simpan diserialisasikan dengan perubahan admin
+melalui kunci baris kelas dan penugasan. Kunci rapor yang sudah ada tetap berlaku.
+
+Catatan tetap tersimpan per semester sesuai rancangan sebelumnya dan digunakan
+pada UTS/UAS semester itu; halaman catatan kini juga membawa jenis rapor asal
+untuk memeriksa penugasan. Mengubah catatan bersama tetap memerlukan semua rapor
+pada semester itu tidak terkunci. Data rapor lama tidak dipindahkan atau dihapus.
+
+Uji khusus: `node --test tests/rapor-assignment.test.cjs` mencakup pilihan guru,
+akses URL langsung, layanan simpan/impor/cetak, penugasan UTS/UAS yang berbeda,
+pencabutan penugasan, dan perubahan dropdown di Chrome. Semua data uji baru
+menggunakan tabel sementara per koneksi.
+
+Berkas pada perubahan penugasan:
+
+- Akses baru: `includes/rapor_access.php`, `includes/rapor_assignment_notice.php`.
+- Admin: `includes/rapor_administrasi.php`, `includes/rapor_admin_page.php`,
+  `includes/rapor_admin_settings_view.php`.
+- Pengisian: `includes/rapor.php`, `includes/rapor_page.php`,
+  `includes/rapor_batch.php`, `includes/rapor_batch_view.php`,
+  `includes/rapor_identity_fields.php`, `assets/js/rapor-picker.js`.
+- Cetak/peringkat: `includes/rapor_print_data.php`,
+  `includes/rapor_print_page.php`, `includes/rapor_ranking.php`,
+  `includes/rapor_ranking_page.php`.
+- Judul: `includes/rapor_judul.php`, `includes/rapor_judul_page.php`.
+- Impor/catatan: `includes/rapor_attendance_import.php`,
+  `includes/rapor_attendance_import_page.php`, `includes/rapor_catatan.php`,
+  `includes/rapor_catatan_page.php`.
+- Uji: `tests/rapor-assignment.test.cjs`,
+  `tests/rapor-attendance-import.test.cjs`, `tests/rapor-ranking.test.cjs`.
+- Dokumentasi: `database/README_rapor.md`.
+
+Hasil verifikasi penugasan: 79 pengujian lulus; 20 berkas PHP dan JavaScript
+pemilih kelas lolos pemeriksaan sintaks. Tidak diperlukan migrasi database baru.
+
+## Simpan otomatis rapor
+
+Pada halaman pengisian kelas/per siswa dan Catatan Wali Kelas, perubahan
+disimpan otomatis sekitar satu detik setelah pengguna berhenti mengubah isian.
+Status menampilkan proses simpan, keberhasilan, atau kegagalan dengan tombol
+coba lagi. Pencarian siswa/kegiatan tidak memicu simpan. Tombol Selanjutnya
+menunggu perubahan tersimpan; tidak mengirim simpan kedua untuk isian yang sama.
+Impor Excel tetap memakai pratinjau dan konfirmasi eksplisit sebelum menyimpan.
+
+Pilihan mata pelajaran yang sudah tersimpan tampil kembali pada Siapkan rapor.
+Perubahan pilihan berlaku pada seluruh draf kelas: mapel yang tetap dipilih
+mempertahankan salinan nilainya, mapel baru mengambil sumber rekap, dan mapel
+yang dilepas dihapus dari dokumen rapor. Kehadiran, eskul, dan catatan tetap
+dipertahankan. Pembuatan draf kelas pertama berlangsung tanpa memuat ulang saat
+guru masih mengisi; saat berpindah tahap, halaman diperbarui untuk memuat daftar
+siswa dan ID rapor baru.
+
+Endpoint `guru/rapor_autosave.php` dan `admin/rapor_autosave.php` memakai
+autentikasi, CSRF, penugasan, kunci rapor, transaksi, dan pemeriksaan versi yang
+sama dengan simpan biasa. Perubahan dari halaman lain ditolak jika versi usang.
+ID permintaan dan tanda terima sesi mencegah simpan berulang saat koneksi putus
+setelah server sudah menyimpan. Klien mengantrekan proses simpan dan memperbarui
+versi rapor/ID detail di semua formulir, termasuk saat guru masih mengetik.
+Kegagalan tidak menghapus isian; navigasi/cetak menunggu simpan berhasil dan
+penutupan halaman yang masih memiliki perubahan diberi peringatan browser.
+
+Berkas utama: `includes/rapor_autosave.php`, `includes/rapor_autosave_page.php`,
+`guru/rapor_autosave.php`, `admin/rapor_autosave.php`, `assets/js/rapor-autosave.js`.
+Integrasi: `includes/rapor_batch.php`, `includes/rapor_batch_view.php`,
+`includes/rapor_page.php`, `includes/rapor_catatan_page.php`,
+`assets/js/rapor.js`, `rapor-extra-matrix.js`, `rapor-batch.js`,
+`rapor-wizard.js`, dan `assets/css/rapor-workspace.css`.
+Uji: `tests/rapor-autosave.test.cjs`, `tests/rapor-autosave-browser.test.cjs`,
+dan `tests/fixtures/rapor-autosave-setup.php`. Tidak ada migrasi baru.
+
+
+## Edit peringkat wali kelas (1 Desember 2026)
+
+Terapkan `database/2026_12_01_rapor_peringkat_manual.sql` pada database hosting.
+Migrasi sudah aktif di database lokal. Tabel tambahan tidak mengubah nilai
+atau mengisi peringkat bawaan. Unggah helper `includes/rapor_ranking_manual.php`
+bersama perubahan halaman peringkat, helper ranking, data/tampilan cetak,
+halaman rapor siswa, dan CSS peringkat.
+
+Pada **Laporan peringkat**, buka **Edit peringkat siswa**, isi peringkat manual
+lalu tekan **Simpan peringkat**. Tautan **Edit peringkat kelas** tersedia pada
+profil rapor tersimpan. Kosongkan isian untuk kembali ke otomatis. Angka
+manual harus 1 sampai jumlah peserta kelas/arsip periode tersebut. Peringkat
+sama diperbolehkan; mengedit satu siswa tidak menggeser siswa lain.
+
+Hanya admin aktif atau wali kelas aktif yang ditugaskan untuk kelas, tahun,
+semester, dan jenis UTS/UAS yang tepat dapat mengedit. Rapor terkunci harus
+dibuka dahulu, termasuk untuk admin. Penyimpanan kelas memakai transaksi,
+CSRF, pemeriksaan versi, serta riwayat perubahan. Nilai rapor tetap utuh.
+
+Peringkat otomatis tetap dihitung sebagai acuan. Peringkat manual tetap
+berlaku saat nilai berubah dan dipakai pada laporan, profil, cetak siswa dan
+cetak kelas. Baris peringkat selalu muncul di bawah rata-rata. Peringkat
+1-10 ditampilkan; peringkat kosong atau di atas 10 ditampilkan sebagai `-`,
+termasuk peringkat manual. Kekurangan nilai tetap ditampilkan untuk diperiksa.
+
+Uji: `node --test tests/rapor-ranking-manual.test.cjs
+ tests/rapor-ranking.test.cjs tests/rapor-ranking-top10.test.cjs
+ tests/rapor-ranking-print.test.cjs` (satu baris). Fixture memakai tabel
+sementara pada koneksi terpisah, tanpa mengubah baris sekolah.
+
+
+## Susunan mapel rapor siap cetak per tingkat
+
+Pratinjau/cetak siswa maupun kelas memakai judul A. Muatan Mata Pelajaran
+Umum, B. Muatan Mata Pelajaran Kejuruan, C. Muatan Lokal, dan
+D. EKSTRAKURIKULER. Kelas numerik 10/11/12 dan romawi X/XI/XII didukung.
+Kelas 11 PKL mengikuti susunan kelas 11. Berlaku lintas jurusan, semester,
+tahun ajaran, serta UTS/UAS. Tidak ada migrasi atau perubahan nilai tersimpan.
+
+- Kelas 10: Umum berurutan PAI dan Budi Pekerti, Pendidikan Pancasila,
+  Bahasa Indonesia, PJOK, Sejarah, Seni & Budaya. Kejuruan: Matematika,
+  Bahasa Inggris, Informatika, Project Ilmu Pengetahuan Alam & Sosial,
+  Dasar-Dasar Program Keahlian. Mulok: Pencak Silat.
+- Kelas 11: Umum berurutan PAI dan Budi Pekerti, Pendidikan Pancasila,
+  Bahasa Indonesia, PJOK, Sejarah. Kejuruan: Matematika, Bahasa Inggris,
+  Konsentrasi Keahlian, Kreativitas, Inovasi & Kewirausahaan, Mata Pelajaran
+  Pilihan. Mulok: Membatik.
+- Kelas 12: Umum berurutan PAI dan Budi Pekerti, Pendidikan Pancasila,
+  Bahasa Indonesia. Kejuruan mengikuti kelas 11. Mulok: Rampak Bedug.
+
+Nama resmi lengkap dan alias sumber didefinisikan dalam
+`includes/rapor_print_template.php`. Pengurutan dan penyamaan nama hanya pada
+cetakan; nilai, guru, deskripsi, saran, jumlah, rata-rata, serta dasar peringkat
+tetap berasal dari data semula. Mapel tambahan tetap dicetak pada kelompoknya.
+Seluruh mapel wajib tingkat kelas tetap ditampilkan meskipun belum tersimpan;
+nilai, guru, dan capaian yang belum tersedia dibiarkan kosong, tanpa nilai nol. Mulok turunan tetap
+mengikuti aturan sumber sebelumnya dan tidak ditambahkan dua kali ketika
+mapel Mulok yang sama sudah tersimpan.
+
+Judul kelompok dirender di server dan dipertahankan oleh penyesuaian halaman
+JavaScript. Uji `tests/rapor-print-curriculum.test.cjs` memeriksa semua tingkat,
+alias nama, nilai nol, urutan, sumber tidak berubah, tambahan mapel, Mulok
+ganda, dan PDF delapan halaman F4 untuk tiga tingkat serta satu rapor yang baru
+memiliki tiga baris kejuruan melalui Chrome. Penyesuaian tinggi baris hingga
+12 mm memungkinkan daftar lengkap tetap masuk dua halaman per siswa.

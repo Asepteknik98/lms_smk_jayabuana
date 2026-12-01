@@ -1,0 +1,182 @@
+/* Administrator report monitoring; scoped separately from teacher worksheets. */
+.rapor-admin-page .admin-assignment-target{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:18px;margin:0 0 18px;background:#f4f8f6;border:1px solid #d7e6dd;border-radius:9px}
+.admin-assignment-target-copy{min-width:0}
+.admin-assignment-target-copy>strong{display:block;color:#325d45;font-size:.85rem;font-weight:650;margin-bottom:6px}
+.admin-assignment-target-copy>strong i{margin-right:5px;color:#628b72}
+.admin-assignment-target-copy>p{font-size:.75rem;line-height:1.6;margin:0;color:#799082}
+.admin-assignment-context{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.admin-assignment-context>span{font-size:.67rem;line-height:1.4;padding:4px 7px;border-radius:4px;background:#fff;border:1px solid #dde8e1;color:#6b8374}
+.admin-assignment-target-form{flex:0 0 385px;max-width:100%}
+.rapor-admin-page .admin-assignment-target-form .form-label{font-size:.74rem;color:#51725e}
+.admin-assignment-target-form>div{display:flex;align-items:center;gap:9px}
+.rapor-admin-page .admin-assignment-target-form .form-select{min-width:0;flex:1;font-size:.8rem;min-height:40px;border-color:#bfd5c7}
+.rapor-admin-page .admin-assignment-target-form .btn{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;min-height:40px;font-size:.74rem;white-space:nowrap;padding:9px 11px}
+@media(max-width:1100px){.rapor-admin-page .admin-assignment-target{flex-direction:column;align-items:stretch;gap:15px}.admin-assignment-target-form{flex:0 0 auto}}
+@media(max-width:500px){.rapor-admin-page .admin-assignment-target{padding:14px}.admin-assignment-target-form>div{flex-wrap:wrap}.rapor-admin-page .admin-assignment-target-form .form-select{flex-basis:100%}.rapor-admin-page .admin-assignment-target-form .btn{width:100%;justify-content:center}}
+.rapor-admin-page .rapor-content{max-width:1500px}
+.rapor-admin-page .admin-header-context{display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding:0 24px 17px;color:#dbe7ff}
+.admin-header-context>span{background:#ffffff12;border:1px solid #ffffff2e;border-radius:5px;padding:5px 10px;font-size:.71rem;line-height:1.4}
+.rapor-admin-page .card{border:1px solid #dce3e8;border-radius:10px;overflow:hidden}
+.rapor-admin-page .card-body{padding:21px}
+.admin-card-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:17px 21px;background:#fafcfd;border-bottom:1px solid #e2e8ec}
+.rapor-admin-page .admin-card-heading h2{font-size:.96rem;font-weight:700;color:#304b5b;margin:0 0 5px;line-height:1.4}
+.admin-card-heading h2 i{color:#5e8572;margin-right:6px;font-size:.88rem}
+.admin-card-heading p{margin:0;font-size:.76rem;line-height:1.5;color:#7c909d}
+.admin-class-count{flex-shrink:0;border:1px solid #d2e4d9;background:#edf5f0;color:#196b49;border-radius:6px;padding:6px 10px;font-size:.72rem}
+.rapor-admin-page .admin-filter-grid{display:grid;grid-template-columns:1.15fr .85fr .85fr 1.35fr auto;gap:14px;margin:0}
+.rapor-admin-page .admin-filter-grid>div{width:auto;max-width:none;padding:0;margin:0;min-width:0}
+.rapor-admin-page .admin-filter-grid .form-label{font-size:.75rem;color:#60798a;margin-bottom:8px}
+.rapor-admin-page .admin-filter-grid .form-select{min-height:42px;font-size:.83rem}
+.rapor-admin-page .admin-filter-grid .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;font-size:.8rem;padding:10px 17px}
+.admin-report-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;margin-bottom:12px}
+.admin-report-metrics>div{display:flex;align-items:flex-start;gap:14px;background:#fff;border:1px solid #dce3e8;border-radius:9px;padding:20px}
+.admin-metric-icon{display:grid;place-items:center;width:39px;height:39px;flex-shrink:0;border-radius:10px;background:#edf2fa;color:#5d7fa9;font-size:1rem}
+.admin-report-metrics .is-complete .admin-metric-icon{background:#eaf5ee;color:#47835c}
+.admin-report-metrics .is-pending .admin-metric-icon{background:#fff6e4;color:#b29455}
+.admin-report-metrics>div>div{display:flex;flex-direction:column;min-width:0}
+.admin-report-metrics>div>div>span{font-size:.78rem;color:#697f8f;font-weight:550}
+.admin-report-metrics strong{font-size:1.85rem;font-weight:700;color:#2b4555;line-height:1.25;margin:5px 0;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.admin-report-metrics small{font-size:.69rem;color:#93a1aa;line-height:1.5}
+.admin-summary-info{margin:0 0 20px;color:#8698a4}
+.admin-summary-info summary{display:flex;align-items:center;gap:7px;font-size:.73rem;cursor:pointer;list-style:none;width:fit-content;padding:5px 1px}
+.admin-summary-info summary::-webkit-details-marker{display:none}
+.admin-summary-info summary>i:last-child{font-size:.6rem;margin-left:4px}
+.admin-summary-info[open] summary>i:last-child{transform:rotate(180deg)}
+.admin-summary-info p{font-size:.73rem;line-height:1.7;margin:8px 0 0;padding:12px 15px;border:1px solid #e0e7ec;border-radius:6px;background:#f9fbfc;color:#768d9c}
+.rapor-admin-page .admin-progress-card .card-body{padding:16px 20px 20px}
+.rapor-admin-page .rapor-filter-toolbar{margin:0 0 14px;gap:10px;align-items:flex-end}
+.rapor-admin-page .rapor-search-field{max-width:400px;min-width:180px}
+.rapor-admin-page .rapor-search-field .form-label{font-size:.74rem;margin-bottom:7px}
+.rapor-admin-page .rapor-filter-toolbar .form-control{font-size:.8rem;min-height:39px}
+.rapor-admin-page .rapor-filter-toolbar>.btn{min-height:39px;font-size:.75rem;padding:9px 12px}
+.rapor-admin-page .rapor-filter-toolbar>[data-filter-result]{flex-basis:auto;margin:0 0 10px auto!important;font-size:.72rem;color:#8496a3;white-space:nowrap}
+.rapor-admin-page .rapor-admin .admin-progress-table{margin:0;max-height:440px;max-height:min(440px,52dvh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#aebdc6 #f2f5f7;scrollbar-gutter:stable;border:1px solid #d3dce2;border-radius:7px}
+.rapor-admin-page .admin-progress-table:focus-visible{outline:2px solid #4a9670;outline-offset:2px}
+.rapor-admin-page .admin-progress-table .table{min-width:1070px;table-layout:fixed;margin:0;font-size:.79rem;border-collapse:separate;border-spacing:0}
+.rapor-admin-page .admin-progress-table thead th{position:sticky;top:0;z-index:3;background:#edf2f5;color:#536e80;font-size:.7rem;line-height:1.5;padding:11px 12px;border-top:0;box-shadow:0 1px 0 #d3dce2}
+.rapor-admin-page .admin-progress-table thead th:first-child{width:190px;left:0;z-index:5}
+.rapor-admin-page .admin-progress-table thead th:nth-child(2),.rapor-admin-page .admin-progress-table thead th:nth-child(3),.rapor-admin-page .admin-progress-table thead th:nth-child(4){width:76px;text-align:center}
+.rapor-admin-page .admin-progress-table thead th:nth-child(5){width:170px}
+.rapor-admin-page .admin-progress-table thead th:nth-child(6){width:135px}
+.rapor-admin-page .admin-progress-table thead th:nth-child(7){width:300px}
+.rapor-admin-page .admin-progress-table tbody td{padding:12px;vertical-align:middle;border-top:0;color:#4b687b;font-variant-numeric:tabular-nums}
+.rapor-admin-page .admin-progress-table tbody td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:2px 0 4px #24374b05}
+.rapor-admin-page .admin-progress-table tbody tr:nth-child(even)>td:first-child{background:#fafcfd}
+.rapor-admin-page .admin-progress-table tbody tr:hover>td:first-child{background:#f0f7f3}
+.rapor-admin-page .admin-progress-table tbody td:nth-child(2),.rapor-admin-page .admin-progress-table tbody td:nth-child(3),.rapor-admin-page .admin-progress-table tbody td:nth-child(4){text-align:center;font-weight:600}
+.rapor-admin-page .admin-progress-table tbody td strong{font-size:.79rem;font-weight:650;color:#345466}
+.rapor-admin-page .admin-progress-table tbody td small{font-size:.67rem!important;color:#8a9da9!important;line-height:1.6;margin-top:3px;overflow-wrap:anywhere}
+.rapor-admin-page .rapor-admin-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rapor-admin-page .admin-progress-table .rapor-admin-actions{flex-wrap:nowrap}
+.rapor-admin-page .rapor-admin-actions .btn{display:inline-flex;align-items:center;gap:6px;font-size:.68rem;padding:7px 9px;min-height:32px;white-space:nowrap}
+.rapor-admin-page .rapor-admin-actions .btn i{font-size:.78rem}
+.rapor-admin-page .badge{padding:6px 8px;font-size:.65rem;font-weight:550;border-radius:5px}
+.rapor-admin-page #admin-class-detail .rapor-section-title{align-items:center;margin-bottom:16px}
+.rapor-admin-page #admin-class-detail .rapor-section-title h2{font-size:1.07rem;margin:0 0 5px}
+.rapor-admin-page #admin-class-detail .rapor-section-title p{font-size:.76rem;color:#7f929f}
+.rapor-admin-page #admin-class-detail .rapor-note{margin:16px 0;padding:11px 14px;font-size:.77rem;line-height:1.7}
+.rapor-admin-page #admin-class-detail .form-label{font-size:.76rem}
+.rapor-admin-page #admin-class-detail input[readonly]{background:#f5f7f9;color:#728591;border-color:#e0e7eb}
+.rapor-admin-page #admin-class-detail fieldset>label{padding:13px 15px;background:#f7faf8;border:1px solid #e0e9e3;border-radius:7px;color:#5f798b;font-size:.79rem;line-height:1.6}
+.rapor-admin-page #admin-class-detail fieldset>label small{font-size:.7rem;color:#8a9ca8;margin-top:4px}
+.rapor-admin-page .rapor-admin-lock{padding:16px;background:#fafcfd;border:1px solid #e0e7ec;border-radius:8px;margin-top:22px;gap:18px}
+.rapor-admin-page .rapor-admin-lock strong{font-size:.85rem;color:#476679}
+.rapor-admin-page .rapor-admin-lock p{font-size:.74rem;line-height:1.7;color:#8094a1;max-width:650px}
+.rapor-admin-page .rapor-admin-lock .btn{font-size:.76rem;min-height:38px}
+@media(max-width:1150px){.rapor-admin-page .admin-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.rapor-admin-page .admin-filter-grid>div:last-child{grid-column:1 / -1;display:flex;justify-content:flex-end}.rapor-admin-page .admin-filter-grid>div:last-child .btn{width:auto!important}.admin-report-metrics{gap:12px}.admin-report-metrics>div{padding:16px;gap:10px}.admin-metric-icon{width:33px;height:33px}.admin-report-metrics strong{font-size:1.6rem}.admin-report-metrics small{font-size:.65rem}}
+@media(max-width:767px){.rapor-admin-page .card-body{padding:16px}.admin-card-heading{padding:15px 16px}.rapor-admin-page .admin-progress-card .card-body{padding:13px}.admin-report-metrics{grid-template-columns:1fr;gap:10px}.admin-report-metrics>div{align-items:center;padding:15px 17px}.admin-report-metrics>div>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 15px;flex:1}.admin-report-metrics strong{grid-column:2;grid-row:1 / span 2;margin:0}.admin-report-metrics small{grid-column:1}.rapor-admin-page .rapor-filter-toolbar>[data-filter-result]{flex-basis:100%;margin:0!important;white-space:normal}.rapor-admin-page .rapor-filter-toolbar>.btn{width:auto}.rapor-admin-page .admin-header-context{padding:0 16px 15px;gap:7px}.admin-header-context>span{font-size:.67rem}.rapor-admin-page .rapor-admin-lock{align-items:stretch}.rapor-admin-page .rapor-admin-lock .btn{width:100%}.rapor-admin-page .rapor-admin .admin-progress-table{max-height:47dvh}}
+
+/* Spreadsheet layout for assignment: context first, editable cells second. */
+.rapor-admin-page #admin-class-detail .admin-assignment-target{display:block;padding:0;border:1px solid #cbd2d8;border-radius:5px;background:#fff;overflow:hidden}
+.rapor-admin-page .admin-assignment-target-copy>strong{padding:13px 16px;margin:0;background:#eef1f3;border-bottom:1px solid #cbd2d8;color:#243d4c;font-size:.9rem}
+.rapor-admin-page .admin-assignment-target-copy>p{padding:10px 16px;color:#526576;font-size:.8rem}
+.rapor-admin-page .admin-assignment-context{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0;border-top:1px solid #d4d9dd}
+.rapor-admin-page .admin-assignment-context>span{display:flex;flex-direction:column;padding:0;border:0;border-right:1px solid #d4d9dd;border-radius:0;color:#273e4c;font-size:.88rem}
+.rapor-admin-page .admin-assignment-context>span:last-child{border-right:0}
+.rapor-admin-page .admin-assignment-context small{padding:8px 14px;background:#f3f4f5;border-bottom:1px solid #d4d9dd;font-size:.76rem;font-weight:600;color:#4e6070}
+.rapor-admin-page .admin-assignment-context b{padding:12px 14px;font-weight:600}
+.rapor-admin-page .admin-assignment-target-form{max-width:none;padding:13px 16px;border-top:1px solid #cbd2d8;background:#fafbfc}
+.rapor-admin-page .admin-assignment-target-form>div{max-width:580px}
+.rapor-admin-page .admin-assignment-target-form .form-label{color:#354e5e;font-size:.8rem;font-weight:600}
+.rapor-admin-page #admin-class-detail .admin-sheet-heading{display:flex;align-items:center;gap:10px;padding:12px 15px;background:#eef1f3;border:1px solid #cbd2d8;border-bottom:0;border-radius:5px 5px 0 0}
+.admin-sheet-heading>span{display:grid;place-items:center;width:26px;height:26px;background:#196b49;color:#fff;border-radius:4px;font-size:.8rem;font-weight:700}
+.admin-sheet-heading strong{display:block;font-size:.87rem;color:#293f4d}
+.admin-sheet-heading small{display:block;font-size:.75rem;color:#586b79;margin-top:3px}
+.rapor-admin-page #admin-class-detail .admin-assignment-sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0;border:1px solid #cbd2d8;border-bottom:0}
+.rapor-admin-page #admin-class-detail .admin-assignment-sheet>div{width:auto;max-width:none;margin:0;padding:0;border-bottom:1px solid #cbd2d8;min-width:0}
+.rapor-admin-page #admin-class-detail .admin-assignment-sheet>div:nth-child(odd){border-right:1px solid #cbd2d8}
+.rapor-admin-page #admin-class-detail .admin-assignment-sheet .form-label{display:block;padding:9px 14px;margin:0;background:#f3f4f5;border-bottom:1px solid #d9dee2;font-weight:600;font-size:.79rem;color:#405565}
+.rapor-admin-page #admin-class-detail .admin-assignment-sheet .form-control,.rapor-admin-page #admin-class-detail .admin-assignment-sheet .form-select{width:calc(100% - 20px);margin:10px;min-height:44px;font-size:.88rem;color:#253d4c;border-color:#c4cdd4;border-radius:4px}
+.rapor-admin-page #admin-class-detail .admin-assignment-sheet :is(input,select):focus{outline:2px solid #218454;outline-offset:1px;box-shadow:none}
+.rapor-admin-page .admin-progress-table .table :is(th,td){border-right:1px solid #d4d9dd;border-bottom:1px solid #d4d9dd}
+.rapor-admin-page .admin-progress-table .table :is(th,td):last-child{border-right:0}
+@media(max-width:650px){.rapor-admin-page .admin-assignment-context{grid-template-columns:1fr}.rapor-admin-page .admin-assignment-context>span{border-right:0;border-bottom:1px solid #d4d9dd}.rapor-admin-page #admin-class-detail .admin-assignment-sheet{grid-template-columns:1fr}.rapor-admin-page #admin-class-detail .admin-assignment-sheet>div:nth-child(odd){border-right:0}}
+
+/* Full-width monitoring keeps table columns and actions readable. */
+.rapor-admin-page .rapor-content{max-width:1700px}
+.admin-dashboard-grid,.admin-dashboard-settings,.admin-dashboard-monitoring{display:block;min-width:0}
+.rapor-admin-page .admin-dashboard-grid .card{margin-bottom:16px!important}
+.rapor-admin-page .admin-dashboard-grid .card-body{padding:16px 18px}
+.rapor-admin-page .admin-dashboard-grid .admin-card-heading{padding:12px 18px}
+.rapor-admin-page .admin-dashboard-grid .admin-filter-grid{grid-template-columns:1fr .8fr .8fr 1.3fr auto;gap:14px}
+.rapor-admin-page .admin-dashboard-grid .admin-filter-grid>div:last-child{grid-column:auto;display:block}
+.rapor-admin-page .admin-dashboard-grid .admin-report-metrics{gap:12px;margin-bottom:8px}
+.rapor-admin-page .admin-dashboard-grid .admin-report-metrics>div{padding:12px 16px;align-items:center;gap:10px;border-radius:6px}
+.rapor-admin-page .admin-dashboard-grid .admin-report-metrics>div>div{flex:1;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+.rapor-admin-page .admin-dashboard-grid .admin-report-metrics strong{font-size:1.5rem;margin:0}
+.rapor-admin-page .admin-dashboard-grid .admin-report-metrics small{display:none}
+.rapor-admin-page .admin-dashboard-grid .admin-metric-icon{width:30px;height:30px;border-radius:6px;font-size:.85rem}
+.rapor-admin-page .admin-summary-info{margin-bottom:12px}
+.rapor-admin-page .admin-dashboard-grid .admin-progress-table{max-height:520px;max-height:60dvh}
+.rapor-admin-page .admin-dashboard-grid .admin-progress-table .table{min-width:1100px}
+.rapor-admin-page .admin-progress-table thead th:first-child{width:230px;white-space:normal}
+.rapor-admin-page .admin-progress-table .table :is(th,td){overflow-wrap:break-word}
+.rapor-admin-page .admin-progress-table .rapor-admin-actions{flex-wrap:nowrap;gap:7px}
+.rapor-admin-page .admin-progress-table tbody td{padding:10px 12px}
+.rapor-admin-page #admin-class-detail>.card-body{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px 24px;align-items:start}
+.rapor-admin-page #admin-class-detail .rapor-section-title{grid-column:1 / -1;margin:0}
+.rapor-admin-page #admin-class-detail .admin-assignment-target{grid-column:1;grid-row:2;margin:0}
+.rapor-admin-page #admin-class-detail .card-body>.rapor-admin-actions{grid-column:1;grid-row:3;margin:0!important}
+.rapor-admin-page #admin-class-detail .card-body>.rapor-note{grid-column:1;grid-row:4;margin:0;padding:10px 12px;font-size:.76rem}
+.rapor-admin-page #admin-class-detail .card-body>form{grid-column:2;grid-row:2 / span 3}
+.rapor-admin-page #admin-class-detail .rapor-admin-lock{grid-column:1 / -1;margin:0;padding:12px 16px;border-top:1px solid #d4d9dd}
+.rapor-admin-page #admin-class-detail .rapor-admin-lock p{margin-bottom:0}
+@media(max-width:1000px){
+.rapor-admin-page .admin-dashboard-grid .admin-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rapor-admin-page .admin-dashboard-grid .admin-filter-grid>div:last-child{grid-column:1 / -1}
+.rapor-admin-page #admin-class-detail>.card-body{display:block}
+.rapor-admin-page #admin-class-detail .card-body>:is(form,.rapor-note,.rapor-admin-actions,.rapor-admin-lock,.admin-assignment-target){margin-top:14px!important}
+}
+@media(max-width:600px){
+.rapor-admin-page .admin-dashboard-grid .admin-report-metrics{grid-template-columns:1fr;gap:8px}
+.rapor-admin-page .admin-dashboard-grid .admin-report-metrics>div>div{display:flex}
+.rapor-admin-page .admin-dashboard-grid .admin-report-metrics strong{grid-column:auto;grid-row:auto}
+}
+
+/* Clear labels and readable controls in the assignment target panel. */
+.rapor-admin-page #admin-class-detail .admin-assignment-target-copy>strong{font-size:1rem;line-height:1.5;padding:14px 18px;color:#203b4b;background:#edf1f4}
+.rapor-admin-page #admin-class-detail .admin-assignment-target-copy>p{font-size:.875rem;line-height:1.6;padding:12px 18px;color:#425b6c}
+.rapor-admin-page #admin-class-detail .admin-assignment-context small{font-size:.82rem;color:#3c5363;font-weight:600;padding:9px 16px}
+.rapor-admin-page #admin-class-detail .admin-assignment-context b{font-size:.95rem;color:#1f3848;padding:13px 16px;line-height:1.5}
+.rapor-admin-page #admin-class-detail .admin-assignment-target-form{padding:16px 18px;background:#fff}
+.rapor-admin-page #admin-class-detail .admin-assignment-target-form .form-label{font-size:.875rem;color:#273f4f;font-weight:650;margin-bottom:9px}
+.rapor-admin-page #admin-class-detail .admin-assignment-target-form>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;max-width:none}
+.rapor-admin-page #admin-class-detail .admin-assignment-target-form .form-select{font-size:.94rem;min-height:46px;border-color:#aebfc9;color:#213c4e;background-color:#fff}
+.rapor-admin-page #admin-class-detail .admin-assignment-target-form .btn{min-height:46px;font-size:.85rem;font-weight:600;padding:10px 15px;justify-content:center;width:auto}
+.rapor-admin-page #admin-class-detail .admin-target-help{font-size:.8rem;line-height:1.6;color:#4e6473;margin:10px 0 0}
+@media(max-width:600px){.rapor-admin-page #admin-class-detail .admin-assignment-target-form>div{grid-template-columns:minmax(0,1fr)}.rapor-admin-page #admin-class-detail .admin-assignment-target-form .btn{width:100%}}
+
+/* One visible panel keeps assignment, progress and student details separate. */
+.rapor-admin-page .admin-panel-tabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:thin;border:1px solid #cbd5dc;border-radius:7px;background:#fff;margin-bottom:14px;padding:5px}
+.rapor-admin-page .admin-panel-tabs button{flex:1 0 auto;min-height:44px;border:0;border-radius:4px;padding:10px 24px;background:transparent;color:#475e6e;font-size:.9rem;font-weight:600;white-space:nowrap}
+.rapor-admin-page .admin-panel-tabs button:hover{background:#f0f5f2}
+.rapor-admin-page .admin-panel-tabs button[aria-selected="true"]{background:#196b49;color:#fff}
+.rapor-admin-page .admin-panel-tabs button:focus-visible{outline:2px solid #196b49;outline-offset:2px}
+.rapor-admin-page .admin-panel-content[hidden]{display:none!important}
+.rapor-admin-page .admin-panel-content:focus-visible{outline:2px solid #196b49;outline-offset:3px}
+.rapor-admin-page .admin-student-card .table-responsive{max-height:420px;max-height:50dvh;overflow:auto;scrollbar-width:thin;border:1px solid #d3dce2;border-radius:6px}
+.rapor-admin-page .admin-student-card .table{margin:0;min-width:650px;border-collapse:separate;border-spacing:0}
+.rapor-admin-page .admin-student-card thead th{position:sticky;top:0;z-index:2;background:#edf2f5;box-shadow:0 1px 0 #cbd5dc}
+@media(max-width:600px){.rapor-admin-page .admin-panel-tabs button{font-size:.82rem;padding:10px 14px}}
+
+.rapor-admin-page :is(.admin-period-card,.admin-report-metrics,.admin-summary-info)[hidden]{display:none!important}

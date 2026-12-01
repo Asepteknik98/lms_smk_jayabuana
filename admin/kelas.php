@@ -11,20 +11,9 @@ $db = Database::getInstance();
 $success = '';
 $error   = '';
 
-// Daftar 10 Jurusan Resmi SMK Jaya Buana
-$daftar_jurusan = [
-    'Teknik Komputer dan Jaringan',
-    'Desain Teknik Furniture',
-    'Teknik Sepeda Motor',
-    'Teknik Pengelasan',
-    'Teknik Pendingin Tata Udara',
-    'Desain Produksi Busana',
-    'Teknik Pemesinan',
-    'Teknik Kimia Industri',
-    'Teknik Bodi Kendaraan Ringan',
-    'Teknik Instalasi Tenaga Listrik'
-];
-
+// Master jurusan yang sama dipakai pada pengaturan judul rapor.
+require_once __DIR__.'/../config/jurusan.php';
+$daftar_jurusan = array_values(school_jurusan());
 // --- PROSES 1: TAMBAH KELAS BARU ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'tambah') {
     $nama_kelas = trim($_POST['nama_kelas'] ?? '');

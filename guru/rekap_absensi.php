@@ -270,7 +270,7 @@ require_once __DIR__ . '/../includes/sidebar.php';
 ?>
 <div id="page-content-wrapper" style="background:#f5f7fb;min-width:0">
 <nav class="navbar top-navbar px-3 px-md-4 py-3"><div><h5 class="fw-bold mb-0"><i class="fa-solid fa-clipboard-check text-primary me-2"></i>Rekap Absensi</h5><small class="text-muted">Rekap per pertemuan dan seluruh pertemuan kelas</small></div></nav>
-<main class="container-fluid p-3 p-md-4" style="max-width:1150px;margin:auto">
+<main class="container-fluid p-3 p-md-4">
 <?php if($pesan_sukses): ?><div class="alert alert-success alert-dismissible fade show"><?= sanitize($pesan_sukses) ?><button class="btn-close" data-bs-dismiss="alert"></button></div><?php endif ?>
 <?php if($pesan_error): ?><div class="alert alert-danger alert-dismissible fade show"><?= sanitize($pesan_error) ?><button class="btn-close" data-bs-dismiss="alert"></button></div><?php endif ?>
 <section class="card border-0 shadow-sm mb-3" style="border-radius:18px"><div class="card-body p-3 p-md-4"><form method="get" class="row g-2 align-items-end" id="formFilterRekap">

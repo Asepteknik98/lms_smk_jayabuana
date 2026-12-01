@@ -2,6 +2,8 @@
 require_once __DIR__.'/penilaian_override.php';
 require_once __DIR__.'/rapor_administrasi.php';
 require_once __DIR__.'/rapor_riwayat.php';
+require_once __DIR__.'/rapor_catatan.php';
+require_once __DIR__.'/rapor_access.php';
 
 function rapor_ready(PDO $db): bool {
     $q=$db->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('rapor','rapor_mapel','rapor_ekstrakurikuler')");
@@ -13,6 +15,7 @@ function rapor_load(PDO $db, int $id, bool $lock=false): ?array {
     try{
     $q=$db->prepare('SELECT * FROM rapor WHERE id=?'.($lock?' FOR UPDATE':''));$q->execute([$id]);$r=$q->fetch();
     if(!$r){if($ownsTransaction)$db->commit();return null;}
+    rapor_assignment_assert($db,(int)$r['kelas_id'],$r['tahun_ajaran'],$r['semester'],$r['jenis']);
     foreach(['mapel'=>'rapor_mapel','ekstra'=>'rapor_ekstrakurikuler'] as $key=>$table){
         $q=$db->prepare("SELECT * FROM $table WHERE rapor_id=? ORDER BY urutan,id".($lock?' FOR UPDATE':''));$q->execute([$id]);$r[$key]=$q->fetchAll();
     }
@@ -23,9 +26,10 @@ function rapor_load(PDO $db, int $id, bool $lock=false): ?array {
 function rapor_version(array $r): string { return hash('sha256',json_encode($r,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)); }
 
 // Read-only: all scores use the same components/overrides as the teacher recap.
-function rapor_sources(PDO $db, int $kelas, int $siswa, string $tahun, string $semester, string $jenis): array {
+function rapor_sources(PDO $db, int $kelas, int $siswa, string $tahun, string $semester, string $jenis, bool $requireCurrentClass=true): array {
+    rapor_assignment_assert($db,$kelas,$tahun,$semester,$jenis);
     $q=$db->prepare('SELECT id FROM siswa WHERE id=? AND kelas_id=?');$q->execute([$siswa,$kelas]);
-    if(!$q->fetchColumn())return [];
+    if(!$q->fetchColumn()&&$requireCurrentClass)return [];
     $q=$db->prepare('SELECT p.id pengajaran_id,m.id mapel_id,m.nama_mapel,m.kelompok,g.nama_lengkap nama_guru FROM pengajaran p JOIN mapel m ON m.id=p.mapel_id JOIN guru g ON g.id=p.guru_id WHERE p.kelas_id=? AND p.tahun_ajaran=? AND p.semester=? ORDER BY m.nama_mapel,g.nama_lengkap,p.id');
     $q->execute([$kelas,$tahun,$semester]);$sources=[];
     foreach($q->fetchAll() as $p){
@@ -83,6 +87,15 @@ function rapor_save(PDO $db,array $data,int $user): int {
         rapor_admin_assert_open($db,(int)$r['kelas_id'],$r['tahun_ajaran'],$r['semester'],$r['jenis']);
         foreach(['nomor_absen','sakit','izin','alfa'] as $key)$r[$key]=rapor_number($data[$key]??($key==='nomor_absen'?'':0),$key,$key==='nomor_absen');
         foreach(['nama_wali_kelas'=>100,'nama_kepala_sekolah'=>100,'tempat_terbit'=>100,'catatan_wali_kelas'=>4000] as $key=>$limit)$r[$key]=rapor_text($data,$key,$limit);
+        if(rcn_ready($db)){
+            $legacy=(string)($old['catatan_wali_kelas']??'');
+            $personal=rcn_load($db,(int)$r['kelas_id'],$r['tahun_ajaran'],$r['semester'],(int)$r['siswa_id']);
+            if(array_key_exists('catatan_wali_kelas',$data)&&$r['catatan_wali_kelas']!==($personal['catatan']??$legacy))rcn_save($db,['kelas_id'=>$r['kelas_id'],'siswa_id'=>$r['siswa_id'],'tahun_ajaran'=>$r['tahun_ajaran'],'semester'=>$r['semester'],'jenis'=>$r['jenis'],'catatan'=>$r['catatan_wali_kelas']],$user);
+            $r['catatan_wali_kelas']=$legacy;
+        }
+        if(array_key_exists('wali_guru_id',$data))$r['nama_wali_kelas']=rapor_selected_teacher($db,$data);
+        if(rapor_is_teacher())$r['nama_wali_kelas']=rapor_assignment_identity($db,(int)$r['kelas_id'],$r['tahun_ajaran'],$r['semester'],$r['jenis'])['nama_wali_kelas'];
+        $r=array_merge($r,rapor_fixed_identity());
         $date=rapor_text($data,'tanggal_terbit',10);$dt=$date?DateTimeImmutable::createFromFormat('!Y-m-d',$date):false;
         if($date&&(!$dt||$dt->format('Y-m-d')!==$date))throw new RuntimeException('Tanggal penerbitan tidak valid.');$r['tanggal_terbit']=$date?:null;
         $rows=$data['mapel']??[];$extras=$data['ekstra']??[];

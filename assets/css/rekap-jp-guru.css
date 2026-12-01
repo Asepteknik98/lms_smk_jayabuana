@@ -1,0 +1,54 @@
+/* Teacher JP recap presentation only; filters, totals and exports stay unchanged. */
+.rm-teacher-sheet{color:#344d5d;background:#f3f5f7!important}
+.rm-teacher-sheet main{max-width:1600px!important}
+.rm-teacher-sheet .top-navbar{background:#fff;border-bottom:1px solid #d3dbe1;box-shadow:none}
+.rm-teacher-sheet .top-navbar h5{font-size:1.15rem;line-height:1.5;color:#294253}
+.rm-teacher-sheet .top-navbar small{font-size:.83rem;color:#586f7f!important}
+.rm-teacher-sheet .card{border:1px solid #cdd5dc!important;border-radius:5px;box-shadow:none!important;margin-bottom:16px!important}
+.rm-teacher-sheet .card-body{padding:16px 18px}
+.rm-teacher-sheet .form-label{font-size:.81rem;color:#405d6f;font-weight:600;margin-bottom:7px}
+.rm-teacher-sheet :is(.form-control,.form-select){min-height:42px;font-size:.86rem;color:#2e495a;border-color:#bdcad3;border-radius:3px;background-color:#fff}
+.rm-teacher-sheet :is(.form-control,.form-select):focus{border-color:#25734f;box-shadow:0 0 0 2px #25734f18}
+.rm-teacher-sheet .btn{min-height:40px;font-size:.83rem;border-radius:3px;padding:8px 13px}
+.rm-teacher-sheet .btn-primary{background:#245c81;border-color:#245c81}
+.rm-teacher-sheet .btn-outline-primary{color:#245c81;border-color:#afc5d4}
+.rm-teacher-sheet .btn-outline-primary:hover{background:#eef4f8}
+.rm-teacher-sheet .rm-filter-panel .card-body{padding:14px 16px}
+.rm-teacher-sheet .rm-filter-panel .row{--bs-gutter-x:12px;--bs-gutter-y:10px}
+.rm-teacher-sheet .rm-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 16px!important;gap:0;background:#fff;border:1px solid #cdd5dc;border-radius:4px;overflow:hidden}
+.rm-teacher-sheet .rm-summary>div{width:auto;max-width:none;margin:0;padding:0;min-width:0;border-right:1px solid #cdd5dc}
+.rm-teacher-sheet .rm-summary>div:last-child{border-right:0}
+.rm-teacher-sheet .rm-summary .card{border:0!important;border-radius:0;margin:0!important;box-shadow:none}
+.rm-teacher-sheet .rm-summary .card-body{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px}
+.rm-teacher-sheet .rm-summary small{font-size:.81rem;color:#526b7c!important;line-height:1.5}
+.rm-teacher-sheet .rm-summary h4{font-size:1.3rem;margin:0;line-height:1.4;font-variant-numeric:tabular-nums}
+.rm-teacher-sheet h6{font-size:.95rem;line-height:1.5;color:#304d5f;margin-bottom:12px}
+.rm-teacher-sheet .table-responsive{max-height:460px;max-height:55dvh;overflow:auto;scrollbar-width:thin;scrollbar-color:#adbbc5 #eff2f4;border:1px solid #bdc9d1;border-radius:3px}
+.rm-teacher-sheet .table-responsive table{margin:0;min-width:760px;width:100%;font-size:.83rem;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;--bs-table-border-color:#cdd5dc}
+.rm-teacher-sheet .table :is(th,td){padding:10px 12px!important;border:0;border-right:1px solid #cdd5dc;border-bottom:1px solid #cdd5dc;vertical-align:middle;line-height:1.6}
+.rm-teacher-sheet .table :is(th,td):last-child{border-right:0}
+.rm-teacher-sheet .table tbody tr:last-child>td{border-bottom:0}
+.rm-teacher-sheet .table thead th{position:sticky;top:0;z-index:3;background:#e9edf0;color:#40596a;font-size:.77rem;font-weight:650;box-shadow:0 1px 0 #bdc9d1;white-space:nowrap}
+.rm-teacher-sheet .table tbody tr:nth-child(even)>td{background:#f8fafb}
+.rm-teacher-sheet .table tbody tr:hover>td{background:#eef5f1}
+.rm-teacher-sheet .table small{font-size:.74rem;line-height:1.6;color:#647c8b}
+.rm-teacher-sheet .table tbody td strong{font-weight:600;color:#304d5f}
+.rm-teacher-sheet .badge{font-size:.69rem;font-weight:550;padding:5px 7px;border-radius:3px}
+.rm-teacher-sheet .rm-target-section{overflow:hidden}
+.rm-teacher-sheet .rm-target-shell>summary{padding:13px 18px;background:#f0f3f5;border-bottom:1px solid #cdd5dc;color:#3c586b;font-size:.9rem;font-weight:600}
+.rm-teacher-sheet .rm-target-shell-hint{font-size:.75rem;color:#6c8290}
+.rm-teacher-sheet .rm-target-week-form{gap:12px;align-items:end}
+.rm-teacher-sheet .rm-target-week-form>div{min-width:190px}
+.rm-teacher-sheet .rm-target-week-form .small{font-size:.77rem;color:#5b7281!important;line-height:1.6}
+.rm-teacher-sheet .rm-target-section .table{min-width:1020px}
+.rm-teacher-sheet .rm-target-section .table :is(th,td):first-child{position:sticky;left:0;min-width:190px;z-index:1;background:#fff;box-shadow:1px 0 0 #bdc9d1;text-align:left}
+.rm-teacher-sheet .rm-target-section .table thead th:first-child{z-index:5;background:#e9edf0}
+.rm-teacher-sheet .rm-target-section .table :is(th,td):not(:first-child){text-align:center}
+.rm-teacher-sheet .rm-target-section .table tbody tr:nth-child(even)>td:first-child{background:#f8fafb}
+.rm-teacher-sheet .rm-target-section .table tbody tr:hover>td:first-child{background:#eef5f1}
+.rm-teacher-sheet .rm-target-daily{font-size:.81rem}
+.rm-teacher-sheet .alert{font-size:.83rem;line-height:1.7;padding:12px 16px;border-radius:4px;margin-bottom:16px!important}
+.rm-teacher-sheet .card-body>.small,.rm-teacher-sheet .card-body>small{font-size:.77rem;line-height:1.75;color:#5b7281!important}
+.rm-teacher-sheet .rm-export{display:flex;gap:8px}
+@media(max-width:991.98px){.rm-teacher-sheet .rm-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.rm-teacher-sheet .rm-summary>div:nth-child(2){border-right:0}.rm-teacher-sheet .rm-summary>div:nth-child(-n+2){border-bottom:1px solid #cdd5dc}}
+@media(max-width:575.98px){.rm-teacher-sheet .card-body{padding:13px}.rm-teacher-sheet .rm-summary .card-body{flex-direction:column;align-items:flex-start;gap:4px;padding:11px 13px}.rm-teacher-sheet .rm-target-shell>summary{padding:12px 13px}.rm-teacher-sheet .rm-target-shell-hint{display:none}.rm-teacher-sheet .rm-target-week-form>div,.rm-teacher-sheet .rm-target-week-form>.btn{width:100%;min-width:0}.rm-teacher-sheet .rm-export{width:100%;display:grid;grid-template-columns:1fr 1fr}.rm-teacher-sheet .rm-target-section .table :is(th,td):first-child{min-width:145px}.rm-teacher-sheet .table :is(th,td){padding:9px 10px!important}}

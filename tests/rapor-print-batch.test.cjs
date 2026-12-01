@@ -7,6 +7,9 @@ test('Class print isolates periods, orders attendance numbers and reports unsave
     const php = String.raw`<?php
 require 'config/database.php'; require 'includes/rapor_print_data.php';
 $db=Database::getInstance();
+$db->exec('CREATE TEMPORARY TABLE pengajaran(id INT,kelas_id INT,tahun_ajaran VARCHAR(10),semester VARCHAR(10),mapel_id INT,guru_id INT)');
+$db->exec('CREATE TEMPORARY TABLE sesi_absensi(id INT,pengajaran_id INT,status VARCHAR(20))');
+$db->exec('CREATE TEMPORARY TABLE detail_absensi(sesi_absensi_id INT,siswa_id INT,status VARCHAR(20))');
 $db->exec('CREATE TEMPORARY TABLE rapor(id INT PRIMARY KEY,siswa_id INT,kelas_id INT,tahun_ajaran VARCHAR(10),semester VARCHAR(10),jenis VARCHAR(3),nomor_absen INT NULL,nama_siswa VARCHAR(100)) ENGINE=InnoDB');
 $db->exec('CREATE TEMPORARY TABLE rapor_mapel(id INT,rapor_id INT,urutan INT,nilai_akhir DECIMAL(5,2),deskripsi TEXT,saran TEXT) ENGINE=InnoDB');
 $db->exec('CREATE TEMPORARY TABLE rapor_ekstrakurikuler(id INT,rapor_id INT,urutan INT) ENGINE=InnoDB');

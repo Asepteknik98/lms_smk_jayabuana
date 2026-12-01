@@ -107,3 +107,64 @@
  .uh-modal .modal-dialog{margin:10px}.uh-modal .modal-body{padding:17px}.uh-modal .modal-header,.uh-modal .modal-footer{padding:15px 17px}.uh-modal .modal-footer .btn-primary{flex:1}
 }
 @media(prefers-reduced-motion:reduce){.uh-page *,.uh-modal *{scroll-behavior:auto!important;transition:none!important}}
+
+/* Spreadsheet presentation for exam lists and the teacher score recap. */
+.uh-page{background:#f3f5f7;color:#324b5c}
+.uh-page .top-navbar{padding:17px 24px!important;background:#fff;border-bottom-color:#d1d9e0}
+.uh-content{padding:20px 24px!important}
+.uh-page .card{border-color:#cdd6de!important;border-radius:5px}
+.uh-page .uh-filter{padding:14px 16px!important;margin-bottom:16px!important}
+.uh-page .form-label{font-size:.81rem;font-weight:600!important;color:#435e70}
+.uh-page :is(.form-select,.form-control){border-color:#bdcad4;border-radius:3px;min-height:42px;font-size:.86rem}
+.uh-page .btn{border-radius:4px;min-height:38px}
+.uh-page .btn-primary{background:#285f88;border-color:#285f88}
+.uh-page .btn-outline-primary{color:#285f88;border-color:#b6ccdc}
+.uh-page .uh-flow-note{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0;margin:0 0 17px;background:#fff;border:1px solid #d5dee5;border-radius:4px;overflow:hidden;color:#536e80;font-size:.77rem}
+.uh-page .uh-flow-note>*{padding:10px 13px;border-right:1px solid #d5dee5}
+.uh-page .uh-flow-note>*:last-child{border-right:0}
+.uh-page .uh-list-heading{margin-bottom:12px}
+.uh-page .uh-list-heading h2,.uh-page .uh-recap h2{font-size:.97rem;color:#304d60}
+.uh-page .uh-list{border:1px solid #c3cfd8!important;border-radius:4px}
+.uh-page .uh-list>.table-responsive{max-height:430px!important;overflow:auto!important;scrollbar-width:thin}
+.uh-page .uh-recap{padding:17px!important;margin-top:18px!important}
+.uh-page .uh-recap-filter{padding:13px 15px!important;background:#f7f9fa;border:1px solid #d2dce3;border-radius:4px;margin-bottom:16px!important}
+.uh-page .uh-recap .table-responsive{max-height:460px;max-height:55dvh;overflow:auto;scrollbar-width:thin;border:1px solid #c3cfd8;border-radius:3px}
+.uh-page :is(.uh-exam-table,.uh-recap-table){display:table;width:100%;margin:0;border-collapse:separate;border-spacing:0;font-size:.83rem;font-variant-numeric:tabular-nums;--bs-table-bg:transparent}
+.uh-page .uh-exam-table{min-width:1080px}
+.uh-page .uh-recap-table{min-width:740px}
+.uh-page :is(.uh-exam-table,.uh-recap-table) :is(th,td){border:0;border-right:1px solid #cdd6de;border-bottom:1px solid #cdd6de;padding:10px 12px;line-height:1.6;vertical-align:middle}
+.uh-page :is(.uh-exam-table,.uh-recap-table) :is(th,td):last-child{border-right:0}
+.uh-page :is(.uh-exam-table,.uh-recap-table) thead th{position:sticky;top:0;z-index:3;background:#e9eef1;color:#3d586c;font-weight:650;font-size:.77rem;box-shadow:0 1px 0 #c3cfd8}
+.uh-page :is(.uh-exam-table,.uh-recap-table) tbody td{background:#fff;color:#3d586b}
+.uh-page :is(.uh-exam-table,.uh-recap-table) tbody tr:nth-child(even)>*{background:#f8fafb}
+.uh-page :is(.uh-exam-table,.uh-recap-table) tbody tr:hover>*{background:#eff5f8}
+.uh-page .uh-recap-table :is(th,td):first-child{position:sticky;left:0;min-width:190px;z-index:2;background:#fff;box-shadow:1px 0 0 #c3cfd8}
+.uh-page .uh-recap-table thead th:first-child{z-index:5;background:#e9eef1}
+.uh-page .uh-recap-table tbody tr:nth-child(even)>:first-child{background:#f8fafb}
+.uh-page .uh-recap-table tbody tr:hover>:first-child{background:#eff5f8}
+.uh-page .uh-recap-table :is(th,td):not(:first-child){min-width:120px;text-align:center}
+.uh-page .uh-recap-table thead th:last-child{background:#e2eee7;color:#38644d}
+.uh-page .uh-recap-table tbody td:last-child{color:#38644d;font-weight:650}
+.uh-page .uh-exam-table .badge{border-radius:3px;font-size:.68rem}
+.uh-page .uh-exam-table .btn{min-height:33px;font-size:.73rem}
+.uh-page .uh-exam-table small{font-size:.74rem}
+@media(max-width:767px){
+.uh-content{padding:15px 12px!important}
+.uh-page .uh-flow-note{grid-template-columns:repeat(2,minmax(0,1fr))}
+.uh-page .uh-flow-note>*:nth-child(2){border-right:0}
+.uh-page .uh-flow-note>*:nth-child(-n+2){border-bottom:1px solid #d5dee5}
+.uh-page .uh-list .table-responsive{overflow:auto!important}
+.uh-page .uh-exam-table tbody{display:table-row-group}
+.uh-page .uh-exam-table thead{display:table-header-group}
+.uh-page .uh-exam-table tbody tr{display:table-row;border:0;border-radius:0;margin:0;padding:0}
+.uh-page .uh-exam-table td{display:table-cell;min-width:110px;max-width:none;padding:10px 12px;border-right:1px solid #cdd6de;border-bottom:1px solid #cdd6de;font-weight:400}
+.uh-page .uh-exam-table td::before{display:none}
+.uh-page .uh-exam-table td:nth-child(1) br{display:initial}
+.uh-page .uh-exam-table td:nth-child(1) small{margin-left:0}
+.uh-page .uh-exam-table td:nth-child(2){min-width:210px;font-size:.83rem}
+.uh-page .uh-exam-table td:nth-child(7){border-top:0;padding:10px 12px;min-width:220px}
+.uh-page .uh-recap{padding:14px!important}
+.uh-page .uh-recap-table :is(th,td):first-child{min-width:145px;max-width:180px}
+.uh-page .uh-empty-row{display:table-row!important}
+.uh-page .uh-exam-table .uh-empty-row td{display:table-cell}
+}

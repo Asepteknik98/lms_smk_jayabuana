@@ -7,7 +7,7 @@
     const sources = new Map(data.sources.map(row => [String(row.pengajaran_id), row]));
     const message = document.getElementById('mapel-message');
     const saveStatus = document.getElementById('rapor-save-status');
-    function markDirty() { dirty = true; if (saveStatus) saveStatus.textContent = 'Ada perubahan belum disimpan. Klik Simpan rapor sebelum mencetak.'; }
+    function markDirty() { dirty = true; if (saveStatus && !document.getElementById('rapor-autosave-config')) saveStatus.textContent = 'Ada perubahan belum disimpan. Klik Simpan rapor sebelum mencetak.'; form.dispatchEvent(new Event('rapor:changed')); }
     function updateEmpty() { const empty = document.getElementById('mapel-empty'); if (empty) empty.hidden = Boolean(document.querySelector('#mapel-rows tr')); }
     let rowIndex = 0, extraIndex = 0, dirty = false;
     const element = (tag, text, className) => {
@@ -97,9 +97,10 @@
     document.getElementById('details-ready').value = '1';
     form.addEventListener('input', markDirty); form.addEventListener('change', markDirty);
     form.addEventListener('submit', () => { dirty = false; });
+    form.addEventListener('rapor:saved', () => { dirty = false; });
     form.querySelectorAll('a[href^="rapor_cetak.php"]').forEach(link => {
         link.addEventListener('click', event => {
-            if (!dirty) return;
+            if (!dirty || window.RaporAutosave) return;
             event.preventDefault();
             saveStatus.textContent = 'Simpan perubahan terlebih dahulu agar pratinjau memakai data terbaru.';
             saveStatus.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -109,5 +110,5 @@
         let parent = event.target.parentElement;
         while (parent && parent !== form) { if (parent.tagName === 'DETAILS') parent.open = true; parent = parent.parentElement; }
     }, true);
-    window.addEventListener('beforeunload', event => { if (dirty) { event.preventDefault(); event.returnValue = ''; } });
+    window.addEventListener('beforeunload', event => { if (dirty && !window.RaporAutosave) { event.preventDefault(); event.returnValue = ''; } });
 })();

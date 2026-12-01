@@ -1,0 +1,61 @@
+/* Format-specific import workspace, including narrow teacher screens. */
+.rapor-import-page .rapor-content{max-width:1400px}
+.rapor-import-page .rapor-header-panel{margin-bottom:16px}
+.rapor-import-page .rapor-intro{padding:18px 20px 0;gap:0}
+.rapor-import-page .rapor-intro h1{font-size:1.4rem;line-height:1.4;margin:0 0 7px}
+.rapor-import-page .rapor-intro p{font-size:.88rem;line-height:1.6;margin:0}
+.rapor-import-page .rapor-quick-actions{padding:12px 20px 18px;margin:0}
+.rapor-import-page .rapor-quick-actions .btn{min-height:40px;font-size:.84rem;padding:9px 13px}
+.rapor-import-page .rapor-import-context{margin-bottom:14px;color:#405b6c}
+.rapor-import-page .rapor-import-steps{margin-bottom:16px}
+.import-method-picker{margin:0 0 18px;padding:0;border:0;min-width:0}
+.import-method-picker legend{font-size:.9rem;font-weight:650;color:#2e4859;margin:0 0 10px;float:none;width:auto}
+.import-method-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.import-method-options label{position:relative;min-width:0;cursor:pointer}
+.import-method-options input{position:absolute;top:19px;left:14px;accent-color:#196b49;width:17px;height:17px}
+.import-method-options label>span{display:flex;align-items:center;gap:12px;padding:15px 15px 15px 43px;background:#fff;border:1px solid #c7d2da;border-radius:7px;height:100%;color:#405d6e}
+.import-method-options label>span>i{font-size:1.35rem;color:#567484}
+.import-method-options strong{display:block;font-size:.95rem;line-height:1.4;color:#273f50}
+.import-method-options small{display:block;font-size:.79rem;line-height:1.5;color:#526a7a;margin-top:3px}
+.import-method-options input:checked+span{background:#eef7f1;border:2px solid #196b49;padding:14px 14px 14px 42px}
+.import-method-options input:checked+span>i{color:#196b49}
+.import-method-options input:focus-visible+span{outline:2px solid #196b49;outline-offset:3px}
+.rapor-import-page .rapor-import-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.rapor-import-page .import-pdf-card{grid-column:1 / -1}
+.import-method-workspace:has(#import-method-excel:checked) :is(.import-pdf-card,.import-guide-pdf){display:none}
+.import-method-workspace:has(#import-method-pdf:checked) :is(.import-template-card,.import-upload-card:not(.import-pdf-card),.import-guide-excel){display:none}
+.rapor-import-page .import-card-heading{padding:15px 18px}
+.rapor-import-page .import-card-heading h2{font-size:.95rem;color:#273f50}
+.rapor-import-page .import-card-heading p{color:#526a7a;font-size:.82rem}
+.rapor-import-page .card-body{padding:18px}
+.rapor-import-page .import-file-box{padding:18px;background:#fafcfb}
+.rapor-import-page .import-file-box .form-label{font-size:.94rem;color:#2b4c3a}
+.rapor-import-page .import-file-box>p{font-size:.82rem;line-height:1.7;color:#526b5c}
+.rapor-import-page .import-file-box .form-control{font-size:.86rem;min-height:44px;max-width:650px;margin:auto}
+.rapor-import-page .import-upload-help{font-size:.83rem;line-height:1.7;color:#455f70;display:block}
+.rapor-import-page .import-card-description{font-size:.85rem;color:#4a6374}
+.rapor-import-page .import-card-action .btn{font-size:.86rem;min-height:44px}
+.import-format-guide{background:#fff;border:1px solid #d2dce3;border-radius:6px;margin:0 0 18px;color:#496273}
+.import-format-guide summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;font-size:.86rem;font-weight:600;list-style:none}
+.import-format-guide summary::-webkit-details-marker{display:none}
+.import-format-guide summary i{font-size:.65rem}
+.import-format-guide[open] summary{border-bottom:1px solid #e0e6eb}
+.import-format-guide[open] summary i{transform:rotate(180deg)}
+.import-format-guide ul{font-size:.84rem;line-height:1.8;margin:12px 16px 15px;padding-left:20px}
+@media(max-width:800px){
+ .rapor-import-page .rapor-import-cards{grid-template-columns:minmax(0,1fr)}
+ .rapor-import-page .import-pdf-card{grid-column:auto}
+ .rapor-import-page .rapor-intro{padding:16px 16px 0}
+ .rapor-import-page .rapor-intro h1{font-size:1.25rem}
+ .rapor-import-page .rapor-title-icon{font-size:1rem;width:32px;height:32px;margin-right:5px}
+ .rapor-import-page .rapor-quick-actions{padding:12px 16px 16px}
+ .rapor-import-page .rapor-quick-actions .btn{width:auto}
+ .rapor-import-page .rapor-import-steps strong{font-size:.75rem}
+ .import-method-options{gap:9px}
+ .import-method-options label>span{padding:14px 9px 14px 34px;gap:0}
+ .import-method-options label>span>i{display:none}
+ .import-method-options input{left:11px;top:17px}
+ .import-method-options input:checked+span{padding:13px 8px 13px 33px}
+ .import-method-options strong{font-size:.88rem}
+ .import-method-options small{font-size:.75rem}
+}

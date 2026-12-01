@@ -79,7 +79,7 @@ $legacy=[];if($context){$q=$db->prepare('SELECT n.*,s.nama_lengkap FROM nilai_tu
 require_once __DIR__.'/../includes/header.php';require_once __DIR__.'/../includes/sidebar.php';
 ?>
 <link rel="stylesheet" href="../assets/css/nilai-manual.css?v=2">
-<link rel="stylesheet" href="../assets/css/nilai-manual-guru.css?v=2">
+<link rel="stylesheet" href="../assets/css/nilai-manual-guru.css?v=3">
 <div id="page-content-wrapper" class="nm-page manual-grade-page"><nav class="navbar top-navbar px-4 py-3"><div><h1 class="h5 fw-bold mb-1"><span class="manual-title-icon"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></span>Input Nilai Manual</h1><small class="text-muted">Nilai per tugas dan ujian harian, terhubung ke rekap kelas.</small></div><a class="btn btn-outline-primary btn-sm" href="rekap_nilai_guru.php?pengajaran_id=<?= $pid ?>"><i class="fa-solid fa-chart-column me-2" aria-hidden="true"></i>Rekap Nilai</a></nav>
 <main class="nm-content p-3 p-md-4">
 <?php if($error): ?><div class="alert alert-danger" role="alert"><?= sanitize($error) ?></div><?php endif ?>

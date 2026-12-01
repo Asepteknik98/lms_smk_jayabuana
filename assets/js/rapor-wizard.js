@@ -66,7 +66,7 @@
         });
         previous.disabled = index === 0;
         next.hidden = index === steps.length - 1;
-        setButton(next, root.dataset.locked !== '1' && index > 0 && index < 4 ? 'Simpan & selanjutnya' : 'Selanjutnya', 'fa-arrow-right');
+        setButton(next, !globalThis.RaporAutosave && root.dataset.locked !== '1' && index > 0 && index < 4 ? 'Simpan & selanjutnya' : 'Selanjutnya', 'fa-arrow-right');
         status.textContent = `Langkah ${index + 1} dari ${steps.length} · ${steps[index].title}`;
         if (focus) {
             const heading = items[index].panel.querySelector('h2, h6');
@@ -80,6 +80,9 @@
         if (current === 0 && target > 0 && root.dataset.hasClass !== '1') { form?.requestSubmit(); return; }
         if (current === 1 && target > 1 && root.dataset.hasStudents !== '1') {
             status.textContent = 'Kelas ini belum memiliki siswa. Pilih kelas lain terlebih dahulu.'; return;
+        }
+        if (globalThis.RaporAutosave && root.dataset.locked !== '1') {
+            globalThis.RaporAutosave.move(form, steps[target].id, () => { dirty.clear();show(target); });return;
         }
         const mustSave = dirty.has(current) || (target > current && current > 0 && current < 4 && !(current === 1 && root.dataset.hasReports === '1' && root.dataset.needsPreparation !== '1'));
         if (mustSave && form && root.dataset.locked !== '1') {
@@ -95,5 +98,6 @@
     }
     previous.addEventListener('click', () => move(current - 1));
     next.addEventListener('click', () => move(current + 1));
+    root.addEventListener('rapor:autosave-ready', () => show(current, false));
     show(current, false);
 })();

@@ -5,6 +5,8 @@ const path=require('node:path');
 test('Rapor save/edit, automatic sources, snapshots, validation and rollback',()=>{
 const php=String.raw`<?php
 require 'config/database.php';require 'includes/rapor.php';$db=Database::getInstance();
+$db->exec(str_replace('CREATE TABLE IF NOT EXISTS','CREATE TEMPORARY TABLE',file_get_contents('database/2026_11_30_rapor_catatan.sql')));
+$db->exec('CREATE TEMPORARY TABLE users(id INT,username VARCHAR(100),role_id INT,is_active INT)');$db->exec("INSERT INTO users VALUES(3,'Penguji',1,1)");
 $db->exec(str_replace('CREATE TABLE IF NOT EXISTS','CREATE TEMPORARY TABLE',file_get_contents('database/2026_11_03_rapor_riwayat.sql')));
 function ck($ok,$m){if(!$ok)throw new RuntimeException($m);}
 function reject($f){try{$f();}catch(RuntimeException $e){return;}throw new RuntimeException('Invalid write accepted');}
@@ -35,7 +37,7 @@ $before=rapor_version(rapor_load($db,$id));$result=rapor_batch($db,$batch,3);ck(
 $result=rapor_batch($db,$batch,3);ck($result['created']===0&&$result['skipped']===3,'Batch retry is idempotent');
 $q=$db->query('SELECT id FROM rapor WHERE siswa_id=2');$second=rapor_load($db,(int)$q->fetchColumn());ck($second['nama_wali_kelas']==='Wali Bersama'&&count($second['mapel'])===1,'Shared fields and subjects');
 $edit=['batch_complete'=>'1','batch_action'=>'attendance','kelas_id'=>'1','tahun_ajaran'=>'2026/2027','semester'=>'Ganjil','jenis'=>'UTS','extra_name'=>'Pramuka','extra_grade'=>'B','catatan_wali_kelas'=>'Catatan kelas','students'=>['2'=>['id'=>$second['id'],'version'=>rapor_version($second),'sakit'=>'4','izin'=>'1','alfa'=>'0','catatan_wali_kelas'=>'Catatan kelas','apply_extra'=>'1']]];
-rapor_batch($db,$edit,3);$second=rapor_load($db,(int)$second['id']);ck((int)$second['sakit']===4&&$second['catatan_wali_kelas']==='Catatan kelas'&&$second['ekstra'][0]['grade']==='B','Class table and selected extracurricular');ck(count($second['mapel'])===1,'Table preserves grades');reject(fn()=>rapor_batch($db,$edit,3));
+rapor_batch($db,$edit,3);$second=rapor_load($db,(int)$second['id']);ck((int)$second['sakit']===4&&rcn_effective($db,$second)==='Catatan kelas'&&$second['ekstra'][0]['grade']==='B','Class table and selected extracurricular');ck(count($second['mapel'])===1,'Table preserves grades');reject(fn()=>rapor_batch($db,$edit,3));
 $edit['students']['2']['version']=rapor_version($second);$edit['students']['1']=['id'=>$id,'version'=>$before,'sakit'=>'-1','izin'=>'0','alfa'=>'0'];$edit['students']['2']['sakit']='9';reject(fn()=>rapor_batch($db,$edit,3));ck((int)rapor_load($db,(int)$second['id'])['sakit']===4,'Batch table atomic rollback');
 $bad=$batch;$bad['pengajaran']=['2'];reject(fn()=>rapor_batch($db,$bad,3));$bad=$batch;unset($bad['batch_complete']);reject(fn()=>rapor_batch($db,$bad,3));
 
@@ -43,7 +45,7 @@ $db->prepare('UPDATE rapor SET nomor_absen=7 WHERE id=?')->execute([$id]);
 $shared=['batch_complete'=>'1','batch_action'=>'attendance','kelas_id'=>'1','tahun_ajaran'=>'2026/2027','semester'=>'Ganjil','jenis'=>'UTS','catatan_wali_kelas'=>'Semangat belajar untuk seluruh kelas','students'=>[]];
 foreach([$id,(int)$second['id']] as $rid){$current=rapor_load($db,$rid);$shared['students'][$current['siswa_id']]=['id'=>$rid,'version'=>rapor_version($current),'sakit'=>$current['sakit'],'izin'=>$current['izin'],'alfa'=>$current['alfa']];}
 rapor_batch($db,$shared,3);
-foreach([$id,(int)$second['id']] as $rid)ck(rapor_load($db,$rid)['catatan_wali_kelas']==='Semangat belajar untuk seluruh kelas','One shared note applies to every submitted student');
+foreach([$id,(int)$second['id']] as $rid)ck(rcn_effective($db,rapor_load($db,$rid))==='Semangat belajar untuk seluruh kelas','One shared note applies to every submitted student');
 ck((int)rapor_load($db,$id)['nomor_absen']===7,'Hidden attendance number remains unchanged');
 $first=rapor_load($db,$id);$second=rapor_load($db,(int)$second['id']);
 $matrix=['batch_complete'=>'1','batch_action'=>'extras','kelas_id'=>'1','tahun_ajaran'=>'2026/2027','semester'=>'Ganjil','jenis'=>'UTS','extras_payload'=>json_encode([

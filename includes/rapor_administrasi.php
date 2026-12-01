@@ -1,4 +1,15 @@
 <?php
+function rapor_fixed_identity(): array {
+    return ['nama_kepala_sekolah'=>'AAN ANGSORI, M.Pd','tempat_terbit'=>'Kabupaten Tangerang'];
+}
+function rapor_selected_teacher(PDO $db,array $data): string {
+    $id=filter_var($data['wali_guru_id']??0,FILTER_VALIDATE_INT,['options'=>['min_range'=>0]]);
+    if($id===false)throw new RuntimeException('Pilihan wali kelas tidak valid.');
+    if(!$id)return '';
+    $q=$db->prepare('SELECT nama_lengkap FROM guru WHERE id=?');$q->execute([$id]);$name=$q->fetchColumn();
+    if($name===false)throw new RuntimeException('Guru tidak ditemukan.');
+    return $name;
+}
 // Optional, additive administration settings. Existing reports work without this table.
 function rapor_admin_ready(PDO $db): bool {
     try{$db->query('SELECT 1 FROM rapor_administrasi LIMIT 0');return true;}
@@ -9,9 +20,10 @@ function rapor_admin_load(PDO $db,int $kelas,string $tahun,string $semester,stri
     $q=$db->prepare('SELECT * FROM rapor_administrasi WHERE kelas_id=? AND tahun_ajaran=? AND semester=? AND jenis=?'.($lock?' FOR UPDATE':''));$q->execute([$kelas,$tahun,$semester,$jenis]);return $q->fetch()?:null;
 }
 function rapor_admin_version(?array $settings): string {return hash('sha256',json_encode($settings,JSON_THROW_ON_ERROR));}
-function rapor_admin_assert_open(PDO $db,int $kelas,string $tahun,string $semester,string $jenis): void {
+function rapor_admin_assert_open(PDO $db,int $kelas,string $tahun,string $semester,string $jenis,bool $checkAssignment=true): void {
     // Match the administrator's lock order, including FK parent rows for new reports.
     if($kelas>0&&$db->inTransaction()&&rapor_admin_ready($db)){$q=$db->prepare('SELECT id FROM kelas WHERE id=? FOR UPDATE');$q->execute([$kelas]);$q->fetchColumn();}
+    if($checkAssignment)rapor_assignment_assert($db,$kelas,$tahun,$semester,$jenis);
     $settings=rapor_admin_load($db,$kelas,$tahun,$semester,$jenis,$db->inTransaction());
     if(!empty($settings['terkunci']))throw new RuntimeException('Rapor kelas dan periode ini sudah dikunci admin. Hubungi admin untuk membuka kembali sebelum melakukan koreksi.');
 }
@@ -45,7 +57,7 @@ function rapor_admin_save(PDO $db,array $data,int $user): void {
             if($guru===false)throw new RuntimeException('Wali kelas tidak valid.');
             $values['wali_guru_id']=$guru?:null;$values['nama_wali_kelas']='';
             if($guru){$q=$db->prepare('SELECT nama_lengkap FROM guru WHERE id=?');$q->execute([$guru]);$name=$q->fetchColumn();if($name===false)throw new RuntimeException('Guru tidak ditemukan.');$values['nama_wali_kelas']=$name;}
-            foreach(['nama_kepala_sekolah','tempat_terbit'] as $key)$values[$key]=rapor_text($data,$key,100);
+            $values=array_merge($values,rapor_fixed_identity());
             $date=rapor_text($data,'tanggal_terbit',10);$dt=$date?DateTimeImmutable::createFromFormat('!Y-m-d',$date):false;
             if($date&&(!$dt||$dt->format('Y-m-d')!==$date))throw new RuntimeException('Tanggal penerbitan tidak valid.');$values['tanggal_terbit']=$date?:null;
         }else{

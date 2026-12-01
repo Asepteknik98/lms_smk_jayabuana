@@ -1,0 +1,51 @@
+.nilai-import-page{background:#f3f5f7!important;color:#304858}
+.nilai-import-page main{max-width:1450px!important}
+.nilai-import-page .top-navbar{background:#fff;border-bottom:1px solid #d6dfe5;box-shadow:none}
+.nilai-import-page .top-navbar h5{font-size:1.15rem;font-weight:650;color:#263f50}
+.nilai-import-page .card{border:1px solid #cfd9e0;border-radius:7px;box-shadow:none}
+.nilai-import-page .card-body{padding:18px}
+.nilai-import-page .btn{border-radius:4px;min-height:40px;font-size:.85rem;padding:9px 13px}
+.nilai-import-page .btn-primary{background:#196b49;border-color:#196b49}
+.nilai-import-page .btn-primary:hover{background:#135337;border-color:#135337}
+.nilai-import-page .btn-outline-primary{color:#196b49;border-color:#accbb9;background:#fff}
+.nilai-import-page .btn-outline-primary:hover{background:#eef6f1}
+.nilai-import-back{display:inline-flex;align-items:center;gap:8px;color:#425c6d;border-color:#c4d0d9;background:#fff}
+.nilai-import-context>.card-body{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+.nilai-import-context h6{font-size:1.05rem;font-weight:650;color:#294555;margin:0 0 6px}
+.nilai-import-context p{font-size:.85rem;color:#50697a!important;margin:0!important}
+.nilai-import-context .btn{min-height:38px;font-size:.82rem}
+.nilai-import-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.nilai-import-step{min-width:0;border:1px solid #d1dbe2;border-radius:5px;background:#fff;padding:18px}
+.nilai-import-step-title{display:flex;align-items:center;gap:11px;margin-bottom:18px}
+.nilai-import-step-title>span{display:grid;place-items:center;flex-shrink:0;width:31px;height:31px;border:1px solid #c7ddcf;border-radius:5px;background:#eaf4ee;color:#196b49;font-size:.9rem;font-weight:700}
+.nilai-import-step-title h2{font-size:1rem;font-weight:650;color:#2d4656;margin:0 0 4px}
+.nilai-import-step-title p{font-size:.82rem;line-height:1.5;color:#526b7b;margin:0}
+.nilai-import-page .form-label{font-size:.85rem;font-weight:600;color:#405b6b;margin-bottom:8px}
+.nilai-import-page :is(.form-select,.form-control){border-color:#bdcbd4;border-radius:4px;min-height:44px;color:#2c4656;font-size:.9rem}
+.nilai-import-page :is(.form-select,.form-control):focus{border-color:#196b49;box-shadow:0 0 0 2px #196b4920}
+.nilai-import-page input[type=file]{font-size:.85rem;background:#fafcfb}
+.nilai-import-page input::file-selector-button{background:#edf3ef;color:#325642}
+.nilai-import-step .row>div{width:100%}
+.nilai-import-step .row>div:last-child{max-width:210px}
+.nilai-import-step .row small{display:block;font-size:.77rem;line-height:1.6;margin-top:5px;color:#536b7b!important}
+.nilai-import-description{font-size:.85rem;line-height:1.75;color:#4e6575;margin:0 0 14px}
+.nilai-import-guide{border-top:1px solid #d9e1e6;padding-top:11px}
+.nilai-import-guide summary{display:flex;justify-content:space-between;align-items:center;gap:10px;list-style:none;font-size:.83rem;font-weight:600;color:#425e70;cursor:pointer}
+.nilai-import-guide summary::-webkit-details-marker{display:none}
+.nilai-import-guide summary i{font-size:.65rem}
+.nilai-import-guide[open] summary i{transform:rotate(180deg)}
+.nilai-import-guide ul{font-size:.82rem;line-height:1.8;margin:12px 0 0;padding-left:20px;color:#4e6575}
+.nilai-import-upload-note{display:flex;align-items:baseline;gap:8px;font-size:.82rem;line-height:1.7;color:#4e6575;margin:18px 0 0}
+.nilai-import-footer{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid #d8e0e6;margin-top:18px;padding-top:16px}
+.nilai-import-footer>span{font-size:.82rem;line-height:1.6;color:#536b7b}
+.nilai-import-footer i{margin-right:6px}
+.nilai-import-footer .btn{flex-shrink:0;min-height:44px}
+.nilai-import-page .alert{font-size:.86rem;line-height:1.7;border-radius:5px}
+.nilai-import-preview .table-responsive{border:1px solid #cbd6de;border-radius:4px;scrollbar-width:thin;overflow:auto}
+.nilai-import-preview .table{margin:0;font-size:.83rem;min-width:900px;border-collapse:separate;border-spacing:0}
+.nilai-import-preview .table :is(th,td){padding:10px 12px;border:0;border-right:1px solid #d3dce2;border-bottom:1px solid #d3dce2;vertical-align:middle}
+.nilai-import-preview .table th{background:#edf1f4;color:#3e5869;font-size:.77rem;font-weight:650}
+.nilai-import-preview .table tbody tr:nth-child(even){background:#f8fafb}
+.nilai-import-preview .table tbody tr:hover{background:#edf6f0}
+.nilai-import-preview form.mt-3{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+@media(max-width:800px){.nilai-import-grid{grid-template-columns:1fr;gap:14px}.nilai-import-page .card-body{padding:14px}.nilai-import-step{padding:15px}.nilai-import-context>.card-body{align-items:stretch}.nilai-import-context .d-flex{width:100%}.nilai-import-context .d-flex>.btn{flex:1}.nilai-import-footer{flex-direction:column;align-items:stretch;gap:12px}.nilai-import-footer .btn{width:100%}.nilai-import-step .row>div:last-child{max-width:none}}

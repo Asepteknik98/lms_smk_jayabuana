@@ -17,7 +17,7 @@
                 number = 0;
                 const heading = document.createElement('tr'); heading.className = 'group-heading';
                 const cell = document.createElement('td'); cell.colSpan = 4;
-                cell.textContent = /kejuruan/i.test(group) ? 'B. Muatan Mata Pelajaran Kejuruan' : /umum/i.test(group) ? 'A. Muatan Mata Pelajaran Umum' : group;
+                cell.textContent = row.dataset.groupTitle || (/kejuruan/i.test(group) ? 'B. Muatan Mata Pelajaran Kejuruan' : /mulok|lokal/i.test(group) ? 'C. Muatan Lokal' : /umum/i.test(group) ? 'A. Muatan Mata Pelajaran Umum' : group);
                 heading.append(cell); body.append(heading);
             }
             row.firstElementChild.textContent = ++number; body.append(row);
@@ -32,7 +32,7 @@
         fill(bodies[0], rows);
         for (const font of [8.5, 8, 7.5, 7]) {
             sheets.forEach(sheet => sheet.style.setProperty('--report-font', `${font}pt`));
-            for (const height of [19, 18, 17, 16, 15, 14]) {
+            for (const height of [19, 18, 17, 16, 15, 14, 13, 12]) {
                 sheets[0].style.setProperty('--grade-row-height', `${height}mm`);
                 sheets[0].style.setProperty('--grade-half-height', `${(height - 1) / 2}mm`);
                 if (sheets.every(fits)) return true;

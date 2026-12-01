@@ -105,3 +105,49 @@
  .manual-grade-page .manual-students .table td:nth-child(2) { min-width:160px; }
  .manual-grade-page .manual-student-heading { padding:18px !important; }
 }
+
+/* Compact teacher grading worksheet, scoped away from other grade pages. */
+.manual-grade-page{--manual-line:#ccd6de;background:#f3f5f7}
+.manual-grade-page .nm-card{border-radius:5px;box-shadow:none;margin-bottom:16px!important}
+.manual-grade-page .nm-card.p-4{padding:16px 18px!important}
+.manual-grade-page .manual-section-heading{margin-bottom:14px}
+.manual-grade-page .manual-section-heading h2{font-size:15px;color:#304d60}
+.manual-grade-page .manual-section-heading p{font-size:12px;color:#536c7d}
+.manual-grade-page .manual-section-heading>.manual-section-icon{width:31px;height:31px;flex-basis:31px;border-radius:5px;font-size:13px}
+.manual-grade-page .manual-section-icon{border-radius:5px;width:28px;height:28px;flex-basis:28px;font-size:13px}
+.manual-grade-page .manual-filter{border-left-width:3px}
+.manual-grade-page .manual-filter>form{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) minmax(0,1.5fr);gap:14px;margin:0}
+.manual-grade-page .manual-filter>form>div{width:auto;max-width:none;min-width:0;padding:0;margin:0}
+.manual-grade-page .form-label{font-size:13px;color:#425f72}
+.manual-grade-page :is(.form-control,.form-select){min-height:42px;border-radius:3px;border-color:#bdcbd5;font-size:14px;background-color:#fff}
+.manual-grade-page .manual-empty-hint{font-size:12px;border-radius:4px;padding:10px 12px;line-height:1.7}
+.manual-grade-page .manual-target{font-size:13px;padding:10px 13px;border-radius:4px}
+.manual-grade-page .manual-create{border-left-width:3px}
+.manual-grade-page .manual-create>p{font-size:13px;line-height:1.7;margin:12px 0}
+.manual-grade-page .manual-create summary{font-size:14px}
+.manual-grade-page .manual-create .row{--bs-gutter-x:16px;--bs-gutter-y:12px}
+.manual-grade-page .btn{min-height:38px;border-radius:4px;padding:8px 12px;font-size:13px}
+.manual-grade-page .manual-student-heading{padding:14px 18px!important;border-color:#ccd6de!important;background:#fafcfd}
+.manual-grade-page .manual-student-heading small{font-size:12px;color:#586f80!important;margin-top:5px}
+.manual-grade-page .manual-score-scroll,.manual-grade-page .manual-history>.table-responsive{max-height:480px;max-height:58dvh;overflow:auto;scrollbar-width:thin;scrollbar-color:#a7b9c5 #f0f4f6}
+.manual-grade-page .table-responsive{border:1px solid #c4cfd8;border-radius:3px;overflow:auto}
+.manual-grade-page .manual-students>.table-responsive,.manual-grade-page .manual-history>.table-responsive{border-left:0;border-right:0;border-radius:0}
+.manual-grade-page .table{border-collapse:separate;border-spacing:0;width:100%;margin:0;min-width:800px;font-size:13px;--bs-table-border-color:#ccd6de}
+.manual-grade-page .table :is(th,td){border:0;border-right:1px solid #ccd6de;border-bottom:1px solid #ccd6de;padding:9px 12px;vertical-align:middle;line-height:1.6}
+.manual-grade-page .table :is(th,td):last-child{border-right:0}
+.manual-grade-page .table thead th{position:sticky;top:0;z-index:3;background:#e9eef1;color:#405d71;font-size:12px;font-weight:600;box-shadow:0 1px 0 #bdcbd4}
+.manual-grade-page .table tbody tr:nth-child(even)>*{background:#f8fafb}
+.manual-grade-page .table tbody tr:hover>*{background:#eff5f8}
+.manual-grade-page .manual-students .table :is(th,td):nth-child(2){position:sticky;left:0;z-index:2;background:#fff;min-width:190px;box-shadow:1px 0 0 #bdcbd4}
+.manual-grade-page .manual-students .table thead th:nth-child(2){z-index:5;background:#e9eef1}
+.manual-grade-page .manual-students .table tbody tr:nth-child(even)>td:nth-child(2){background:#f8fafb}
+.manual-grade-page .manual-students .table tbody tr:hover>td:nth-child(2){background:#eff5f8}
+.manual-grade-page .table .nm-score{min-height:34px;border-radius:2px;text-align:center;font-size:14px}
+.manual-grade-page .table .nm-note{min-height:34px;border-radius:2px;font-size:13px}
+.manual-grade-page .table .btn{min-height:32px;font-size:12px;padding:6px 9px}
+.manual-grade-page .table small{font-size:11px;line-height:1.5}
+.manual-grade-page .manual-save{padding:11px 16px!important;background:#f7faf8}
+.manual-grade-page .manual-import form[enctype]{padding:12px;border-style:solid;border-radius:4px}
+.manual-grade-page .manual-history>.p-4{padding:14px 18px!important}
+@media(max-width:991.98px){.manual-grade-page .manual-filter>form{grid-template-columns:repeat(2,minmax(0,1fr))}.manual-grade-page .manual-filter>form>div:last-child{grid-column:1 / -1}}
+@media(max-width:575.98px){.manual-grade-page .nm-card.p-4{padding:14px!important}.manual-grade-page .manual-filter>form{grid-template-columns:minmax(0,1fr);gap:12px}.manual-grade-page .manual-filter>form>div:last-child{grid-column:auto}.manual-grade-page .manual-student-heading{padding:13px!important}.manual-grade-page .manual-students .table :is(th,td):nth-child(2){min-width:150px}.manual-grade-page .manual-save .btn{min-height:40px}}

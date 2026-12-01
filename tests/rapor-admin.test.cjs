@@ -19,7 +19,7 @@ $db->exec("INSERT INTO rapor(siswa_id,kelas_id,tahun_ajaran,semester,jenis,nama_
 $ids=$db->query('SELECT id FROM rapor WHERE kelas_id=1 ORDER BY id')->fetchAll(PDO::FETCH_COLUMN);
 foreach($ids as $id)$db->prepare("INSERT INTO rapor_mapel(rapor_id,nama_mapel,nama_guru,kelompok,urutan,nilai_akhir,deskripsi,saran,sumber_diambil_pada) VALUES(?,'Mapel','Guru','Umum',1,80,'Capaian','Saran',NOW())")->execute([$id]);
 $db->prepare('UPDATE rapor SET sakit=3,catatan_wali_kelas=? WHERE id=?')->execute(['Catatan tetap',$ids[0]]);
-$data['apply_existing']='1';rapor_admin_save($db,$data,1);$r=rapor_load($db,(int)$ids[0]);ck($r['nama_wali_kelas']==='Wali Uji'&&$r['nama_kepala_sekolah']==='Kepala','Apply common headers');ck((int)$r['sakit']===3&&$r['catatan_wali_kelas']==='Catatan tetap'&&(float)$r['mapel'][0]['nilai_akhir']===80.0,'Preserve report values');
+$data['apply_existing']='1';rapor_admin_save($db,$data,1);$r=rapor_load($db,(int)$ids[0]);ck($r['nama_wali_kelas']==='Wali Uji'&&$r['nama_kepala_sekolah']==='AAN ANGSORI, M.Pd'&&$r['tempat_terbit']==='Kabupaten Tangerang','Apply common headers');ck((int)$r['sakit']===3&&$r['catatan_wali_kelas']==='Catatan tetap'&&(float)$r['mapel'][0]['nilai_akhir']===80.0,'Preserve report values');
 $other=$db->query('SELECT nama_wali_kelas FROM rapor WHERE kelas_id=2')->fetchColumn();ck($other==='Lain','Header update isolates classes');
 $reports=rapor_admin_reports($db,'2026/2027','Ganjil','UTS',1);ck(count($reports)===2&&$reports[0]['lengkap']&&$reports[1]['lengkap'],'Completeness matches headers and grades');
 $lock['settings_version']=rapor_admin_version(rapor_admin_load($db,1,'2026/2027','Ganjil','UTS'));rapor_admin_save($db,$lock,1);ck((int)rapor_admin_load($db,1,'2026/2027','Ganjil','UTS')['terkunci']===1,'Lock complete class');
@@ -35,7 +35,18 @@ $db->exec('CREATE TEMPORARY TABLE roles(id INT,nama_role VARCHAR(50))');$db->exe
 $db->exec('CREATE TEMPORARY TABLE users(id INT,username VARCHAR(50),role_id INT,is_active INT,password VARCHAR(100))');$db->exec("INSERT INTO users VALUES(777,'uji',1,1,'hash')");
 $_SESSION['user_id']=777;$_SESSION['role_id']=1;$_SERVER['REQUEST_METHOD']='GET';$_SERVER['SCRIPT_NAME']='/admin/rapor.php';$_GET=['kelas_id'=>'1','tahun_ajaran'=>'2026/2027','semester'=>'Ganjil','jenis'=>'UTS'];
 ob_start();require 'admin/rapor.php';$html=ob_get_clean();ck(str_contains($html,'id="admin-class-detail"')&&str_contains($html,'name="admin_action" value="settings"')&&str_contains($html,'Progres per kelas'),'Admin class page renders management and monitoring');ck(!str_contains($html,'id="rapor-wizard"'),'Admin landing uses monitoring rather than teacher wizard');
-$db->exec('UPDATE siswa SET kelas_id=2 WHERE id=2');$_GET['kelas_id']='2';ob_start();require 'admin/rapor.php';$html=ob_get_clean();ck($summary[2]['belum_dibuat']===1&&str_contains($html,'Periksa arsip kelas sebelumnya'),'Transferred students retain old reports without inflating new class completion');
+$doc=new DOMDocument();libxml_use_internal_errors(true);$doc->loadHTML($html);$xp=new DOMXPath($doc);
+ck($xp->query('//select[@id="admin-assignment-type"]/option')->length===2,'Assignment form offers UTS and UAS directly');
+ck($xp->query('//select[@id="admin-assignment-type"]/option[@value="UTS" and @selected]')->length===1,'Current UTS target is selected');
+$db->exec("INSERT INTO guru VALUES(2,'Wali UAS')");
+rapor_admin_save($db,['kelas_id'=>1,'tahun_ajaran'=>'2026/2027','semester'=>'Ganjil','jenis'=>'UAS','admin_action'=>'settings','wali_guru_id'=>2,'tanggal_terbit'=>'2026-11-30','settings_version'=>rapor_admin_version(null)],777);
+$_GET['jenis']='UAS';ob_start();require 'admin/rapor.php';$html=ob_get_clean();$doc->loadHTML($html);$xp=new DOMXPath($doc);
+ck($xp->query('//select[@id="admin-assignment-type"]/option[@value="UAS" and @selected]')->length===1,'Switching target reloads UAS settings');
+ck($xp->query('//select[@id="admin-wali"]/option[@value="2" and @selected]')->length===1,'UAS shows its own assigned teacher');
+ck($xp->query('//form[input[@name="admin_action" and @value="settings"]]/input[@name="jenis" and @value="UAS"]')->length===1,'Save form posts the loaded UAS target');
+$token=$xp->query('//form[input[@name="admin_action" and @value="settings"]]/input[@name="settings_version"]')->item(0)->getAttribute('value');ck($token===rapor_admin_version(rapor_admin_load($db,1,'2026/2027','Ganjil','UAS')),'UAS has its own concurrency token');
+ck((int)rapor_admin_load($db,1,'2026/2027','Ganjil','UTS')['wali_guru_id']===1,'UTS teacher unchanged when UAS is assigned');
+$_GET['jenis']='UTS';$db->exec('UPDATE siswa SET kelas_id=2 WHERE id=2');$_GET['kelas_id']='2';ob_start();require 'admin/rapor.php';$html=ob_get_clean();ck($summary[2]['belum_dibuat']===1&&str_contains($html,'Periksa arsip kelas sebelumnya'),'Transferred students retain old reports without inflating new class completion');
 session_destroy();echo 'PASS';
 ?>`;
 const result=spawnSync(process.env.PHP_BINARY||'C:\\xampp\\php\\php.exe',['-d','session.save_path='+require('node:os').tmpdir()],{input:php,encoding:'utf8',cwd:path.resolve(__dirname,'..')});

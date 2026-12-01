@@ -55,7 +55,7 @@ $sesi_list = array_slice($seluruh_sesi, ($halaman - 1) * $sesi_per_halaman, $ses
 $query_filter = $kelas_id > 0 ? '&amp;kelas_id=' . $kelas_id : '';
 ?>
 <?php require_once __DIR__ . '/../includes/sidebar.php'; ?>
-<link rel="stylesheet" href="../assets/css/riwayat-absensi-guru.css?v=1">
+<link rel="stylesheet" href="../assets/css/riwayat-absensi-guru.css?v=4">
 <div id="page-content-wrapper" class="history-page">
     <nav class="navbar top-navbar px-3 px-md-4 py-3"><div class="history-header d-flex justify-content-between align-items-center gap-2 w-100"><div><h5 class="fw-bold mb-0"><span class="history-title-icon"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></span>Riwayat Absensi</h5><small class="text-muted">Pantau seluruh sesi yang pernah dibuat</small></div><div class="history-header-actions d-flex gap-2"><a href="rekap_absensi.php" class="btn btn-sm btn-outline-success flex-shrink-0"><i class="fa-solid fa-chart-column me-1"></i><span>Rekap Kelas</span></a><a href="absensi.php" class="btn btn-sm btn-primary flex-shrink-0"><i class="fa-solid fa-plus me-1"></i><span>Buka Absensi</span></a></div></div></nav>
     <main class="container-fluid history-content p-3 p-md-4">

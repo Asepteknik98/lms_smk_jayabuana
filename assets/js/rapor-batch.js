@@ -1,5 +1,6 @@
 (() => {
     'use strict';
+    if (document.getElementById('rapor-autosave-config')) return;
     const forms = [...document.querySelectorAll('.rapor-batch form')];
     const dirty = new Set();
     const statuses = new Map();

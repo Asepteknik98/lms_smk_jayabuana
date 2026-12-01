@@ -1,12 +1,77 @@
 <?php
-// Print only the subjects selected and saved by the teacher, in saved order.
-// Empty reports retain an unnamed grid to preserve the two-page design.
-function rapor_print_template_rows(array $saved): array {
-    if ($saved) return array_values($saved);
-    $rows=[];
-    for ($i=0;$i<9;$i++) {
-        $rows[]=['nama_mapel'=>'','kelompok'=>$i<4?'Umum':'Kejuruan',
-            'nama_guru'=>'','nilai_akhir'=>null,'deskripsi'=>'','saran'=>''];
+// Print labels and ordering only. Saved scores, sources, and ranking stay unchanged.
+function rapor_print_subject_key(string $name): string {
+    return preg_replace('/[^\p{L}\p{N}]/u','',mb_strtolower(str_replace('&','dan',$name)));
+}
+function rapor_print_level(array $report): int {
+    $name=mb_strtoupper(trim((string)($report['nama_kelas']??'')));
+    if(preg_match('/^(?:KELAS\s+)?(XII|XI|X|12|11|10)(?=$|[^A-Z0-9])/u',$name,$m))return ['X'=>10,'XI'=>11,'XII'=>12,'10'=>10,'11'=>11,'12'=>12][$m[1]];
+    $level=mb_strtoupper(trim((string)($report['tingkat_kelas']??$report['tingkat']??'')));
+    return ['X'=>10,'XI'=>11,'XII'=>12,'10'=>10,'11'=>11,'12'=>12][$level]??0;
+}
+function rapor_print_curriculum(int $level): array {
+    if(!in_array($level,[10,11,12],true))return [];
+    $general=['Pendidikan Agama Islam dan Budi Pekerti','Pendidikan Pancasila','Bahasa Indonesia'];
+    if($level<=11)$general=array_merge($general,['Pendidikan Jasmani, Olahraga & Kesehatan','Sejarah']);
+    if($level===10)$general[]='Seni & Budaya';
+    $vocational=['Matematika','Bahasa Inggris'];
+    $vocational=array_merge($vocational,$level===10?['Informatika','Project Ilmu Pengetahuan Alam & Sosial','Dasar-Dasar Program Keahlian']:['Konsentrasi Keahlian','Kreativitas, Inovasi & Kewirausahaan','Mata Pelajaran Pilihan']);
+    return ['Umum'=>$general,'Kejuruan'=>$vocational,'Mulok'=>[[10=>'Pencak Silat',11=>'Membatik',12=>'Rampak Bedug'][$level]]];
+}
+function rapor_print_subject_title(string $name,int $level): ?string {
+    $aliases=[
+        'Pendidikan Agama Islam dan Budi Pekerti'=>['PAI','PAIBP','PABP','Pendidikan Agama Islam','Pendidikan Agama dan Budi Pekerti'],
+        'Pendidikan Pancasila'=>['Pancasila','PPKn','PKN','Pendidikan Pancasila dan Kewarganegaraan','Pendidikan Kewarganegaraan'],
+        'Bahasa Indonesia'=>['B Indonesia','B. Indonesia'],
+        'Pendidikan Jasmani, Olahraga & Kesehatan'=>['PJOK','Penjas','Penjaskes','Pendidikan Jasmani Olahraga dan Kesehatan','Pendidikan Jasmani Olahraga Kesehatan'],
+        'Sejarah'=>['Sejarah Indonesia'],
+        'Seni & Budaya'=>['Seni Budaya','Seni dan Budaya'],
+        'Matematika'=>[],
+        'Bahasa Inggris'=>['B Inggris','B. Inggris'],
+        'Informatika'=>[],
+        'Project Ilmu Pengetahuan Alam & Sosial'=>['IPAS','Projek IPAS','Proyek IPAS','Project IPAS','Projek Ilmu Pengetahuan Alam dan Sosial','Proyek Ilmu Pengetahuan Alam dan Sosial','Ilmu Pengetahuan Alam dan Sosial'],
+        'Dasar-Dasar Program Keahlian'=>['Dasar Dasar Kejuruan','Dasar Program Keahlian'],
+        'Konsentrasi Keahlian'=>['Kejuruan'],
+        'Kreativitas, Inovasi & Kewirausahaan'=>['KIK','PKK','Produk Kreatif dan Kewirausahaan','Projek Kreatif dan Kewirausahaan','Proyek Kreatif dan Kewirausahaan','Kreativitas Inovasi dan Kewirausahaan'],
+        'Mata Pelajaran Pilihan'=>['Mapel Pilihan','Pelajaran Pilihan'],
+        'Pencak Silat'=>[], 'Membatik'=>['Batik'], 'Rampak Bedug'=>[]
+    ];
+    $key=rapor_print_subject_key($name);
+    foreach($aliases as $title=>$names)foreach(array_merge([$title],$names) as $alias)if($key===rapor_print_subject_key($alias))return $title;
+    // Master subjects can include the program name (for example Dasar-Dasar DTF).
+    if($level===10&&str_starts_with($key,'dasardasar'))return 'Dasar-Dasar Program Keahlian';
+    if($level>=11&&(str_starts_with($key,'konsentrasikeahlian')||str_starts_with($key,'kejuruan')))return 'Konsentrasi Keahlian';
+    return null;
+}
+function rapor_print_group_title(string $group): string {
+    $key=rapor_print_subject_key($group);
+    if(str_contains($key,'kejuruan'))return 'B. Muatan Mata Pelajaran Kejuruan';
+    if(str_contains($key,'mulok')||str_contains($key,'lokal'))return 'C. Muatan Lokal';
+    if(str_contains($key,'umum'))return 'A. Muatan Mata Pelajaran Umum';
+    return $group;
+}
+// Keep saved subjects and show the complete class curriculum with empty missing grades.
+function rapor_print_template_rows(array $saved,array $report=[]): array {
+    $level=rapor_print_level($report);$curriculum=rapor_print_curriculum($level);
+    if(!$saved&&!$curriculum){
+        $rows=[];for($i=0;$i<9;$i++)$rows[]=['nama_mapel'=>'','kelompok'=>$i<4?'Umum':'Kejuruan','nama_guru'=>'','nilai_akhir'=>null,'deskripsi'=>'','saran'=>''];return $rows;
     }
-    return $rows;
+    if(!$curriculum)return array_values($saved);
+    $positions=[];foreach($curriculum as $group=>$names)foreach($names as $i=>$name)$positions[$name]=[$group,$i];
+    $rows=[];$present=[];
+    foreach(array_values($saved) as $index=>$row){
+        $title=rapor_print_subject_title((string)$row['nama_mapel'],$level);
+        if(isset($positions[$title])){[$group,$order]=$positions[$title];$row['nama_mapel']=$title;$present[$title]=true;}
+        else{
+            $key=rapor_print_subject_key((string)($row['kelompok']??''));
+            $group=str_contains($key,'umum')?'Umum':((str_contains($key,'lokal')||str_contains($key,'mulok'))?'Mulok':'Kejuruan');
+            $order=1000+$index;
+        }
+        $row['kelompok']=$group;$rows[]=['row'=>$row,'sort'=>[['Umum'=>0,'Kejuruan'=>1,'Mulok'=>2][$group],$order,$index]];
+    }
+    foreach($positions as $title=>[$group,$order])if(!isset($present[$title])){
+        $row=['nama_mapel'=>$title,'kelompok'=>$group,'nama_guru'=>'','nilai_akhir'=>null,'deskripsi'=>'','saran'=>'','print_placeholder'=>true];
+        $rows[]=['row'=>$row,'sort'=>[['Umum'=>0,'Kejuruan'=>1,'Mulok'=>2][$group],$order,count($rows)]];
+    }
+    usort($rows,static fn($a,$b)=>$a['sort']<=>$b['sort']);return array_column($rows,'row');
 }

@@ -73,11 +73,13 @@
     input.addEventListener('keydown', event => {
         if (event.key === 'Enter') { event.preventDefault(); document.getElementById('rapor-extra-add').click(); }
     });
-    form.addEventListener('submit', () => {
+    const serialize = () => {
         document.getElementById('rapor-extras-payload').value = JSON.stringify(rows.map(row => ({
             id: row.dataset.reportId, version: row.dataset.version,
             grades: Object.fromEntries([...row.querySelectorAll('[data-extra-name]')].filter(cell => cell.dataset.grade !== cell.dataset.originalGrade).map(cell => [cell.dataset.extraName, cell.dataset.grade]))
         })));
-    });
+    };
+    form.addEventListener('submit', serialize);
+    form.addEventListener('rapor:serialize', serialize);
     document.getElementById('rapor-extras-save').disabled = false;
 })();

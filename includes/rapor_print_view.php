@@ -1,7 +1,8 @@
 <?php
 require_once __DIR__.'/rapor_ekstrakurikuler.php';
 require_once __DIR__.'/rapor_print_template.php';
-// Pure rendering: uses saved snapshots only; does not query or update grade sources.
+require_once __DIR__.'/../config/jurusan.php';
+// Pure rendering: saved subjects and the derived Mulok supplied by the data loader.
 /** @param mixed $value Saved report value to escape for HTML output. */
 function rapor_print_escape($value): string {
     return htmlspecialchars((string)$value,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
@@ -16,13 +17,27 @@ function rapor_print_date(?string $date): string {
     $d=DateTimeImmutable::createFromFormat('!Y-m-d',$date);
     return $d?$d->format('j').' '.$months[(int)$d->format('n')].' '.$d->format('Y'):'................................';
 }
+function rapor_print_head_signature(array $report): void {
+    $name=trim((string)($report['nama_kepala_sekolah']??''));
+    $nip=trim((string)($report['nip_kepala_sekolah']??''));
+    $signature=__DIR__.'/../assets/img/ttd-kepsek.jpeg';
+    ?>
+    <section class="head-signature" aria-label="Pengesahan Kepala Sekolah">
+        <div class="signature-heading">Mengetahui:<br>Kepala Sekolah</div>
+        <div class="signature-space" aria-label="<?= is_file($signature)?'Tanda tangan Kepala Sekolah':'Ruang tanda tangan manual Kepala Sekolah' ?>"><?php if(is_file($signature)): ?><img class="head-signature-image" src="../assets/img/ttd-kepsek.jpeg?v=<?= (int)filemtime($signature) ?>" alt="Tanda tangan Kepala Sekolah"><?php endif ?></div>
+        <strong><?= rapor_print_escape($name!==''?$name:'................................') ?></strong>
+        <?php if($nip!==''): ?><div class="signature-nip">NIP: <?= rapor_print_escape($nip) ?></div><?php endif ?>
+    </section>
+    <?php
+}
 function rapor_print_table(array $rows): void {
     ?>
     <table class="grades"><colgroup><col style="width:5%"><col style="width:45%"><col style="width:10%"><col style="width:40%"></colgroup>
     <thead><tr><th rowspan="2">NO</th><th rowspan="2">MATA PELAJARAN</th><th colspan="2">NILAI</th></tr><tr><th>NILAI</th><th>DESKRIPSI CAPAIAN PEMBELAJARAN</th></tr></thead>
     <tbody data-grade-body>
-    <?php foreach($rows as $i=>$m): ?>
-    <tr data-grade-row data-group="<?= rapor_print_escape($m['kelompok']?:'Mata Pelajaran') ?>"><td class="center"><?= $i+1 ?></td><td><div class="subject-name"><?= rapor_print_escape($m['nama_mapel']) ?></div><div class="teacher">Guru: <?= rapor_print_escape($m['nama_guru']) ?></div></td><td class="score"><?= rapor_print_number($m['nilai_akhir']) ?></td><td class="narrative"><div><?= nl2br(rapor_print_escape($m['deskripsi']??'')) ?></div><?php if(trim($m['saran']??'')!==''): ?><div class="advice"><strong>Saran:</strong> <?= nl2br(rapor_print_escape($m['saran'])) ?></div><?php endif ?></td></tr>
+    <?php $previousGroup=null;$groupNumber=0;foreach($rows as $i=>$m): $group=$m['kelompok']?:'Mata Pelajaran';$groupTitle=rapor_print_group_title($group);if($previousGroup!==$group):$previousGroup=$group;$groupNumber=0; ?>
+    <tr class="group-heading"><td colspan="4"><?= rapor_print_escape($groupTitle) ?></td></tr><?php endif ?>
+    <tr data-grade-row data-group="<?= rapor_print_escape($group) ?>" data-group-title="<?= rapor_print_escape($groupTitle) ?>"><td class="center"><?= ++$groupNumber ?></td><td><div class="subject-name"><?= rapor_print_escape($m['nama_mapel']) ?></div><div class="teacher">Guru: <?= rapor_print_escape($m['nama_guru']) ?></div></td><td class="score"><?= !empty($m['mulok_otomatis'])&&$m['nilai_akhir']===null?'&mdash;':rapor_print_number($m['nilai_akhir']) ?></td><td class="narrative"><div><?= nl2br(rapor_print_escape($m['deskripsi']??'')) ?></div><?php if(trim($m['saran']??'')!==''): ?><div class="advice"><strong>Saran:</strong> <?= nl2br(rapor_print_escape($m['saran'])) ?></div><?php endif ?></td></tr>
     <?php endforeach ?>
     <?php if(!$rows): ?><tr class="empty-grades"><td colspan="4">Belum ada mata pelajaran tersimpan. Lengkapi dan simpan nilai pada halaman pengisian rapor.</td></tr><?php endif ?>
     </tbody></table>
@@ -32,9 +47,15 @@ function rapor_print_render(array $r): void {
     $titles=$r['judul_cetak']??[];
     $reportTitle=trim($titles['judul']??'')?:'LAPORAN PENCAPAIAN KOMPETENSI PESERTA DIDIK';
     $assessmentTitle=trim($titles['penilaian']??'')?:'PENILAIAN SUMATIF '.($r['jenis']==='UAS'?'AKHIR':'TENGAH').' SEMESTER';
-    $concentration=trim($titles['konsentrasi']??'')?:($r['jurusan']?:'—');
-    $rows=rapor_print_template_rows($r['mapel']);$complete=(bool)$rows;$sum=0;
+    $concentration=mb_strtoupper(school_jurusan_name(trim($titles['konsentrasi']??'')?:($r['jurusan']?:'—')),'UTF-8');
+    $rows=$r['mapel']?: (rapor_print_level($r)?[]:rapor_print_template_rows([]));$complete=(bool)$rows;$sum=0;$academicCount=count($rows);
     foreach($rows as $m){if($m['nilai_akhir']===null)$complete=false;else $sum+=(float)$m['nilai_akhir'];}
+    // Mulok mirrors an existing subject, so it does not count its score twice.
+    if(!empty($r['mulok'])){
+        $hasMulok=false;foreach($rows as $row)if(rapor_print_subject_key($row['nama_mapel'])===rapor_print_subject_key($r['mulok']['nama_mapel'])){$hasMulok=true;break;}
+        if(!$hasMulok)$rows[]=$r['mulok'];
+    }
+    $rows=rapor_print_template_rows($rows,$r);
     ?>
     <article class="report" aria-label="Rapor <?= rapor_print_escape($r['nama_siswa']) ?>">
     <?php for($page=1;$page<=2;$page++): ?>
@@ -52,19 +73,19 @@ function rapor_print_render(array $r): void {
     <div class="identity"><dl><dt>Nama Siswa</dt><dd>: <?= rapor_print_escape($r['nama_siswa']) ?></dd><dt>NIS</dt><dd>: <?= rapor_print_escape($r['nis']) ?></dd><dt>NISN</dt><dd>: <?= rapor_print_escape($r['nisn']) ?></dd></dl><dl><dt>Kelas</dt><dd>: <?= rapor_print_escape($r['nama_kelas']) ?></dd><dt>Semester</dt><dd>: <?= $r['semester']==='Genap'?'2 (Genap)':'1 (Ganjil)' ?></dd><dt>Tahun Ajaran</dt><dd>: <?= rapor_print_escape($r['tahun_ajaran']) ?></dd></dl></div>
     <?php if($page===1): ?>
     <?php rapor_print_table($rows); ?>
-    <table class="totals"><colgroup><col style="width:50%"><col style="width:10%"><col style="width:40%"></colgroup><tr><th>Jumlah</th><td><?= $complete?rapor_print_number($sum):'' ?></td><td></td></tr><tr><th>Rata-rata</th><td><?= $complete?rapor_print_number($sum/count($rows)):'' ?></td><td></td></tr><?php if(isset($r['peringkat'])): $rankInfo=$r['peringkat']; ?><tr class="ranking-total"><th>Peringkat kelas<?= !empty($rankInfo['sementara'])?' (sementara)':'' ?></th><td colspan="2"><?= $rankInfo['peringkat']!==null?(int)$rankInfo['peringkat'].' dari '.(int)$rankInfo['peserta'].' siswa':'Belum tersedia' ?></td></tr><?php endif ?></table>
+    <table class="totals"><colgroup><col style="width:50%"><col style="width:10%"><col style="width:40%"></colgroup><tr><th>Jumlah</th><td><?= $complete?rapor_print_number($sum):'' ?></td><td></td></tr><tr><th>Rata-rata</th><td><?= $complete?rapor_print_number($sum/$academicCount):'' ?></td><td></td></tr><?php $rankInfo=$r['peringkat']??[];$rank=$rankInfo['peringkat']??null;$showRank=$rank!==null&&(int)$rank>=1&&(int)$rank<=10; ?><tr class="ranking-total"><th>Peringkat kelas<?= $showRank&&!empty($rankInfo['sementara'])?' (sementara)':'' ?></th><td class="ranking-value"><?= $showRank?(int)$rank:'-' ?></td><td><?= $showRank?'dari '.(int)($rankInfo['peserta']??0).' siswa':'' ?></td></tr></table>
     <?php else: ?>
-    <h3>C. EKSTRAKURIKULER</h3>
+    <h3>D. EKSTRAKURIKULER</h3>
     <div class="extra-columns">
     <?php $extras=rapor_ekstra_template($r['ekstra']);$half=11;foreach([array_slice($extras,0,$half),array_slice($extras,$half)] as $col=>$activities): ?>
     <table class="extras"><thead><tr><th>NO</th><th>KEGIATAN EKSTRAKURIKULER</th><th>NILAI</th></tr></thead><tbody><?php foreach($activities as $i=>$e): ?><tr><td class="center"><?= $col*$half+$i+1 ?></td><td><?= rapor_print_escape($e['nama_kegiatan']) ?></td><td class="center"><?= rapor_print_escape(($e['grade']??'')!==''?$e['grade']:'-') ?></td></tr><?php endforeach ?></tbody></table>
     <?php endforeach ?>
     </div>
     <div class="notes"><table><thead><tr><th colspan="3">Absensi Kehadiran</th></tr></thead><tbody><?php foreach(['sakit'=>'Sakit','izin'=>'Izin','alfa'=>'Tanpa Keterangan'] as $key=>$label): ?><tr><td><?= $label ?></td><td class="center"><?= (int)$r[$key] ?></td><td>Hari</td></tr><?php endforeach ?></tbody></table><table><thead><tr><th>Catatan Wali Kelas</th></tr></thead><tbody><tr><td class="narrative"><?= nl2br(rapor_print_escape($r['catatan_wali_kelas']?:'—')) ?></td></tr></tbody></table></div>
-    <div class="signatures"><div>Mengetahui:<br>Kepala Sekolah<div class="signature-space"></div><strong><?= rapor_print_escape($r['nama_kepala_sekolah']?:'................................') ?></strong></div><div>Wali Kelas<br>&nbsp;<div class="signature-space"></div><strong><?= rapor_print_escape($r['nama_wali_kelas']?:'................................') ?></strong></div><div>Diberikan di: <?= rapor_print_escape($r['tempat_terbit']?:'................') ?><br>Tanggal: <?= rapor_print_escape(rapor_print_date($r['tanggal_terbit'])) ?><br>Orang Tua/Wali Murid<div class="signature-space parent"></div><strong>................................</strong></div></div>
+    <div class="signatures"><?php rapor_print_head_signature($r); ?><div><div class="signature-heading">Wali Kelas</div><div class="signature-space"></div><strong><?= rapor_print_escape($r['nama_wali_kelas']?:'................................') ?></strong></div><div><div class="signature-heading">Diberikan di: <?= rapor_print_escape($r['tempat_terbit']?:'................') ?><br>Tanggal: <?= rapor_print_escape(rapor_print_date($r['tanggal_terbit'])) ?><br>Orang Tua/Wali Murid</div><div class="signature-space parent"></div><strong>................................</strong></div></div>
     <?php endif ?>
     </div>
-    <footer class="page-footer"><span><?= rapor_print_escape('Raport SMK Jaya Buana|'.$r['tahun_ajaran']) ?></span><span>Halaman <?= $page ?> / 2</span></footer>
+    <footer class="page-footer"><span>Raport SMK Jaya Buana | Semester Ganjil 2026/2027</span><span>Halaman <?= $page ?> / 2</span></footer>
     </section>
     <?php endfor ?>
     </article>
