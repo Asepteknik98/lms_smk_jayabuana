@@ -99,7 +99,7 @@ require __DIR__.'/header.php';require __DIR__.'/sidebar.php';
 ?>
 <link rel="stylesheet" href="../assets/css/rapor-form.css?v=15">
 <link rel="stylesheet" href="../assets/css/rapor-workspace.css?v=12">
-<link rel="stylesheet" href="../assets/css/rapor-excel.css?v=3">
+<link rel="stylesheet" href="../assets/css/rapor-excel.css?v=4">
 <div id="page-content-wrapper" class="rapor-workspace rapor-sheet-ui rapor-excel-ui">
 <nav class="navbar top-navbar px-4 py-3"><h5 class="fw-bold mb-0">Rapor Siswa</h5></nav>
 <main class="container-fluid p-3 p-md-4 rapor-content">
