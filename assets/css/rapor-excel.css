@@ -1,0 +1,77 @@
+/* Presentation only: spreadsheet styling for the report editor. */
+.rapor-excel-ui{--report-line:#dce5e0;--report-accent:#347458;--report-accent-dark:#24563f;--report-muted:#61756b;background:#f4f7f5;font-family:Calibri,'Segoe UI',Arial,sans-serif;color:#293e34}
+.rapor-excel-ui .rapor-content{max-width:none;padding:18px 20px 28px!important}
+.rapor-excel-ui .rapor-header-panel{background:#edf5f0;border:1px solid #d5e5db;border-radius:10px;margin-bottom:16px}
+.rapor-excel-ui .rapor-intro{padding:14px 18px 9px}
+.rapor-excel-ui .rapor-intro h1{font-size:1.4rem;letter-spacing:0;color:#284d3b;margin-bottom:6px;line-height:1.5}
+.rapor-excel-ui .rapor-intro p{color:#526c5d;font-size:.88rem}
+.rapor-excel-ui .rapor-title-icon{border-radius:8px;background:#fff;border-color:#cedfd4;color:#347458;flex-shrink:0}
+.rapor-excel-ui .rapor-paper{border-radius:6px;background:#fff;border-color:#cedfd4;color:#42634f;gap:8px;flex-shrink:0}
+.rapor-excel-ui .rapor-quick-actions{display:flex;flex-wrap:wrap;padding:0 18px 12px;gap:7px}
+.rapor-excel-ui .rapor-quick-actions .btn{min-height:34px;padding:6px 11px;border-radius:3px;font-size:.8rem}
+.rapor-excel-ui .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:6px;min-height:40px;padding:9px 12px;font-size:.84rem;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+.rapor-excel-ui .btn i{flex:0 0 18px;width:18px;text-align:center;font-size:.95rem;line-height:1.25}
+.rapor-excel-ui .btn-primary{background:#347458;border-color:#347458}
+.rapor-excel-ui .btn-primary:hover{background:#24563f;border-color:#24563f}
+.rapor-excel-ui .btn:focus-visible{outline:3px solid #8cbca0;outline-offset:3px}
+.rapor-excel-ui .form-control,.rapor-excel-ui .form-select{border-radius:2px;min-height:36px;font-size:.84rem;border-color:#bdcbbf}
+.rapor-excel-ui :is(.form-control,.form-select):focus{border-color:#217346;box-shadow:0 0 0 1px #217346}
+.rapor-excel-ui #rapor-wizard{grid-template-columns:minmax(0,1fr);border-radius:3px;border-color:#bdcbbf;box-shadow:none;overflow:clip}
+.rapor-excel-ui .rapor-wizard-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-column:1;grid-row:1;gap:0;padding:0;border:0;border-bottom:1px solid #d5e1d9;background:#f3f7f4;overflow:visible;min-width:0}
+.rapor-excel-ui .rapor-wizard-steps::before{display:none}
+.rapor-excel-ui .rapor-wizard-steps li{display:grid;grid-template-columns:26px minmax(0,1fr);width:auto;min-width:0;padding:14px 12px;border:0;border-right:1px solid #dce5e0;border-bottom:3px solid transparent;border-radius:0;gap:9px;color:#52685b;white-space:normal;text-align:left}
+.rapor-excel-ui .rapor-wizard-steps li strong{display:flex;flex-direction:row;align-items:center;gap:8px;min-width:0;font-size:.82rem;line-height:1.45}
+.rapor-excel-ui .rapor-wizard-steps li strong span{min-width:0;overflow-wrap:anywhere}
+.rapor-excel-ui .rapor-wizard-steps li strong i{display:inline-flex;align-items:center;justify-content:center;flex:0 0 19px;width:19px;height:22px;font-size:1rem;color:#557463}
+.rapor-excel-ui .rapor-wizard-steps li>span{width:23px;height:23px;border-radius:2px;font-size:.7rem}
+.rapor-excel-ui .rapor-wizard-steps li.is-current{background:#e5f1e9;border-color:#d5e1d9;border-bottom-color:#347458;color:#24563f}
+.rapor-excel-ui .rapor-wizard-steps li.is-current>span{background:#347458;border-color:#347458}
+.rapor-excel-ui .rapor-wizard-steps li.is-current strong i{color:#24563f}
+.rapor-excel-ui .rapor-wizard-panels{grid-column:1;grid-row:2;min-height:0}
+.rapor-excel-ui .rapor-wizard-panel .card-body{padding:20px}
+.rapor-excel-ui .rapor-wizard-panel h6,.rapor-excel-ui .rapor-section-title h2{font-size:1.05rem;letter-spacing:0}
+.rapor-excel-ui .rapor-wizard-footer{position:static;grid-column:1;grid-row:3;background:#f3f7f4;border-top:1px solid #dce5e0;padding:14px 20px;flex-wrap:wrap;gap:12px}
+.rapor-excel-ui .card,.rapor-excel-ui .rapor-fold,.rapor-excel-ui .rapor-note{border-radius:2px;box-shadow:none}
+.rapor-excel-ui .rapor-stats{gap:0;border:1px solid #cdd8d1;border-radius:2px;overflow:hidden;margin:16px 0}
+.rapor-excel-ui .rapor-stats>div{min-width:0;padding:12px 16px;border:0;border-right:1px solid #cdd8d1;border-radius:0;background:#f7faf8}
+.rapor-excel-ui .rapor-stats>div:last-child{border-right:0}
+.rapor-excel-ui .rapor-stats strong{font-size:1.5rem;color:#217346}
+.rapor-excel-ui .rapor-filter-toolbar{margin:16px 0 10px;gap:10px}
+.rapor-excel-ui .table-responsive{border:1px solid #bdcbbf;border-radius:0;scrollbar-color:#a8b9ac #edf2ee;scrollbar-width:thin}
+.rapor-excel-ui table{width:100%;border-collapse:separate;border-spacing:0;margin-bottom:0;font-size:.82rem}
+.rapor-excel-ui table>:not(caption)>*>*{border:0;border-right:1px solid #cdd8d1;border-bottom:1px solid #cdd8d1;padding:9px 11px;box-shadow:none}
+.rapor-excel-ui table tr>:last-child{border-right:0}
+.rapor-excel-ui table thead th{background:#e7eee9;color:#294d36;font-size:.77rem;font-weight:700;vertical-align:middle}
+.rapor-excel-ui table tbody tr:nth-child(even)>*{background-color:#f7faf8}
+.rapor-excel-ui table tbody tr:hover>*{background-color:#edf5ef}
+.rapor-excel-ui table :is(input,select,textarea):focus{outline:2px solid #217346;outline-offset:-2px;box-shadow:none}
+.rapor-excel-ui .rapor-class-table,.rapor-excel-ui .rapor-extra-matrix,.rapor-excel-ui .rapor-prepare-subjects,.rapor-excel-ui .rapor-prepare-common{border-radius:0}
+.rapor-excel-ui #rapor-review .rapor-class-table thead th{background:#e7eee9;padding:9px 11px}
+.rapor-excel-ui #rapor-review .rapor-class-table tbody th{padding:6px 11px}
+.rapor-excel-ui #rapor-review .rapor-class-table input[type=number]{min-height:38px;height:38px}
+@media(min-width:1100px){.rapor-excel-ui #wizard-print{grid-template-columns:minmax(0,1fr) 300px}.rapor-excel-ui #wizard-print #rapor-progress{min-width:0}}
+@media(max-width:767px){.rapor-excel-ui .rapor-content{padding:12px 10px 20px!important}.rapor-excel-ui .rapor-intro{padding:12px}.rapor-excel-ui .rapor-quick-actions{display:flex;flex-wrap:wrap;padding:0 12px 12px}.rapor-excel-ui .rapor-wizard-steps li{padding:9px 11px}.rapor-excel-ui .rapor-wizard-panel .card-body{padding:14px}.rapor-excel-ui .rapor-wizard-footer{padding:11px 14px}.rapor-excel-ui .rapor-stats>div{min-width:0;padding:10px}.rapor-excel-ui .rapor-stats strong{font-size:1.25rem}}
+/* Keep controls in normal flow, including narrow windows and long labels. */
+.rapor-excel-ui .rapor-wizard-steps li:nth-child(1){--step-fill:#edf5f0;--step-active:#deeee4;--step-ink:#31664d}
+.rapor-excel-ui .rapor-wizard-steps li:nth-child(2){--step-fill:#eef4fb;--step-active:#dfeafa;--step-ink:#385f8c}
+.rapor-excel-ui .rapor-wizard-steps li:nth-child(3){--step-fill:#fff6e8;--step-active:#ffedcd;--step-ink:#805e25}
+.rapor-excel-ui .rapor-wizard-steps li:nth-child(4){--step-fill:#f5effa;--step-active:#eadef4;--step-ink:#71508c}
+.rapor-excel-ui .rapor-wizard-steps li:nth-child(5){--step-fill:#edf6f7;--step-active:#dceef0;--step-ink:#356970}
+.rapor-excel-ui .rapor-wizard-steps li{background:var(--step-fill);color:var(--step-ink)}
+.rapor-excel-ui .rapor-wizard-steps li strong i{color:var(--step-ink)}
+.rapor-excel-ui .rapor-wizard-steps li.is-current{background:var(--step-active);color:var(--step-ink);border-bottom-color:var(--step-ink);box-shadow:inset 0 -3px var(--step-ink)}
+.rapor-excel-ui .rapor-wizard-steps li.is-current>span{background:var(--step-ink);border-color:var(--step-ink);color:#fff}
+.rapor-excel-ui .rapor-wizard-steps li.is-current strong i{color:var(--step-ink)}
+.rapor-excel-ui .rapor-intro{flex-wrap:wrap;align-items:center;gap:14px}
+.rapor-excel-ui .rapor-intro>div{min-width:0;flex:1 1 260px}
+.rapor-excel-ui .rapor-quick-actions .btn{min-height:40px;max-width:100%;gap:8px;border-radius:6px}
+.rapor-excel-ui .rapor-print-card .btn{max-width:100%;height:auto;text-align:left;justify-content:flex-start}
+.rapor-excel-ui .rapor-filter-toolbar{align-items:flex-end;flex-wrap:wrap;gap:12px}
+.rapor-excel-ui .rapor-filter-toolbar .rapor-search-field{min-width:min(220px,100%)}
+.rapor-excel-ui .rapor-wizard-status{line-height:1.5;min-width:0;overflow-wrap:anywhere}
+.rapor-excel-ui .rapor-stats span{color:#596e62;font-size:.83rem;line-height:1.5;overflow-wrap:anywhere}
+.rapor-excel-ui .rapor-stats strong{color:#347458}
+.rapor-excel-ui table thead th,.rapor-excel-ui #rapor-review .rapor-class-table thead th{background:#edf3ef;color:#354f40}
+.rapor-excel-ui .rapor-step-number,.rapor-excel-ui .rapor-section-number{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;background:#edf5f0;color:#347458;border:1px solid #d8e6dd;border-radius:8px}
+@media(max-width:1150px){.rapor-excel-ui .rapor-wizard-steps{grid-template-columns:repeat(3,minmax(0,1fr))}.rapor-excel-ui .rapor-wizard-steps li{border-bottom:1px solid #dce5e0}.rapor-excel-ui .rapor-wizard-steps li.is-current{box-shadow:inset 0 -3px var(--step-ink)}}
+@media(max-width:767px){.rapor-excel-ui .rapor-wizard-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.rapor-excel-ui .rapor-wizard-steps li{padding:12px 10px;gap:8px}.rapor-excel-ui .rapor-wizard-steps li strong{font-size:.8rem;flex-direction:row}.rapor-excel-ui .rapor-quick-actions .btn{flex:1 1 180px}.rapor-excel-ui .rapor-paper{white-space:normal}.rapor-excel-ui .rapor-wizard-footer .btn{min-height:44px}.rapor-excel-ui .rapor-section-title{align-items:flex-start}.rapor-excel-ui .rapor-section-title>div{min-width:0}.rapor-excel-ui .rapor-filter-toolbar>.btn{width:100%}}

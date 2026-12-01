@@ -99,7 +99,8 @@ require __DIR__.'/header.php';require __DIR__.'/sidebar.php';
 ?>
 <link rel="stylesheet" href="../assets/css/rapor-form.css?v=15">
 <link rel="stylesheet" href="../assets/css/rapor-workspace.css?v=12">
-<div id="page-content-wrapper" class="rapor-workspace rapor-sheet-ui">
+<link rel="stylesheet" href="../assets/css/rapor-excel.css?v=3">
+<div id="page-content-wrapper" class="rapor-workspace rapor-sheet-ui rapor-excel-ui">
 <nav class="navbar top-navbar px-4 py-3"><h5 class="fw-bold mb-0">Rapor Siswa</h5></nav>
 <main class="container-fluid p-3 p-md-4 rapor-content">
 <section class="rapor-header-panel"><div class="rapor-intro"><div><h1><i class="fa-regular fa-file-lines rapor-title-icon" aria-hidden="true"></i> Rapor siswa</h1><p>Siapkan rapor satu kelas, periksa isian, lalu cetak.</p></div><span class="rapor-paper"><i class="fa-solid fa-print" aria-hidden="true"></i> F4 · 2 halaman</span></div><?php if($ready): ?><div class="rapor-quick-actions"><a class="btn btn-outline-secondary btn-sm me-2" href="rapor_pengaturan.php?<?= sanitize(http_build_query(['kelas_id'=>$kelas,'tahun_ajaran'=>$tahun,'semester'=>$semester,'jenis'=>$jenis])) ?>"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Atur judul rapor</a><a href="rapor.php" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Ganti kelas / periode</a></div><?php endif ?></section>
