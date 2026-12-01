@@ -28,18 +28,13 @@ foreach($reports as &$titleReport){
     if($titleSettingsReady&&!isset($titleCache[$key]))$titleCache[$key]=rapor_judul_load($db,...$context);
     $titleReport['judul_cetak']=$titleCache[$key]??[];
 }unset($titleReport);
-$incomplete=[];$noNumber=[];$numbers=[];$duplicates=[];
+$incomplete=[];
 foreach($reports as $r){
     if(rapor_print_incomplete($r)||array_filter(rapor_print_template_rows($r['mapel'],$r),static fn($row)=>!empty($row['print_placeholder'])&&$row['kelompok']!=='Mulok'))$incomplete[]=$r['nama_siswa'];
-    if($r['nomor_absen']===null)$noNumber[]=$r['nama_siswa'];
-    elseif(isset($numbers[$r['nomor_absen']]))$duplicates[$r['nomor_absen']]=true;
-    else $numbers[$r['nomor_absen']]=true;
 }
 if($incomplete)$warnings[]='Nilai/deskripsi belum lengkap: '.implode(', ',$incomplete).'.';
 if(array_filter($reports,static fn(array $report):bool=>!empty($report['peringkat']['sementara'])))$warnings[]='Peringkat belum final: masih ada nilai/rapor yang belum lengkap atau susunan mapel yang perlu diperiksa. Peringkat kosong tidak dianggap nol.';
 if($batch&&$missing)$warnings[]='Belum memiliki rapor tersimpan dan tidak ikut dicetak: '.implode(', ',$missing).'. Daftar ini mengikuti anggota kelas saat ini.';
-if($batch&&$noNumber)$warnings[]='Nomor absen belum diisi: '.implode(', ',$noNumber).'. Ditempatkan setelah siswa bernomor absen, menurut nama.';
-if($batch&&$duplicates)$warnings[]='Nomor absen ganda: '.implode(', ',array_keys($duplicates)).'. Siswa dengan nomor sama diurutkan menurut nama.';
 ?>
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rapor<?= $reports?' - '.rapor_print_escape($batch?$className:$reports[0]['nama_siswa']):'' ?></title><link rel="stylesheet" href="../assets/css/rapor-print.css?v=13"></head>
 <body>
