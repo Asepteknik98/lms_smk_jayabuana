@@ -64,7 +64,7 @@ ra_save($db,1,1,1,'UTS','0','Updated','Updated');
 check($db->query('SELECT COUNT(*) FROM riwayat_nilai')->fetchColumn()===$before,'Narrative-only audit');
 ra_save($db,1,1,1,'UTS','75','Updated','Updated');
 check((int)$db->query('SELECT COUNT(*) FROM riwayat_nilai')->fetchColumn()===(int)$before+1,'Grade audit');
-$xml=ra_excel('UTS',['No','NISN','Nama','Mapel','Guru','UTS','Deskripsi','Saran','Status','Kelengkapan'],ra_export_rows($rows));
+$xml=ra_excel('UTS',['No','NISN','Nama','Mapel','Guru','UTS','Deskripsi','Status','Kelengkapan'],ra_export_rows($rows));
 $doc=new DOMDocument();check($doc->loadXML($xml),'Excel XML');
 check(str_contains($xml,'ss:Type="String">00123'),'NISN');
 check(str_contains($xml,'ss:Type="String">=SUM(1,2) &lt;teks&gt;'),'Formula safety');
@@ -105,14 +105,14 @@ check($values['UTS']===75.0&&$values['UAS']===91.0&&abs($values['Nilai Akhir']-6
 check(str_contains($values['Deskripsi Capaian Pembelajaran'],'UTS: Updated')&&str_contains($values['Deskripsi Capaian Pembelajaran'],'UAS: Menguasai persamaan'),'Both narratives retained');
 check($matrix['students'][1]['subjects'][1]['Nilai Akhir']==='Belum lengkap','No official final for missing manual scores');
 check($matrix['students'][0]['subjects'][2]['Nilai Akhir']==='Bobot belum 100%','Incomplete weights');
-check(count(ram_rows($matrix))===2&&count(ram_rows($matrix)[0])===21,'One student per row, nine subcolumns per subject');
+check(count(ram_rows($matrix))===2&&count(ram_rows($matrix)[0])===19,'One student per row, eight subcolumns per subject');
 check(count(ram_data($db,2,'2026/2027','Ganjil')['students'])===1,'Class separation');
 $xml=ram_excel('Rapor Kelas A',$matrix);check($doc->loadXML($xml),'Horizontal workbook XML');
 $xp=new DOMXPath($doc);$xp->registerNamespace('ss','urn:schemas-microsoft-com:office:spreadsheet');
 check($xp->query('//ss:Worksheet')->length===2,'One worksheet per subject');
 foreach($xp->query('//ss:Worksheet') as $sheet){
  check($xp->query('ss:Table/ss:Row',$sheet)->length===5,'Each sheet has three header rows and two students');
- check($xp->query('ss:Table/ss:Row[4]/ss:Cell',$sheet)->length===12,'Only one subject per student row');
+ check($xp->query('ss:Table/ss:Row[4]/ss:Cell',$sheet)->length===11,'Only one subject per student row');
 }
 check($xp->query('//ss:Worksheet[@ss:Name="Matematika"]/ss:Table/ss:Row[4]/ss:Cell[7]/ss:Data')->item(0)->textContent==='75','Math UTS in correct worksheet');
 check($xp->query('//ss:Worksheet[@ss:Name="Bahasa Indonesia"]/ss:Table/ss:Row[4]/ss:Cell[7]/ss:Data')->item(0)->textContent==='85','Other subject UTS isolated');
@@ -125,9 +125,9 @@ foreach(["'Mapel:/\\*?[]'",str_repeat('A',40),str_repeat('a',40),'','Mapel','Map
 check(count(array_unique($names))===count($names),'Case insensitive unique sheet names');
 $empty=ram_excel('Kosong',['subjects'=>[],'students'=>[]]);$emptyDoc=new DOMDocument();check($emptyDoc->loadXML($empty),'Empty workbook valid');
 check(str_contains($xml,'ss:Type="String">00123'),'Matrix NISN text');
-$matrix['students'][0]['subjects'][1]['Saran Capaian Pembelajaran']=str_repeat('Narasi panjang. ',400).'AKHIR_SARAN';
+$matrix['students'][0]['subjects'][1]['Deskripsi Capaian Pembelajaran']=str_repeat('Narasi panjang. ',400).'AKHIR_DESKRIPSI';
 $pdf=ram_pdf('Rapor Kelas A',$matrix);
-check(str_contains($pdf,'AKHIR_SARAN')&&str_contains($pdf,'Matematika')&&str_contains($pdf,'Bahasa Indonesia'),'Wide PDF contains all subjects and long narratives');
+check(str_contains($pdf,'AKHIR_DESKRIPSI')&&str_contains($pdf,'Matematika')&&str_contains($pdf,'Bahasa Indonesia'),'Wide PDF contains all subjects and long narratives');
 preg_match('/MediaBox \[0 0 (\d+) (\d+)\]/',$pdf,$dim);check((int)$dim[1]>(int)$dim[2],'Landscape PDF');
 preg_match('/startxref\n(\d+)/',$pdf,$m);check(substr($pdf,(int)$m[1],4)==='xref','Wide PDF offsets');
 check(str_contains(ram_pdf('Kosong',['subjects'=>[],'students'=>[]]),'Tidak ada siswa.'),'Empty matrix PDF');
@@ -168,8 +168,8 @@ $_GET=['kelas_id'=>1,'tahun_ajaran'=>'2026/2027','semester'=>'Ganjil'];
 ob_start();require 'includes/rekap_akademik_admin.php';$html=ob_get_clean();
 libxml_use_internal_errors(true);$doc->loadHTML($html);$xp=new DOMXPath($doc);
 check($xp->query('//table[@id="raporMatrix"]/tbody/tr')->length===2,'Rendered one student per row');
-check($xp->query('//table[@id="raporMatrix"]/thead/tr[1]/th[@colspan="9"]')->length===2,'Rendered subject groups');
-check($xp->query('//table[@id="raporMatrix"]/tbody/tr[1]/td')->length===21,'Rendered all subject subcolumns');
+check($xp->query('//table[@id="raporMatrix"]/thead/tr[1]/th[@colspan="8"]')->length===2,'Rendered subject groups');
+check($xp->query('//table[@id="raporMatrix"]/tbody/tr[1]/td')->length===19,'Rendered all subject subcolumns');
 check(!str_contains($html,'id="jenisGabungan"'),'Both exams shown without period toggle');
 session_destroy();
 echo "PASS";

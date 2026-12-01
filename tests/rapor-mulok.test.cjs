@@ -57,7 +57,7 @@ foreach([1=>['X','PJOK','Pencak Silat'],2=>['XI','Seni Budaya','Membatik'],3=>['
     $r['mapel']=[['nama_mapel'=>$subject,'nama_guru'=>'Guru Contoh','kelompok'=>'Umum','nilai_akhir'=>80,'deskripsi'=>'Capaian','saran'=>'Saran']];
     ob_start();rapor_print_render($r);$html=ob_get_clean();
     ck(str_contains($html,$title)&&str_contains($html,'C. Muatan Lokal')&&str_contains($html,'class="score">&mdash;'),'Preview / print / browser PDF missing marker');
-    ck(str_contains($html,'<th>Rata-rata</th><td>80</td>'),'Mulok not double counted');
+    ck(str_contains($html,'<th>RATA-RATA</th><td>80</td>'),'Mulok not double counted');
     $db->prepare('DELETE FROM pengajaran WHERE id=?')->execute([$id]);
     ck(rapor_mulok($db,$r)['nilai_akhir']===null,'Missing source subject');
 }

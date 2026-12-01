@@ -20,6 +20,15 @@ function rapor_admin_load(PDO $db,int $kelas,string $tahun,string $semester,stri
     $q=$db->prepare('SELECT * FROM rapor_administrasi WHERE kelas_id=? AND tahun_ajaran=? AND semester=? AND jenis=?'.($lock?' FOR UPDATE':''));$q->execute([$kelas,$tahun,$semester,$jenis]);return $q->fetch()?:null;
 }
 function rapor_admin_version(?array $settings): string {return hash('sha256',json_encode($settings,JSON_THROW_ON_ERROR));}
+// Publication dates belong to the administrator's exact class and report period.
+function rapor_admin_issue_date(PDO $db,int $kelas,string $tahun,string $semester,string $jenis): ?string {
+    return rapor_admin_load($db,$kelas,$tahun,$semester,$jenis,$db->inTransaction())['tanggal_terbit']??null;
+}
+function rapor_teacher_issue_date(PDO $db,int $kelas,string $tahun,string $semester,string $jenis,array $input): ?string {
+    $date=rapor_admin_issue_date($db,$kelas,$tahun,$semester,$jenis);
+    if(array_key_exists('tanggal_terbit',$input)&&rapor_text($input,'tanggal_terbit',10)!==($date??''))throw new RuntimeException('Tanggal penerbitan ditetapkan admin. Wali kelas tidak dapat mengubahnya. Muat ulang halaman untuk melihat tanggal terbaru.');
+    return $date;
+}
 function rapor_admin_assert_open(PDO $db,int $kelas,string $tahun,string $semester,string $jenis,bool $checkAssignment=true): void {
     // Match the administrator's lock order, including FK parent rows for new reports.
     if($kelas>0&&$db->inTransaction()&&rapor_admin_ready($db)){$q=$db->prepare('SELECT id FROM kelas WHERE id=? FOR UPDATE');$q->execute([$kelas]);$q->fetchColumn();}
@@ -33,9 +42,9 @@ function rapor_admin_complete(array $report): bool {
     return true;
 }
 function rapor_admin_reports(PDO $db,string $tahun,string $semester,string $jenis,int $kelas=0): array {
-    $sql="SELECT r.*, (SELECT COUNT(*) FROM rapor_mapel m WHERE m.rapor_id=r.id) jumlah_mapel, (SELECT COUNT(*) FROM rapor_mapel m WHERE m.rapor_id=r.id AND (m.nilai_akhir IS NULL OR TRIM(COALESCE(m.deskripsi,''))='' OR TRIM(COALESCE(m.saran,''))='')) mapel_belum_lengkap FROM rapor r WHERE tahun_ajaran=? AND semester=? AND jenis=?";
+    $sql="SELECT r.*, (SELECT COUNT(*) FROM rapor_mapel m WHERE m.rapor_id=r.id) jumlah_mapel, (SELECT COUNT(*) FROM rapor_mapel m WHERE m.rapor_id=r.id AND (m.nilai_akhir IS NULL OR TRIM(COALESCE(m.deskripsi,''))='')) mapel_belum_lengkap FROM rapor r WHERE tahun_ajaran=? AND semester=? AND jenis=?";
     $args=[$tahun,$semester,$jenis];if($kelas){$sql.=' AND kelas_id=?';$args[]=$kelas;}$sql.=' ORDER BY nama_kelas,nama_siswa,id';
-    $q=$db->prepare($sql);$q->execute($args);$reports=$q->fetchAll();foreach($reports as &$r)$r['lengkap']=rapor_admin_complete($r);unset($r);return $reports;
+    $q=$db->prepare($sql);$q->execute($args);$reports=$q->fetchAll();foreach($reports as &$r){$r['tanggal_terbit']=rapor_admin_issue_date($db,(int)$r['kelas_id'],$r['tahun_ajaran'],$r['semester'],$r['jenis']);$r['lengkap']=rapor_admin_complete($r);}unset($r);return $reports;
 }
 function rapor_admin_save(PDO $db,array $data,int $user): void {
     if(!rapor_admin_ready($db))throw new RuntimeException('Penyimpanan administrasi rapor belum tersedia.');

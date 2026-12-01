@@ -4,11 +4,12 @@ const php=String.raw`<?php
 require 'config/database.php';require 'includes/rapor_catatan.php';require 'includes/rapor_print_view.php';require 'includes/rapor_attendance_import.php';$db=Database::getInstance();
 function ck($v,$m){if(!$v)throw new RuntimeException($m);}
 function reject($f){try{$f();}catch(RuntimeException $e){return;}throw new LogicException('Forbidden write accepted');}
-foreach(['users'=>'id INT PRIMARY KEY,role_id INT,is_active INT,username VARCHAR(100)','guru'=>'id INT PRIMARY KEY,user_id INT','kelas'=>'id INT PRIMARY KEY','siswa'=>'id INT PRIMARY KEY,kelas_id INT,nama_lengkap VARCHAR(100)'] as $name=>$schema)$db->exec("CREATE TEMPORARY TABLE $name($schema)");
-$db->exec("INSERT INTO users VALUES(1,1,1,'admin'),(2,2,1,'wali'),(3,2,1,'lain'),(4,3,1,'siswa')");$db->exec('INSERT INTO guru VALUES(20,2),(30,3)');$db->exec('INSERT INTO kelas VALUES(1),(2)');$db->exec("INSERT INTO siswa VALUES(11,1,'Satu'),(12,1,'Dua'),(13,2,'Lain')");
+foreach(['users'=>'id INT PRIMARY KEY,role_id INT,is_active INT,username VARCHAR(100)','guru'=>'id INT PRIMARY KEY,user_id INT,nama_lengkap VARCHAR(100)','kelas'=>'id INT PRIMARY KEY','siswa'=>'id INT PRIMARY KEY,kelas_id INT,nama_lengkap VARCHAR(100)'] as $name=>$schema)$db->exec("CREATE TEMPORARY TABLE $name($schema)");
+$db->exec("INSERT INTO users VALUES(1,1,1,'admin'),(2,2,1,'wali'),(3,2,1,'lain'),(4,3,1,'siswa')");$db->exec("INSERT INTO guru VALUES(20,2,'Wali Kelas'),(30,3,'Guru Lain')");$db->exec('INSERT INTO kelas VALUES(1),(2)');$db->exec("INSERT INTO siswa VALUES(11,1,'Satu'),(12,1,'Dua'),(13,2,'Lain')");
 foreach(['database/2026_10_28_rapor.sql','database/2026_11_03_rapor_administrasi.sql','database/2026_11_03_rapor_riwayat.sql','database/2026_11_30_rapor_catatan.sql'] as $file){$sql=preg_replace('/^--.*$/m','',file_get_contents($file));$sql=preg_replace('/^\s*CONSTRAINT fk_[^\n]+\n/m','',$sql);$sql=preg_replace('/,\s*\)/',"\n)",$sql);foreach(explode(';',str_replace('CREATE TABLE IF NOT EXISTS','CREATE TEMPORARY TABLE',$sql)) as $q)if(trim($q))$db->exec($q);}
 $db->exec("INSERT INTO rapor_administrasi(kelas_id,tahun_ajaran,semester,jenis,wali_guru_id) VALUES(1,'2026/2027','Ganjil','UTS',20),(2,'2026/2027','Ganjil','UTS',30)");
 $db->exec("INSERT INTO rapor(siswa_id,kelas_id,tahun_ajaran,semester,jenis,nama_siswa,nama_kelas,nis) VALUES(11,1,'2026/2027','Ganjil','UTS','Satu','X A','001'),(12,1,'2026/2027','Ganjil','UTS','Dua','X A','002')");
+$_SESSION=['user_id'=>2,'role_id'=>2];
 $context=['kelas_id'=>1,'tahun_ajaran'=>'2026/2027','semester'=>'Ganjil'];
 rcn_save($db,$context+['siswa_id'=>0,'catatan'=>'Semangat untuk seluruh kelas'],2,rcn_version(null));
 rcn_save($db,$context+['siswa_id'=>11,'catatan'=>'Tingkatkan ketelitian pribadi'],2,rcn_version(null));

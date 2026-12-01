@@ -6,11 +6,11 @@ function rcn_ready(PDO $db): bool {
     catch(PDOException $e){if($e->getCode()==='42S02')return false;throw $e;}
 }
 function rcn_access(PDO $db,int $user,int $kelas,string $tahun,string $semester,?string $jenis=null): void {
-    $q=$db->prepare('SELECT role_id,is_active FROM users WHERE id=?');$q->execute([$user]);$actor=$q->fetch();
+    $q=$db->prepare('SELECT role_id,is_active FROM users WHERE id=?'.($db->inTransaction()?' LOCK IN SHARE MODE':''));$q->execute([$user]);$actor=$q->fetch();
     if(!$actor||!(int)$actor['is_active'])throw new RuntimeException('Akun tidak aktif.');
     if((int)$actor['role_id']===1)return;
     if((int)$actor['role_id']!==2)throw new RuntimeException('Akses catatan tidak diizinkan.');
-    $sql='SELECT 1 FROM rapor_administrasi a JOIN guru g ON g.id=a.wali_guru_id WHERE g.user_id=? AND a.kelas_id=? AND a.tahun_ajaran=? AND a.semester=?';$args=[$user,$kelas,$tahun,$semester];if($jenis!==null){$sql.=' AND a.jenis=?';$args[]=$jenis;}$q=$db->prepare($sql.' LIMIT 1');$q->execute($args);
+    $sql='SELECT 1 FROM rapor_administrasi a JOIN guru g ON g.id=a.wali_guru_id WHERE g.user_id=? AND a.kelas_id=? AND a.tahun_ajaran=? AND a.semester=?';$args=[$user,$kelas,$tahun,$semester];if($jenis!==null){$sql.=' AND a.jenis=?';$args[]=$jenis;}$q=$db->prepare($sql.' LIMIT 1'.($db->inTransaction()?' FOR UPDATE':''));$q->execute($args);
     if(!$q->fetchColumn())throw new RuntimeException('Anda belum ditugaskan sebagai wali kelas pada kelas dan semester ini.');
 }
 function rcn_load(PDO $db,int $kelas,string $tahun,string $semester,int $siswa): ?array {
@@ -30,13 +30,16 @@ function rcn_save(PDO $db,array $data,int $user,?string $version=null): void {
     $kelas=rapor_id($data['kelas_id']??0,'kelas');$siswa=rapor_id($data['siswa_id']??0,'siswa');
     $tahun=rapor_text($data,'tahun_ajaran',10);$semester=rapor_text($data,'semester',10);$note=rapor_text($data,'catatan',4000);
     if(!$kelas||!preg_match('/^\d{4}\/\d{4}$/',$tahun)||!in_array($semester,['Ganjil','Genap'],true))throw new RuntimeException('Kelas dan semester tidak valid.');
+    $type=rapor_text($data,'jenis',3);
+    if($type!==''&&!in_array($type,['UTS','UAS'],true))throw new RuntimeException('Jenis rapor tidak valid.');
+    if(array_key_exists('target',$data)){
+        if(!in_array($data['target'],['kelas','siswa'],true)||($data['target']==='siswa'&&!$siswa)||($data['target']==='kelas'&&$siswa))throw new RuntimeException('Pilih target kelas atau siswa yang sesuai.');
+    }
     $owns=!$db->inTransaction();if($owns)$db->beginTransaction();
     try{
         // Serialize notes and assignment/locking changes through the same class row.
         $q=$db->prepare('SELECT id FROM kelas WHERE id=? FOR UPDATE');$q->execute([$kelas]);if(!$q->fetchColumn())throw new RuntimeException('Kelas tidak ditemukan.');
-        $accessType=rapor_text($data,'jenis',3);
-        if(rapor_is_teacher())rapor_assignment_assert($db,$kelas,$tahun,$semester,$accessType);
-        rcn_access($db,$user,$kelas,$tahun,$semester,$accessType!==''?$accessType:null);
+        rcn_access($db,$user,$kelas,$tahun,$semester,$type!==''?$type:null);
         foreach(['UTS','UAS'] as $jenis)rapor_admin_assert_open($db,$kelas,$tahun,$semester,$jenis,false);
         if($siswa){$q=$db->prepare('SELECT id FROM siswa WHERE id=? AND kelas_id=?');$q->execute([$siswa,$kelas]);if(!$q->fetchColumn())throw new RuntimeException('Siswa bukan anggota kelas yang diampu.');}
         $old=rcn_load($db,$kelas,$tahun,$semester,$siswa);

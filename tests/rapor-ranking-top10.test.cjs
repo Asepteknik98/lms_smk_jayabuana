@@ -26,7 +26,7 @@ ck(str_contains(preview($reports[11],$updated),'class="ranking-value">1</td><td>
 ck(str_contains(preview($reports[9],$updated),'class="ranking-value">-</td><td></td></tr>'),'Student leaving top ten shows dash');
 $reports[0]['mapel'][0]['nilai_akhir']=null;
 $incomplete=rapor_ranking_calculate($reports,[]);
-ck(str_contains(preview($reports[0],$incomplete),'class="ranking-value">-</td><td></td></tr>'),'Incomplete scores show dash');unset($reports[0]['peringkat']);ob_start();rapor_print_render($reports[0]);$noRank=ob_get_clean();ck(str_contains($noRank,'class="ranking-value">-</td><td></td></tr>'),'Missing rank metadata shows dash');ck(strpos($noRank,'Rata-rata')<strpos($noRank,'class="ranking-total"'),'Rank is below average');
+ck(str_contains(preview($reports[0],$incomplete),'class="ranking-value">-</td><td></td></tr>'),'Incomplete scores show dash');unset($reports[0]['peringkat']);ob_start();rapor_print_render($reports[0]);$noRank=ob_get_clean();ck(str_contains($noRank,'class="ranking-value">-</td><td></td></tr>'),'Missing rank metadata shows dash');ck(strpos($noRank,'RATA-RATA')<strpos($noRank,'class="ranking-total"'),'Rank is below average');
 echo 'PASS';
 ?>`;
     const result=spawnSync(process.env.PHP_BINARY||'C:/xampp/php/php.exe',[],{input:php,encoding:'utf8'});

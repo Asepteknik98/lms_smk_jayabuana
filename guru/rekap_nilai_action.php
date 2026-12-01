@@ -16,8 +16,8 @@ try {
    require_once __DIR__.'/../includes/rekap_akademik.php';
    $jenis=is_string($_POST['jenis']??null)?$_POST['jenis']:'';
    $back.='&jenis_capaian='.ra_jenis($jenis).'#capaianPenilaian';
-   ra_save($db,$guru_id,$pengajaran_id,(int)($_POST['siswa_id']??0),$jenis,$_POST['nilai_periode']??'',$_POST['deskripsi']??'',$_POST['saran']??'');
-   $_SESSION['flash_success']='Nilai, deskripsi capaian, dan saran '.$jenis.' berhasil disimpan dan tersedia bagi admin.';
+   ra_save($db,$guru_id,$pengajaran_id,(int)($_POST['siswa_id']??0),$jenis,$_POST['nilai_periode']??'',$_POST['deskripsi']??'');
+   $_SESSION['flash_success']='Nilai dan deskripsi capaian '.$jenis.' berhasil disimpan dan tersedia bagi admin.';
  } elseif(in_array($action,['add','update'],true)){
    $id=(int)($_POST['id']??0);$nama=trim($_POST['nama_komponen']??'');$bobot=(float)($_POST['bobot']??0);
    $namaDiizinkan=['Ulangan Harian','Tugas Harian','Kehadiran','UTS','UAS','Ujian Praktik'];

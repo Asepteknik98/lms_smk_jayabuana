@@ -15,7 +15,7 @@ $q=$db->prepare('SELECT p.id,m.nama_mapel,g.nama_lengkap nama_guru FROM pengajar
 $batchContext=['csrf_token'=>$_SESSION['csrf_token'],'kelas_id'=>$kelas,'tahun_ajaran'=>$tahun,'semester'=>$semester,'jenis'=>$jenis];
 $adminDefaults=rapor_admin_load($db,$kelas,$tahun,$semester,$jenis)??[];
 $prepareVersions=[];$prepareSubjects=[];
-foreach($savedByStudent as $saved){$existing=rapor_load($db,(int)$saved['id']);if(!$existing)continue;$prepareVersions[(int)$existing['id']]=rapor_version($existing);foreach($existing['mapel'] as $m)if($m['pengajaran_id'])$prepareSubjects[]=(string)$m['pengajaran_id'];if(count($prepareVersions)===1)foreach(['nama_wali_kelas','tanggal_terbit'] as $key)if(empty($adminDefaults[$key]))$adminDefaults[$key]=$existing[$key]??'';}
+foreach($savedByStudent as $saved){$existing=rapor_load($db,(int)$saved['id']);if(!$existing)continue;$prepareVersions[(int)$existing['id']]=rapor_version($existing);foreach($existing['mapel'] as $m)if($m['pengajaran_id'])$prepareSubjects[]=(string)$m['pengajaran_id'];if(count($prepareVersions)===1)foreach(['nama_wali_kelas'] as $key)if(empty($adminDefaults[$key]))$adminDefaults[$key]=$existing[$key]??'';}
 $batchValue=static fn($key)=>is_string($posted[$key]??null)?$posted[$key]:(string)($adminDefaults[$key]??'');
 
 $q=$db->prepare('SELECT DISTINCT e.nama_kegiatan FROM rapor_ekstrakurikuler e JOIN rapor r ON r.id=e.rapor_id WHERE r.kelas_id=? AND r.tahun_ajaran=? AND r.semester=? AND r.jenis=? ORDER BY e.nama_kegiatan');$q->execute([$kelas,$tahun,$semester,$jenis]);
@@ -41,14 +41,14 @@ $batchExtraNames=rapor_ekstra_names(array_map(static fn($name)=>['nama_kegiatan'
 <section class="rapor-prepare-common"><div class="rapor-common-heading"><h3 class="rapor-subheading">Data bersama</h3><p>Identitas penanda tangan dan penerbitan untuk seluruh siswa di kelas ini.</p></div><div class="row g-3 rapor-common-grid">
 <?php rapor_identity_fields($db,'batch',$adminDefaults,$posted); ?>
 <?php foreach(['tanggal_terbit'=>'Tanggal penerbitan'] as $key=>$label): ?>
-<div class="col-md-6 col-xl-3"><label class="form-label" for="batch-<?= $key ?>"><?= $label ?></label><input class="form-control form-control-lg" id="batch-<?= $key ?>" name="<?= $key ?>" type="<?= $key==='tanggal_terbit'?'date':'text' ?>" maxlength="100" value="<?= sanitize($batchValue($key)) ?>"></div><?php endforeach ?>
-</div><p class="rapor-common-help"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Berlaku untuk rapor baru dan yang sudah ada. Tanggal kosong mempertahankan tanggal penerbitan sebelumnya.</span></p></section>
+<div class="col-md-6 col-xl-3"><label class="form-label" for="batch-<?= $key ?>"><?= $label ?></label><input class="form-control form-control-lg" id="batch-<?= $key ?>" type="date" value="<?= sanitize($adminDefaults['tanggal_terbit']??'') ?>" readonly aria-label="Tanggal penerbitan dari admin"></div><?php endforeach ?>
+</div><p class="rapor-common-help"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Berlaku untuk rapor baru dan yang sudah ada. Tanggal penerbitan mengikuti pengaturan admin dan tidak dapat diubah wali kelas.</span></p></section>
 <input type="hidden" name="batch_complete" value="1"><button class="btn btn-primary btn-lg" <?= !$students||!$batchSubjects?'disabled':'' ?>>Siapkan rapor seluruh kelas</button>
 </form></div></section>
 <?php $editableStudents=array_filter($students,static fn($s)=>isset($savedByStudent[(int)$s['id']])); if($editableStudents): ?>
 <section class="card mb-4 rapor-batch" id="rapor-review"><div class="card-body"><div class="rapor-attendance-heading"><div class="rapor-section-title"><span class="rapor-section-number"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></span><div><h2>Kehadiran &amp; catatan siswa</h2><p>Periksa jumlah hari sakit, izin, dan alfa untuk kelas ini.</p></div></div><span class="rapor-attendance-total"><?= count($editableStudents) ?> siswa</span></div>
 <div class="rapor-attendance-actions"><a class="btn btn-outline-secondary" href="rapor_catatan.php?<?= sanitize(http_build_query(['kelas_id'=>$kelas,'tahun_ajaran'=>$tahun,'semester'=>$semester,'jenis'=>$jenis])) ?>"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Catatan wali kelas</a>
-<a class="btn btn-outline-primary" href="rapor_kehadiran_import.php?<?= sanitize(http_build_query(['kelas_id'=>$kelas,'tahun_ajaran'=>$tahun,'semester'=>$semester,'jenis'=>$jenis])) ?>"><i class="fa-solid fa-file-import" aria-hidden="true"></i> Impor Excel / PDF</a><span>Isi melalui Excel / PDF atau ubah langsung pada tabel.</span></div>
+<a class="btn btn-outline-primary" href="rapor_kehadiran_import.php?<?= sanitize(http_build_query(['kelas_id'=>$kelas,'tahun_ajaran'=>$tahun,'semester'=>$semester,'jenis'=>$jenis])) ?>"><i class="fa-solid fa-file-import" aria-hidden="true"></i> Impor Excel</a><span>Isi melalui Excel atau ubah langsung pada tabel.</span></div>
 <form method="post" class="rapor-batch-edit" data-rapor-filter>
 <?php rapor_filter_toolbar('rapor-attendance-search','Cari siswa pada tabel kehadiran',false); ?>
 <?php foreach($batchContext as $key=>$value): ?><input type="hidden" name="<?= $key ?>" value="<?= sanitize((string)$value) ?>"><?php endforeach ?>

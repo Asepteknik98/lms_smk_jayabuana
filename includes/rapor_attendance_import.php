@@ -3,6 +3,18 @@ require_once __DIR__.'/rapor_batch.php';
 require_once __DIR__.'/nilai_excel_reader.php';
 require_once __DIR__.'/excel_workbook.php';
 
+function rai_excel_only(array $input,array $files,?array $preview=null): void {
+    if(($input['format']??'excel')!=='excel'||array_key_exists('pdf',$files)||($preview!==null&&($preview['format']??'excel')!=='excel'))throw new RuntimeException('Impor kehadiran hanya menerima file Excel .xlsx atau .xls. Unduh template Excel lalu unggah kembali.');
+}
+function rai_read_excel(string $path,string $name): array {
+    if(!in_array(strtolower(pathinfo($name,PATHINFO_EXTENSION)),['xlsx','xls'],true))throw new RuntimeException('Gunakan file Excel .xlsx atau .xls.');
+    // Reject PDF content even when renamed to an Excel extension.
+    $stream=fopen($path,'rb');if(!$stream)throw new RuntimeException('File Excel tidak dapat dibaca.');
+    try{$prefix=fread($stream,1024);}finally{fclose($stream);}
+    if(str_contains($prefix,'%PDF-'))throw new RuntimeException('File PDF tidak didukung. Gunakan template Excel .xlsx atau .xls.');
+    return ni_read_excel($path);
+}
+
 function rai_headers(): array {return ['ID Rapor','Nama Siswa','NIS','Kelas','Tahun Ajaran','Semester','Jenis','Sakit','Izin','Alfa','Catatan','Versi'];}
 function rai_context(array $input): array {
     $c=['kelas_id'=>rapor_id($input['kelas_id']??0,'kelas'),'tahun_ajaran'=>rapor_text($input,'tahun_ajaran',10),'semester'=>rapor_text($input,'semester',10),'jenis'=>rapor_text($input,'jenis',3)];

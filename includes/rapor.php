@@ -97,7 +97,7 @@ function rapor_save(PDO $db,array $data,int $user): int {
         if(rapor_is_teacher())$r['nama_wali_kelas']=rapor_assignment_identity($db,(int)$r['kelas_id'],$r['tahun_ajaran'],$r['semester'],$r['jenis'])['nama_wali_kelas'];
         $r=array_merge($r,rapor_fixed_identity());
         $date=rapor_text($data,'tanggal_terbit',10);$dt=$date?DateTimeImmutable::createFromFormat('!Y-m-d',$date):false;
-        if($date&&(!$dt||$dt->format('Y-m-d')!==$date))throw new RuntimeException('Tanggal penerbitan tidak valid.');$r['tanggal_terbit']=$date?:null;
+        if($date&&(!$dt||$dt->format('Y-m-d')!==$date))throw new RuntimeException('Tanggal penerbitan tidak valid.');$r['tanggal_terbit']=rapor_is_teacher()?rapor_teacher_issue_date($db,(int)$r['kelas_id'],$r['tahun_ajaran'],$r['semester'],$r['jenis'],$data):($date?:null);
         $rows=$data['mapel']??[];$extras=$data['ekstra']??[];
         if(!is_array($rows)||!is_array($extras)||count($rows)>100||count($extras)>100)throw new RuntimeException('Daftar rapor tidak valid (maksimal 100 baris).');
         $existing=[];foreach($old['mapel']??[] as $m)$existing[(int)$m['id']]=$m;

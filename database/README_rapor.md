@@ -506,7 +506,7 @@ tahun ajaran, serta UTS/UAS. Tidak ada migrasi atau perubahan nilai tersimpan.
 
 - Kelas 10: Umum berurutan PAI dan Budi Pekerti, Pendidikan Pancasila,
   Bahasa Indonesia, PJOK, Sejarah, Seni & Budaya. Kejuruan: Matematika,
-  Bahasa Inggris, Informatika, Project Ilmu Pengetahuan Alam & Sosial,
+  Bahasa Inggris, Informatika, Projek Ilmu Pengetahuan Alam & Sosial,
   Dasar-Dasar Program Keahlian. Mulok: Pencak Silat.
 - Kelas 11: Umum berurutan PAI dan Budi Pekerti, Pendidikan Pancasila,
   Bahasa Indonesia, PJOK, Sejarah. Kejuruan: Matematika, Bahasa Inggris,
@@ -530,3 +530,163 @@ alias nama, nilai nol, urutan, sumber tidak berubah, tambahan mapel, Mulok
 ganda, dan PDF delapan halaman F4 untuk tiga tingkat serta satu rapor yang baru
 memiliki tiga baris kejuruan melalui Chrome. Penyesuaian tinggi baris hingga
 12 mm memungkinkan daftar lengkap tetap masuk dua halaman per siswa.
+
+
+## Resolusi sumber nilai pada pratinjau, cetak, dan PDF
+
+`includes/rapor_print_sources.php` membaca nilai akhir terbaru melalui
+`rapor_sources()` dengan siswa, kelas, tahun ajaran, semester, dan jenis rapor
+milik arsip yang sedang dicetak. Nilai akhir memakai bobot komponen rekap yang
+sudah berlaku. Tidak ada migrasi atau perubahan pada baris nilai/arsip rapor.
+
+- Pendidikan Pancasila dan Sejarah memakai sumber Pendidikan Pancasila yang
+  sama; Sejarah mengikuti aturan ini hanya untuk template kelas 10/11.
+- Sumber Kejuruan masuk ke Dasar-Dasar Program Keahlian (kelas 10), atau
+  Konsentrasi Keahlian (kelas 11/12). Beberapa pengajaran Kejuruan dirata-rata
+  dari nilai akhir masing-masing dan dicetak sekali, bukan sebagai baris ganda.
+- Mata Pelajaran Pilihan kelas 11/12 mengikuti nilai Konsentrasi Keahlian.
+- Ilmu Pengetahuan Sosial/IPS dan alias IPAS ditampilkan sebagai
+  Projek Ilmu Pengetahuan Alam & Sosial; ID pengajaran sumber tetap dipertahankan.
+- Sumber yang belum lengkap menghasilkan sel nilai kosong, tanpa mengambil
+  nilai lama dari arsip atau merata-ratakan hanya sebagian pengajaran.
+  Nilai nol tetap nol. Pancasila/IPAS dengan lebih dari satu kandidat sumber
+  dibiarkan kosong agar tidak memilih guru secara sembarang.
+- Yang diganti hanya angka nilai tampilan: guru, deskripsi, dan saran tujuan
+  tetap dari baris tersimpan. Baris template yang belum tersimpan tetap
+  memiliki guru/deskripsi/saran kosong. Jumlah dan rata-rata cetak dihitung
+  dari nilai akademik yang ditampilkan; kosong bila ada nilai akademik yang
+  belum lengkap. Mulok turunan tidak ditambahkan ke jumlah dua kali.
+  Dasar perhitungan peringkat dan nilai rapor asli tidak diubah.
+
+Pratinjau siswa dan kelas memakai resolver yang sama dalam snapshot transaksi.
+PDF dari tombol Cetak / Simpan PDF menggunakan hasil pratinjau yang sama.
+Unggah helper sumber di atas bersama perubahan `rapor_print_data.php`,
+`rapor_print_template.php`, dan `rapor_print_view.php`.
+
+Uji `tests/rapor-print-sources.test.cjs` menggunakan tabel sementara dengan
+minimal satu siswa per tingkat. Nilai Kejuruan sumber terhitung 80/81/82,
+Pancasila 87/88/89, dan IPS 63/64/65; masing-masing dicocokkan ke sel HTML
+serta pratinjau Chrome. Pengujian mencakup UTS/UAS, isolasi siswa/kelas/tahun/
+semester, pembaruan tanpa simpan ulang, nol, sumber kosong, angka jumlah/
+rata-rata, data asli tetap utuh, serta PDF enam halaman F4 untuk tiga siswa.
+
+
+## Huruf kapital dan footer rapor siap cetak
+
+Tampilan lembar rapor, mode cetak, dan PDF memakai huruf kapital melalui CSS
+khusus `.report`. Deskripsi capaian (`.learning-description`) dan isi catatan
+wali kelas (`.homeroom-note`) tetap menggunakan teks aslinya. Judul CATATAN
+WALI KELAS, JUMLAH, dan RATA-RATA dicetak kapital. Saran, nama, identitas,
+judul kelompok, eskul, dan penanda tangan ikut kapital; data tersimpan tidak
+diubah. Bagian pengisian rapor di luar pratinjau tidak ikut dikapitalisasi.
+
+Footer kedua lembar berada 5 mm dari tepi kiri dan bawah area lembar, tanpa
+indentasi tambahan. Teks tetap RAPORT SMK JAYA BUANA | SEMESTER GANJIL
+2026/2027. Pemeriksaan kelayakan halaman pada `rapor-print.js` juga membatasi
+isi agar berjarak dari footer. Tata letak tabel dan tanda tangan tidak boleh
+menimpa footer saat dicetak.
+
+Rumus yang sudah ada dipertahankan: jumlah dari setiap nilai akademik yang
+ditampilkan, rata-rata = jumlah / banyak baris akademik. Sejarah dan Mata
+Pelajaran Pilihan tetap dihitung sebagai baris masing-masing walaupun nilainya
+memakai sumber yang sama. Mulok tidak ikut dalam jumlah/rata-rata akademik.
+Apabila ada satu nilai akademik kosong, kedua hasil tetap kosong; nol adalah
+nilai sah. Tidak ada rumus baru atau perubahan nilai sumber/peringkat.
+
+Contoh hitungan manual kelas 11 pada `tests/rapor-print-footer.test.cjs`:
+(80+90+70+80+90) + (80+80+85+80+85) = 820; rata-rata 820/10 = 82.
+Mulok 100 tidak ditambahkan. Contoh kedua memakai daftar yang sama tetapi
+Bahasa Inggris kosong: JUMLAH dan RATA-RATA juga kosong. Pengujian memeriksa
+huruf kapital beserta pengecualiannya, geometri Chrome pada media cetak,
+empat halaman PDF untuk kedua contoh, teks footer terakhir pada setiap
+halaman PDF, serta teks sumber yang tidak berubah. PDF dibaca kembali dengan
+pdftotext yang tersedia pada instalasi Git Windows.
+
+
+## Perbaikan alur Catatan Wali Kelas
+
+Halaman `guru/rapor_catatan.php` dan `admin/rapor_catatan.php` dapat dibuka
+langsung: kelas dan periode awal berasal dari penugasan rapor yang tersedia.
+Pengguna memilih tahun ajaran, semester, jenis rapor yang dibuka, kelas, lalu
+target seluruh kelas atau satu siswa. Pergantian pilihan memuat target baru
+secara otomatis; simpan otomatis menuntaskan isian target lama sebelum pindah.
+Penugasan dan status akun diverifikasi kembali di server ketika menyimpan.
+
+Catatan tetap memakai kunci kelas/tahun/semester/siswa pada `rapor_catatan`;
+siswa_id 0 adalah catatan kelas. Catatan semester dipakai bersama UTS/UAS,
+sehingga kunci salah satu rapor tetap mencegah pengeditan catatan bersama.
+Halaman menampilkan alasan penguncian dan menonaktifkan editor ketika terkunci.
+Tidak ada migrasi baru atau pengubahan catatan lama secara otomatis.
+
+Prioritas lama dipertahankan: catatan pribadi baru, atau catatan pribadi pada
+arsip lama jika belum ada pengaturan baru, didahulukan bila tidak kosong.
+Catatan kelas menjadi cadangan. Catatan pribadi yang sengaja dikosongkan
+kembali mengikuti catatan kelas, tanpa menghidupkan kembali teks arsip lama.
+Editor teks arsip lama mengambil jenis rapor yang sedang dibuka, sehingga
+teks UTS tidak terbaca sebagai isian UAS secara tidak sengaja.
+
+Simpan manual dan otomatis menggunakan validasi target yang sama. Isian tetap
+ada saat POST gagal, termasuk konflik versi; versi usang tidak diam-diam
+diganti untuk menimpa perubahan pengguna lain. Catatan yang ditampilkan pada
+halaman rapor, pratinjau, cetak, dan PDF tetap melalui `rcn_effective()`, dengan
+kelas/siswa/tahun/semester yang sama dan huruf besar-kecil asli.
+
+Pengujian `tests/rapor-notes-flow.test.cjs` membuat schema kosong sementara
+bernama acak, menanam data sintetis, lalu menghapusnya. Menguji formulir PHP
+nyata, endpoint autosave, browser Chrome, simpan/edit/buka ulang, konflik dan
+isian tidak hilang, CSRF, kelas/siswa asing, kunci rapor, prioritas pribadi/
+kelas/arsip, isolasi tahun/semester, serta pembacaan kembali catatan dari PDF.
+Browser memakai jembatan HTTP lokal tanpa keep-alive untuk server PHP Windows;
+asset lokal dilayani langsung dan CDN diblokir agar pengujian tidak bergantung
+internet. Data dan baris catatan sekolah tidak diubah oleh pengujian ini.
+
+
+## Kelengkapan capaian setelah penghapusan isian saran
+
+Saran Capaian Pembelajaran tidak lagi diisi dari rekap UTS/UAS atau impor
+capaian. Pemeriksaan lengkap pada daftar rapor, administrasi, pratinjau cetak,
+dan peringatan sumber hanya mensyaratkan nilai/deskripsi serta data penerbitan
+yang sebelumnya diwajibkan; saran tidak lagi menjadi syarat. Kolom dan isi
+saran lama tetap utuh di database dan tidak ditimpa oleh penyimpanan baru.
+Deskripsi capaian pembelajaran tetap tampil pada template rapor. Tidak ada
+perubahan rumus nilai, peringkat, maupun migrasi database untuk pembaruan ini.
+
+## Tanggal penerbitan dari pengaturan admin
+
+Pratinjau, cetak per siswa/per kelas, dan PDF membaca tanggal dari
+`rapor_administrasi` sesuai kelas, tahun ajaran, semester, dan jenis rapor.
+Tanggal lama pada snapshot rapor tidak dipakai sebagai cadangan. Jika admin
+belum menetapkan tanggal, tanggal tetap kosong. Tampilan template mengikuti
+aturan huruf kapital tanpa mengubah teks atau nilai asli di database.
+
+Tanggal pada form wali kelas hanya dapat dibaca dan tidak dikirim sebagai
+isian yang dapat diedit. Penyimpanan biasa maupun autosave di server menolak
+tanggal kiriman yang berbeda dari pengaturan admin. Admin tetap dapat
+mengubah tanggal melalui pengaturan penugasan rapor.
+
+Jalankan `2026_12_01_rapor_tanggal_ganjil.sql` sekali untuk menetapkan
+18 Desember 2026 pada pengaturan Semester Ganjil 2026/2027 (UTS dan UAS).
+Skrip mempertahankan penugasan wali, status kunci, nilai, snapshot rapor, dan
+seluruh pengaturan periode lain. Pada basis data lokal skrip sudah diterapkan;
+jalankan juga saat membawa pembaruan ini ke server lain. Pengaturan kelas
+baru pada periode tersebut menawarkan tanggal yang sama sebelum disimpan admin.
+
+Uji: `node --test tests/rapor-issue-date.test.cjs`. Pengujian memakai tabel
+sementara, memeriksa form admin/wali, penolakan permintaan langsung, isolasi
+periode, serta kesamaan tanggal kapital pada pratinjau dan PDF delapan halaman.
+
+## Impor kehadiran hanya melalui Excel
+
+Halaman Impor Kehadiran menerima `.xlsx` dan `.xls` sesuai pembaca Excel yang
+sudah digunakan aplikasi. Template, pratinjau, pencocokan siswa/periode/versi,
+serta proses simpan kehadiran dan catatan tetap memakai alur yang sama.
+Pilihan dan petunjuk PDF dihapus. Server menolak format PDF, isi PDF yang
+diganti ekstensi Excel, dan konfirmasi pratinjau PDF lama dari sesi pengguna.
+Cetak dan Simpan PDF rapor tidak berubah. Tidak ada perubahan database.
+
+Uji HTTP unggah template Excel valid, Excel dengan kolom salah, dan PDF:
+`node --test tests/rapor-attendance-excel-http.test.cjs`.
+`tests/rapor-attendance-import.test.cjs` memeriksa transaksi, versi, kunci,
+catatan, dan penolakan PDF. `tests/rapor-print-sources.test.cjs` mengimpor
+kehadiran Excel pada contoh kelas 10/11/12, mencocokkan sumber nilai, dan
+memeriksa pratinjau serta PDF enam halaman tanpa mengubah data sekolah.

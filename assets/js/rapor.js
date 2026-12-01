@@ -52,7 +52,7 @@
         function display(value) {
             score.replaceChildren(element('span', value.nilai_akhir === null ? 'Belum lengkap' : value.nilai_akhir, 'rapor-grade-score'));
             narrative(description, value.deskripsi, 'Lihat deskripsi'); narrative(advice, value.saran, 'Lihat saran');
-            status.textContent = [value.peringatan, !value.deskripsi || !value.saran ? 'Deskripsi/saran belum lengkap.' : ''].filter(Boolean).join(' ');
+            status.textContent = [value.peringatan, !value.deskripsi ? 'Deskripsi belum lengkap.' : ''].filter(Boolean).join(' ');
         }
         display(row);
         if (row.id && sources.has(String(row.pengajaran_id))) {

@@ -24,7 +24,7 @@ foreach([9,12] as $count){
         assert.match(result.stdout,/2 siswa, 4 halaman F4/);assert.equal((result.stdout.match(/class="ranking-total"/g)||[]).length,2);assert.match(result.stdout,/class="ranking-value">2<\/td><td>dari 30 siswa/);
         assert.match(result.stdout,/data-footer-clear="true"/,'Footer must fit, remain readable and stay below report contents');
         assert.match(result.stdout,/data-signatures-aligned="true"/,'Principal, homeroom teacher and parent signatures must share a name baseline');
-        assert.equal((result.stdout.match(/<span>Raport SMK Jaya Buana \| Semester Ganjil 2026\/2027<\/span>/g)||[]).length,4);
+        assert.equal((result.stdout.match(/<span>RAPORT SMK JAYA BUANA \| SEMESTER GANJIL 2026\/2027<\/span>/g)||[]).length,4);
         assert.equal((result.stdout.match(/class="head-signature"/g)||[]).length,2);
         assert.equal((result.stdout.match(/NIP: 001234567890/g)||[]).length,2);
         const pdf=path.join(temp,'signature.pdf');

@@ -31,9 +31,9 @@ $activePeriod=$jenisCapaian==='UAS'?'UAS':'UTS';
 <div class="capaian-fields">
 <div><label for="periodNilai<?= $period.(int)$s['id'] ?>">Nilai <?= $period ?></label><input id="periodNilai<?= $period.(int)$s['id'] ?>" class="form-control period-score" name="nilai_periode" type="number" min="0" max="100" step="0.01" placeholder="Belum diisi" value="<?= $saved===null?'':number_format((float)$saved,2,'.','') ?>"><small class="text-muted">Nilai yang sama dengan tabel.</small></div>
 <div><label for="periodDeskripsi<?= $period.(int)$s['id'] ?>">Deskripsi Capaian Pembelajaran</label><textarea id="periodDeskripsi<?= $period.(int)$s['id'] ?>" class="form-control" name="deskripsi" rows="3" maxlength="2000" placeholder="Kemampuan atau materi yang sudah dikuasai siswa"><?= sanitize($cp['deskripsi']??'') ?></textarea></div>
-<div><label for="periodSaran<?= $period.(int)$s['id'] ?>">Saran Capaian Pembelajaran</label><textarea id="periodSaran<?= $period.(int)$s['id'] ?>" class="form-control" name="saran" rows="3" maxlength="2000" placeholder="Materi yang perlu ditingkatkan dan langkah latihan"><?= sanitize($cp['saran']??'') ?></textarea></div>
+
 </div>
-<div class="capaian-footer"><button class="btn btn-primary btn-sm">Simpan <?= $period ?> Siswa Ini</button><span class="badge <?= $saved!==null&&trim($cp['deskripsi']??'')!==''&&trim($cp['saran']??'')!==''?'bg-success':'bg-warning text-dark' ?>"><?= $saved!==null&&trim($cp['deskripsi']??'')!==''&&trim($cp['saran']??'')!==''?'Lengkap':'Belum lengkap' ?></span></div>
+<div class="capaian-footer"><button class="btn btn-primary btn-sm">Simpan <?= $period ?> Siswa Ini</button><span class="badge <?= $saved!==null&&trim($cp['deskripsi']??'')!==''?'bg-success':'bg-warning text-dark' ?>"><?= $saved!==null&&trim($cp['deskripsi']??'')!==''?'Lengkap':'Belum lengkap' ?></span></div>
 </form>
 <?php endif ?></div><?php endforeach ?>
 </div>

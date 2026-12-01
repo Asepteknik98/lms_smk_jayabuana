@@ -12,6 +12,7 @@ function rapor_batch(PDO $db,array $data,int $user): array {
     $ownsTransaction=!$db->inTransaction();if($ownsTransaction)$db->beginTransaction();
     try {
         rapor_admin_assert_open($db,$kelas,$tahun,$semester,$jenis);
+        $teacherDate=rapor_is_teacher()?rapor_teacher_issue_date($db,$kelas,$tahun,$semester,$jenis,$data):null;
         if(rapor_is_teacher())$data=array_merge($data,rapor_assignment_identity($db,$kelas,$tahun,$semester,$jenis));
         $q=$db->prepare('SELECT id FROM siswa WHERE kelas_id=? ORDER BY nama_lengkap,id');$q->execute([$kelas]);$students=$q->fetchAll(PDO::FETCH_COLUMN);
         if(!$students)throw new RuntimeException('Belum ada siswa di kelas ini.');
@@ -25,6 +26,7 @@ function rapor_batch(PDO $db,array $data,int $user): array {
             $common=[];foreach(['nama_wali_kelas','nama_kepala_sekolah','tempat_terbit','tanggal_terbit'] as $key)$common[$key]=rapor_text($data,$key,100);
             if(array_key_exists('wali_guru_id',$data))$common['nama_wali_kelas']=rapor_selected_teacher($db,$data);
             $common=array_merge($common,rapor_fixed_identity());
+            if(rapor_is_teacher())$common['tanggal_terbit']=$teacherDate??'';
             $sync=($data['sync_mapel']??'')==='1';$versions=[];
             if($sync){try{$versions=json_decode(rapor_text($data,'prepare_versions',100000),true,8,JSON_THROW_ON_ERROR);}catch(JsonException $e){throw new RuntimeException('Versi rapor kelas tidak valid. Muat ulang halaman.');}if(!is_array($versions))throw new RuntimeException('Versi rapor kelas tidak valid.');}
             foreach($students as $sid){
@@ -37,12 +39,12 @@ function rapor_batch(PDO $db,array $data,int $user): array {
                             if(!is_string($versions[$existing]??null)||!hash_equals(rapor_version($old),$versions[$existing]))throw new RuntimeException('Ada rapor yang telah diubah. Muat ulang halaman sebelum menyimpan.');
                             $bySource=[];foreach($old['mapel'] as $m)$bySource[(int)$m['pengajaran_id']]=$m;
                             $selected=[];foreach($mapel as $m){$pid=$m['pengajaran_id'];$selected[]=['pengajaran_id'=>$pid,'id'=>$bySource[$pid]['id']??0];}
-                            $save=array_merge($old,$common,['id'=>$old['id'],'details_ready'=>'1','version'=>rapor_version($old),'mapel'=>$selected,'ekstra'=>$old['ekstra'],'tanggal_terbit'=>$common['tanggal_terbit']!==''?$common['tanggal_terbit']:($old['tanggal_terbit']??'')]);
+                            $save=array_merge($old,$common,['id'=>$old['id'],'details_ready'=>'1','version'=>rapor_version($old),'mapel'=>$selected,'ekstra'=>$old['ekstra'],'tanggal_terbit'=>rapor_is_teacher()?($teacherDate??''):($common['tanggal_terbit']!==''?$common['tanggal_terbit']:($old['tanggal_terbit']??''))]);
                             // Notes are edited independently on their own page.
                             if(rcn_ready($db))unset($save['catatan_wali_kelas']);
                             rapor_save($db,$save,$user);$updated++;continue;
                         }
-                        $date=$common['tanggal_terbit']!==''?$common['tanggal_terbit']:$old['tanggal_terbit'];
+                        $date=rapor_is_teacher()?$teacherDate:($common['tanggal_terbit']!==''?$common['tanggal_terbit']:$old['tanggal_terbit']);
                         if($date){$parsed=DateTimeImmutable::createFromFormat('!Y-m-d',$date);if(!$parsed||$parsed->format('Y-m-d')!==$date)throw new RuntimeException('Tanggal penerbitan tidak valid.');}
                         $db->prepare('UPDATE rapor SET nama_wali_kelas=?,nama_kepala_sekolah=?,tempat_terbit=?,tanggal_terbit=?,updated_by=? WHERE id=?')->execute([$common['nama_wali_kelas'],$common['nama_kepala_sekolah'],$common['tempat_terbit'],$date,$user,(int)$existing]);
                         rapor_history_report($db,$old,rapor_load($db,(int)$existing,true),$user,'headers','Memperbarui wali kelas dan data penerbitan');$updated++;

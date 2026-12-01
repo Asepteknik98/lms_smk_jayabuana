@@ -14,6 +14,7 @@ $locked=!empty($configuration['terkunci']);$values=$configuration??[];
 if($error&&($posted['admin_action']??'')==='settings')foreach(['wali_guru_id','nama_kepala_sekolah','tempat_terbit','tanggal_terbit'] as $key)if(is_scalar($posted[$key]??null))$values[$key]=$posted[$key];
 $teachers=$db->query('SELECT id,nama_lengkap FROM guru ORDER BY nama_lengkap')->fetchAll();
 $values=array_merge($values,rapor_fixed_identity());
+if($configuration===null&&$tahun==='2026/2027'&&$semester==='Ganjil')$values['tanggal_terbit']='2026-12-18';
 $hidden=$context+['csrf_token'=>$_SESSION['csrf_token'],'settings_version'=>rapor_admin_version($configuration)];
 ?>
 <section class="card mb-4" id="admin-class-detail"><div class="card-body"><div class="rapor-section-title"><span class="rapor-section-number"><i class="fa-solid fa-sliders" aria-hidden="true"></i></span><div><h2>Penugasan rapor <?= sanitize($selected['nama_kelas']) ?></h2><p><?= sanitize($tahun.' / '.$semester.' / '.$jenis) ?></p></div></div>

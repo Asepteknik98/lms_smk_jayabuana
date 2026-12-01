@@ -43,7 +43,7 @@ register_shutdown_function(static function(){session_destroy();});
  assert.ok(template.startsWith('PK'));assert.match(template,/Siswa Uji/);assert.match(template,/Deskripsi Capaian Pembelajaran/);
  assert.match(run("$_SERVER['REQUEST_METHOD']='POST';$_POST=['csrf_token'=>$_SESSION['csrf_token'],'action'=>'template','komponen_id'=>2];"),/Kehadiran tidak dapat diimpor/);
  const preview=run("$_SERVER['REQUEST_METHOD']='POST';$_POST=['csrf_token'=>$_SESSION['csrf_token'],'action'=>'preview','mode'=>'capaian','narrative_mode'=>'replace','komponen_id'=>1,'deskripsi'=>'Teks baru','saran'=>''];");
- assert.match(preview,/Konfirmasi Pembaruan Capaian/);assert.match(preview,/Teks lama/);assert.match(preview,/→ Teks baru/);assert.match(preview,/Saran lama/);
+ assert.match(preview,/Konfirmasi Pembaruan Capaian/);assert.match(preview,/Teks lama/);assert.match(preview,/→ Teks baru/);assert.doesNotMatch(preview,/Saran lama|classAdvice|<th>Saran/);
  const confirmed=run(String.raw`
 require 'includes/nilai_import.php';
 $context=ni_context($db,1,1,1);
@@ -147,7 +147,7 @@ $db->exec("UPDATE komponen_penilaian SET nama_komponen='UAS' WHERE id=1");reject
 $db->exec("INSERT INTO capaian_penilaian VALUES(1,1,'Deskripsi lama',''),(1,2,'','Saran lama'),(1,3,'Lengkap lama','Saran lengkap'),(2,1,'UAS lama','UAS saran')");
 $beforeScores=$db->query('SELECT * FROM nilai_komponen ORDER BY komponen_id,siswa_id')->fetchAll();
 $p=ni_narrative_preview($db,ni_context($db,1,1,1),'Deskripsi kelas','Saran kelas');
-ok(!$p[0]['description']&&$p[0]['advice'],'Fill only missing advice');
+ok(!$p[0]['description']&&!$p[0]['advice'],'Advice is retired; existing description preserved');
 ok($p[1]['description']&&!$p[1]['advice'],'Fill only missing description');
 $candidates=array_values(array_filter($p,fn($r)=>$r['description']||$r['advice']));
 $db->exec("UPDATE capaian_penilaian SET saran='Saran baru guru' WHERE komponen_id=1 AND siswa_id=1");
@@ -165,7 +165,7 @@ foreach([1,2,3,5,7] as $cid){
     $context=ni_context($db,1,1,$cid);$file=$dir.'/template-'.$cid.'.xlsx';
     file_put_contents($file,ni_template_xlsx($context));$template=ni_read_excel($file)['rows'];
     $period=in_array($cid,[1,2],true);
-    ok($template[4]===($period?['Nama Siswa','Kelas','Nilai','Deskripsi Capaian Pembelajaran','Saran Capaian Pembelajaran']:['Nama Siswa','Kelas','Nilai']),'Headers follow component');
+    ok($template[4]===($period?['Nama Siswa','Kelas','Nilai','Deskripsi Capaian Pembelajaran']:['Nama Siswa','Kelas','Nilai']),'Headers follow component');
     $records=ni_excel_records($template);ok(count($records)===10,'Class roster populated');
     ok($records[0]['name']==='Aeny'&&$records[0]['class']==='10 TP 3'&&$records[0]['raw']==='','Names and blank score');
     ok($records[0]['source']==='Nilai','New header accepted');
@@ -184,7 +184,7 @@ ok($p[1]['ready']&&!$p[1]['score_ready']&&$p[1]['description'],'Text can import 
 ok($p[2]['score_ready']&&$p[2]['description'],'Zero and text can import together');
 ok(!$p[3]['ready']&&!$p[4]['ready'],'Ambiguous or other class cannot import text');
 $batch=array_values(array_filter($p,fn($r)=>$r['ready']));
-$r=ni_commit($db,1,1,2,$batch);ok($r['fields']===4,'Four blank narrative fields filled');
+$r=ni_commit($db,1,1,2,$batch);ok($r['fields']===2,'Two descriptions filled; legacy advice ignored');
 ok((float)$db->query('SELECT nilai FROM nilai_komponen WHERE komponen_id=2 AND siswa_id=9')->fetchColumn()===0.0,'New zero saved');
 ok((float)$db->query('SELECT nilai FROM nilai_komponen WHERE komponen_id=2 AND siswa_id=2')->fetchColumn()===0.0,'Existing zero preserved while importing text');
 ok($db->query('SELECT deskripsi FROM capaian_penilaian WHERE komponen_id=2 AND siswa_id=1')->fetchColumn()==='UAS lama','Old text preserved');

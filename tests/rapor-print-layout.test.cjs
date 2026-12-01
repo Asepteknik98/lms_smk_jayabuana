@@ -11,7 +11,7 @@ $r['mapel']=rapor_print_template_rows([]);foreach($r['mapel'] as $i=>&$m){$m['na
 ob_start();rapor_print_render($r);$html=ob_get_clean();$d=new DOMDocument();libxml_use_internal_errors(true);$d->loadHTML($html);$x=new DOMXPath($d);$s=$x->query('//section[contains(@class,"sheet-")]');
 function check($v){if(!$v)throw new RuntimeException('Incorrect report layout');}
 check($s->length===2);check($x->query('.//table[@class="totals"]/tr[count(th)=1 and count(td)=2]',$s[0])->length===3);check($x->query('.//table[@class="totals"]//td[@colspan]',$s[0])->length===0);check($x->query('.//tr[@class="ranking-total"]',$s[0])->length===1);check($x->query('.//tr[@class="ranking-total"]',$s[1])->length===0);check(str_contains($html,'class="ranking-value">2</td><td>dari 30 siswa'));check($x->query('//header[@class="letterhead"]')->length===2);
-foreach($x->query('//footer[@class="page-footer"]/span[1]') as $footer)check($footer->textContent==='Raport SMK Jaya Buana | Semester Ganjil 2026/2027');
+foreach($x->query('//footer[@class="page-footer"]/span[1]') as $footer)check($footer->textContent==='RAPORT SMK JAYA BUANA | SEMESTER GANJIL 2026/2027');
 check($x->query('//section[@class="head-signature"]')->length===1);
 check($x->query('//section[@class="head-signature"]//div[@class="signature-space"]')->length===1);
 check(!str_contains($html,'NIP:'));

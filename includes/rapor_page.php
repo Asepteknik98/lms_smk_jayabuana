@@ -67,9 +67,10 @@ if($ready&&$identity){
     catch(Throwable $e){error_log('Sumber rapor: '.$e->getMessage());$error=$error?:'Sumber nilai belum dapat dimuat. Periksa kelengkapan tabel rekap nilai.';}
 }
 $savedList=[];
-if($ready&&$kelas){$q=$db->prepare("SELECT r.*, (SELECT COUNT(*) FROM rapor_mapel m WHERE m.rapor_id=r.id) jumlah_mapel, (SELECT COUNT(*) FROM rapor_mapel m WHERE m.rapor_id=r.id AND (m.nilai_akhir IS NULL OR TRIM(COALESCE(m.deskripsi,''))='' OR TRIM(COALESCE(m.saran,''))='')) mapel_belum_lengkap FROM rapor r WHERE kelas_id=? AND tahun_ajaran=? AND semester=? AND jenis=? ORDER BY nomor_absen IS NULL,nomor_absen,nama_siswa,id");$q->execute([$kelas,$tahun,$semester,$jenis]);$savedList=$q->fetchAll();}
+if($ready&&$kelas){$q=$db->prepare("SELECT r.*, (SELECT COUNT(*) FROM rapor_mapel m WHERE m.rapor_id=r.id) jumlah_mapel, (SELECT COUNT(*) FROM rapor_mapel m WHERE m.rapor_id=r.id AND (m.nilai_akhir IS NULL OR TRIM(COALESCE(m.deskripsi,''))='')) mapel_belum_lengkap FROM rapor r WHERE kelas_id=? AND tahun_ajaran=? AND semester=? AND jenis=? ORDER BY nomor_absen IS NULL,nomor_absen,nama_siswa,id");$q->execute([$kelas,$tahun,$semester,$jenis]);$savedList=$q->fetchAll();}
 $savedByStudent=[];$completeCount=0;
 foreach($savedList as $saved){
+    $saved['tanggal_terbit']=rapor_admin_issue_date($db,$kelas,$tahun,$semester,$jenis);
     $saved['lengkap']=(int)$saved['jumlah_mapel']>0&&(int)$saved['mapel_belum_lengkap']===0;
     foreach(['nama_wali_kelas','nama_kepala_sekolah','tempat_terbit','tanggal_terbit'] as $field)if(trim((string)($saved[$field]??''))==='')$saved['lengkap']=false;
     $savedByStudent[(int)$saved['siswa_id']]=$saved;
@@ -81,6 +82,7 @@ $studentRanking=$report&&$kelas?rapor_ranking_for_report(rapor_ranking_load($db,
 $view=$report??[];
 if(!$report&&$kelas){$adminDefaults=rapor_admin_load($db,$kelas,$tahun,$semester,$jenis)??[];foreach(['nama_wali_kelas','nama_kepala_sekolah','tempat_terbit','tanggal_terbit'] as $key)if(isset($adminDefaults[$key]))$view[$key]=$adminDefaults[$key];}
 if($posted)foreach(['nomor_absen','sakit','izin','alfa','catatan_wali_kelas','nama_wali_kelas','nama_kepala_sekolah','tempat_terbit','tanggal_terbit'] as $key)if(is_string($posted[$key]??null))$view[$key]=$posted[$key];
+$view['tanggal_terbit']=$kelas?rapor_admin_issue_date($db,$kelas,$tahun,$semester,$jenis):null;
 $rows=$report['mapel']??[];$extras=$report['ekstra']??[];
 if($posted&&is_array($posted['mapel']??null)){
     $oldRows=[];foreach($rows as $m)$oldRows[(int)$m['id']]=$m;$rows=[];
@@ -128,7 +130,7 @@ require __DIR__.'/header.php';require __DIR__.'/sidebar.php';
 <?php require __DIR__.'/rapor_batch_view.php'; ?>
 <section class="card mb-4 rapor-progress" id="rapor-progress" data-rapor-filter><div class="card-body"><h6>Ringkasan rapor kelas</h6>
 <div class="rapor-stats"><div><strong><?= count($students) ?></strong><span>Jumlah siswa</span></div><div><strong><?= count(array_filter($students,static fn($s)=>isset($savedByStudent[(int)$s['id']]))) ?></strong><span>Rapor tersimpan</span></div><div><strong><?= $completeCount ?></strong><span>Isian lengkap</span></div></div>
-<p class="small text-muted">Lengkap berarti ada mata pelajaran, seluruh nilai/deskripsi/saran terisi, serta nama penanda tangan, tempat, dan tanggal penerbitan terisi. Periksa juga kesesuaian mata pelajaran sebelum mencetak. Status ini bukan persetujuan sekolah.</p>
+<p class="small text-muted">Lengkap berarti ada mata pelajaran, seluruh nilai/deskripsi terisi, serta nama penanda tangan, tempat, dan tanggal penerbitan terisi. Periksa juga kesesuaian mata pelajaran sebelum mencetak. Status ini bukan persetujuan sekolah.</p>
 <?php rapor_filter_toolbar('rapor-progress-search','Cari siswa'); ?>
 <?php if(!$students): ?><p role="status">Belum ada siswa di kelas ini.</p><?php else: ?>
 <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Siswa</th><th>Status rapor</th><th>Aksi</th></tr></thead><tbody>
@@ -158,13 +160,13 @@ require __DIR__.'/header.php';require __DIR__.'/sidebar.php';
 <?php foreach(['nomor_absen'=>'Nomor absen (opsional)','sakit'=>'Sakit (hari)','izin'=>'Izin (hari)','alfa'=>'Alfa (hari)'] as $key=>$label): ?><div class="col-sm-6 col-lg-3"><label class="form-label" for="<?= $key ?>"><?= $label ?></label><input id="<?= $key ?>" name="<?= $key ?>" class="form-control" type="number" min="0" max="65535" step="1" value="<?= sanitize((string)($view[$key]??($key==='nomor_absen'?'':0))) ?>" <?= $key!=='nomor_absen'?'required':'' ?>></div><?php endforeach ?>
 <div class="col-12"><label class="form-label">Catatan wali kelas pada rapor</label><p><?= nl2br(sanitize($report?rcn_effective($db,$report):'')) ?></p><a class="btn btn-outline-secondary" href="rapor_catatan.php?<?= sanitize(http_build_query(['kelas_id'=>$kelas,'tahun_ajaran'=>$tahun,'semester'=>$semester,'jenis'=>$jenis,'target'=>'siswa','siswa_id'=>$sid])) ?>">Ubah catatan pribadi / catatan kelas</a></div>
 <?php rapor_identity_fields($db,'student',$view,$posted); ?>
-<div class="col-md-4"><label class="form-label" for="tanggal">Tanggal penerbitan</label><input class="form-control" type="date" id="tanggal" name="tanggal_terbit" value="<?= sanitize($view['tanggal_terbit']??'') ?>"></div>
+<div class="col-md-4"><label class="form-label" for="tanggal">Tanggal penerbitan</label><input class="form-control" type="date" id="tanggal" value="<?= sanitize($view['tanggal_terbit']??'') ?>" readonly aria-describedby="tanggal-admin-hint"><small id="tanggal-admin-hint" class="text-muted">Mengikuti pengaturan admin untuk kelas dan periode ini.</small></div>
 </div></div></details>
 <input type="hidden" name="form_complete" value="1">
 <div class="rapor-savebar"><div><strong><i class="fa-regular fa-circle-check" aria-hidden="true"></i> Simpan & cetak</strong><small id="rapor-save-status" role="status">Cetak memakai data tersimpan.</small></div><div class="rapor-save-actions"><button class="btn btn-primary" type="submit"><i class="fa-regular fa-floppy-disk" aria-hidden="true"></i> Simpan draf rapor</button><?php if($report): ?><a class="btn btn-outline-secondary" href="rapor_cetak.php?id=<?= (int)$report['id'] ?>"><i class="fa-solid fa-print" aria-hidden="true"></i> Pratinjau & cetak</a><?php endif ?></div></div>
 </form>
 <script type="application/json" id="rapor-data"><?= json_encode(['sources'=>array_values($sources),'rows'=>$rows,'extras'=>$extras],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR) ?></script>
-<script src="../assets/js/rapor.js?v=5" defer></script>
+<script src="../assets/js/rapor.js?v=6" defer></script>
 <?php endif ?>
 <?php if($savedList): ?><details class="card rapor-fold rapor-history"><summary>Riwayat rapor tersimpan <i class="fa-solid fa-chevron-down rapor-chevron" aria-hidden="true"></i></summary><div class="card-body"><div class="table-responsive"><table class="table"><thead><tr><th>Absen</th><th>Siswa</th><th>Terakhir disimpan</th><th></th></tr></thead><tbody><?php foreach($savedList as $r): ?><tr><td><?= sanitize((string)($r['nomor_absen']??'—')) ?></td><td><?= sanitize($r['nama_siswa']) ?></td><td><?= sanitize($r['updated_at']) ?></td><td><a class="btn btn-outline-primary btn-sm" href="rapor.php?id=<?= (int)$r['id'] ?>">Buka / edit</a></td></tr><?php endforeach ?></tbody></table></div></div></details><?php endif ?>
 <?php if($kelas||$report): $historyReportId=(int)($report['id']??0);require __DIR__.'/rapor_history_view.php';endif ?>

@@ -1,6 +1,6 @@
 <?php
 // Shared data source for teacher input and the administrator's UTS/UAS report.
-function ra_jenis($value): string {
+function ra_jenis(mixed $value): string {
     return in_array($value, ['UTS', 'UAS'], true) ? $value : 'UTS';
 }
 
@@ -10,7 +10,7 @@ function ra_status(array $row): string {
 }
 
 function ra_lengkap(array $row): bool {
-    return $row['nilai'] !== null && trim($row['deskripsi'] ?? '') !== '' && trim($row['saran'] ?? '') !== '';
+    return $row['nilai'] !== null && trim($row['deskripsi'] ?? '') !== '';
 }
 
 function ra_rows(PDO $db, int $kelas, string $tahun, string $semester, string $jenis, int $siswa = 0): array {
@@ -30,12 +30,13 @@ function ra_rows(PDO $db, int $kelas, string $tahun, string $semester, string $j
     return $stmt->fetchAll();
 }
 
-function ra_save(PDO $db, int $guru, int $pengajaran, int $siswa, string $jenis, $score, $deskripsi, $saran): void {
+// The optional legacy advice argument is ignored; stored advice is never overwritten.
+function ra_save(PDO $db, int $guru, int $pengajaran, int $siswa, string $jenis, mixed $score, mixed $deskripsi, mixed $saran=null): void {
     if (!in_array($jenis,['UTS','UAS'],true)) throw new RuntimeException('Jenis penilaian tidak valid.');
-    if (!is_string($score) || !is_string($deskripsi) || !is_string($saran)) throw new RuntimeException('Isian tidak valid.');
-    $score=trim($score); $deskripsi=trim($deskripsi); $saran=trim($saran);
+    if (!is_string($score) || !is_string($deskripsi)) throw new RuntimeException('Isian tidak valid.');
+    $score=trim($score); $deskripsi=trim($deskripsi);
     if ($score!=='' && (!is_numeric($score) || !is_finite((float)$score) || (float)$score<0 || (float)$score>100)) throw new RuntimeException('Nilai harus berupa angka 0 sampai 100.');
-    if (mb_strlen($deskripsi)>2000 || mb_strlen($saran)>2000) throw new RuntimeException('Deskripsi dan saran masing-masing maksimal 2000 karakter.');
+    if (mb_strlen($deskripsi)>2000) throw new RuntimeException('Deskripsi maksimal 2000 karakter.');
     $db->beginTransaction();
     try {
         $stmt=$db->prepare('SELECT p.id FROM pengajaran p JOIN siswa s ON s.kelas_id=p.kelas_id WHERE p.id=? AND p.guru_id=? AND s.id=? FOR UPDATE');
@@ -52,14 +53,14 @@ function ra_save(PDO $db, int $guru, int $pengajaran, int $siswa, string $jenis,
             $db->prepare('INSERT INTO nilai_komponen(komponen_id,siswa_id,nilai) VALUES(?,?,?) ON DUPLICATE KEY UPDATE nilai=VALUES(nilai)')->execute([$komponen,$siswa,round((float)$score,2)]);
             $db->prepare('INSERT INTO riwayat_nilai(pengajaran_id,siswa_id,komponen_id,guru_id,nilai_lama,nilai_baru) VALUES(?,?,?,?,?,?)')->execute([$pengajaran,$siswa,$komponen,$guru,$old===false?null:$old,round((float)$score,2)]);
         }
-        $db->prepare('INSERT INTO capaian_penilaian(komponen_id,siswa_id,deskripsi,saran) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE deskripsi=VALUES(deskripsi),saran=VALUES(saran)')->execute([$komponen,$siswa,$deskripsi,$saran]);
+        $db->prepare('INSERT INTO capaian_penilaian(komponen_id,siswa_id,deskripsi,saran) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE deskripsi=VALUES(deskripsi)')->execute([$komponen,$siswa,$deskripsi,'']);
         $db->commit();
     } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
 }
 
 function ra_export_rows(array $rows): array {
     $result=[];
-    foreach ($rows as $i=>$r) $result[]=[$i+1,$r['nisn'],$r['nama_lengkap'],$r['nama_mapel'],$r['nama_guru'],$r['nilai']===null?'Belum diisi':number_format((float)$r['nilai'],2,'.',''),$r['deskripsi']?:'Belum diisi',$r['saran']?:'Belum diisi',ra_status($r),ra_lengkap($r)?'Lengkap':'Belum lengkap'];
+    foreach ($rows as $i=>$r) $result[]=[$i+1,$r['nisn'],$r['nama_lengkap'],$r['nama_mapel'],$r['nama_guru'],$r['nilai']===null?'Belum diisi':number_format((float)$r['nilai'],2,'.',''),$r['deskripsi']?:'Belum diisi',ra_status($r),ra_lengkap($r)?'Lengkap':'Belum lengkap'];
     return $result;
 }
 
@@ -70,7 +71,7 @@ function ra_excel(string $title, array $headers, array $rows): string {
 /** Writer Excel LMS yang sama, dengan mode iterable untuk unduhan besar. */
 function ra_excel_parts(string $title,array $headers,iterable $rows,array $options=[]): Generator {
     $x=static fn($v)=>htmlspecialchars(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/u','',(string)$v),ENT_QUOTES|ENT_XML1|ENT_SUBSTITUTE,'UTF-8');
-    $widths=$options['widths']??[35,95,150,160,150,80,280,280,110,110];
+    $widths=$options['widths']??[35,95,150,160,150,80,280,110,110];
     $types=$options['types']??null;$formats=$options['formats']??[];
     // Pewarnaan nilai opsional; pemanggil lama tetap memakai format yang sama.
     $statusStyles=[];$extraStyles='';$statusColumns=$options['status_columns']??[];
@@ -118,7 +119,7 @@ function ra_pdf(string $title, array $rows): string {
                 'Mapel: '.$r['nama_mapel'].' | Guru: '.$r['nama_guru'],
                 'Nilai: '.($r['nilai']===null?'Belum diisi':number_format((float)$r['nilai'],2)).' | '.ra_status($r).' | '.(ra_lengkap($r)?'Lengkap':'Belum lengkap'),
                 'Deskripsi capaian: '.($r['deskripsi']?:'Belum diisi'),
-                'Saran capaian: '.($r['saran']?:'Belum diisi'),str_repeat('-',100)];
+                str_repeat('-',100)];
         foreach ($block as $text) foreach (explode("\n",wordwrap(str_replace(["\r","\t"],['',' '],$encode($text)),100,"\n",true)) as $line) {
             if (count($lines)>=50) { $pages[]=$lines; $lines=['Lanjutan: '.$encode($r['nama_lengkap'])]; }
             $lines[]=$line;

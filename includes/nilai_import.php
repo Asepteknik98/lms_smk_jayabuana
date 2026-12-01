@@ -24,7 +24,7 @@ function ni_context(PDO $db,int $guru,int $pid,int $component,bool $lock=false):
 }
 
 function ni_excel_records(array $rows): array {
-    $map=[];$start=null;
+    $map=[];$start=null;$sourceLabel='Nilai';
     foreach($rows as $r=>$row){
         if($r>30)break;
         foreach($row as $col=>$value){
@@ -50,7 +50,7 @@ function ni_excel_records(array $rows): array {
         if($name===''&&$class===''&&$original===''&&$adjusted==='')continue;
         $records[]=['row'=>$r+1,'name'=>$name,'class'=>$class,'raw'=>$adjusted!==''?$adjusted:$original,'source'=>$adjusted!==''?'Penyesuaian':$sourceLabel,
             'description_text'=>isset($map['description'])?trim((string)($row[$map['description']]??'')):'',
-            'advice_text'=>isset($map['advice'])?trim((string)($row[$map['advice']]??'')):''];
+            'advice_text'=>''];
     }
     if(!$records)throw new RuntimeException('Tidak ada baris siswa pada sheet ini.');
     return $records;
@@ -103,22 +103,22 @@ function ni_import_preview(PDO $db,array $context,array $records): array {
         }
         if($r['student_id']===null)continue;
         try{
-            foreach(['description'=>'deskripsi','advice'=>'saran'] as $key=>$column){
+            foreach(['description'=>'deskripsi'] as $key=>$column){
                 $r[$key.'_text']=ni_narrative_text($r[$key.'_text']??'');
                 $r[$key]=$r[$key.'_text']!==''&&trim($old[$r['student_id']][$column]??'')==='';
             }
         }catch(RuntimeException $e){$r['ready']=$r['score_ready']=$r['description']=$r['advice']=false;$r['status']='Dilewati: '.$e->getMessage();continue;}
-        $r['ready']=$r['score_ready']||$r['description']||$r['advice'];
-        if($r['description']||$r['advice'])$r['status'].='; capaian kosong akan diisi';
+        $r['ready']=$r['score_ready']||$r['description'];
+        if($r['description'])$r['status'].='; capaian kosong akan diisi';
     }
     unset($r);return $rows;
 }
 
-// Called inside the owner's transaction; never updates numeric grades.
+// Called inside the owner's transaction; updates descriptions only. Legacy advice is read-only.
 function ni_write_narrative(PDO $db,int $component,int $sid,string $description,string $advice,array $candidate,bool $replace=false): int {
     $stmt=$db->prepare('SELECT deskripsi,saran FROM capaian_penilaian WHERE komponen_id=? AND siswa_id=? FOR UPDATE');
     $stmt->execute([$component,$sid]);$old=$stmt->fetch();$sets=[];$args=[];
-    foreach(['description'=>['deskripsi',$description],'advice'=>['saran',$advice]] as $key=>[$column,$text]){
+    foreach(['description'=>['deskripsi',$description]] as $key=>[$column,$text]){
         if(empty($candidate[$key])||$text==='')continue;
         $current=(string)($old[$column]??'');
         if($replace){
@@ -129,7 +129,7 @@ function ni_write_narrative(PDO $db,int $component,int $sid,string $description,
     }
     if(!$sets)return 0;
     if($old){$args[]=$component;$args[]=$sid;$db->prepare('UPDATE capaian_penilaian SET '.implode(',',$sets).' WHERE komponen_id=? AND siswa_id=?')->execute($args);}
-    else $db->prepare('INSERT INTO capaian_penilaian(komponen_id,siswa_id,deskripsi,saran) VALUES(?,?,?,?)')->execute([$component,$sid,in_array('deskripsi=?',$sets,true)?$description:'',in_array('saran=?',$sets,true)?$advice:'']);
+    else $db->prepare('INSERT INTO capaian_penilaian(komponen_id,siswa_id,deskripsi,saran) VALUES(?,?,?,?)')->execute([$component,$sid,in_array('deskripsi=?',$sets,true)?$description:'','']);
     return count($sets);
 }
 function ni_commit(PDO $db,int $guru,int $pid,int $component,array $candidates,array $expected=[]): array {
@@ -152,8 +152,8 @@ function ni_commit(PDO $db,int $guru,int $pid,int $component,array $candidates,a
                 catch(PDOException $e){if(($e->errorInfo[1]??0)!==1062)throw $e;}
                 if($didInsert){$history->execute([$pid,$sid,$component,$guru,$r['value']]);$context['scores'][$sid]=$r['value'];$inserted++;$changed=true;}
             }
-            if(in_array($context['component']['nama_komponen'],['UTS','UAS'],true)&&(!empty($r['description'])||!empty($r['advice']))){
-                $n=ni_write_narrative($db,$component,$sid,ni_narrative_text($r['description_text']??''),ni_narrative_text($r['advice_text']??''),$r);
+            if(in_array($context['component']['nama_komponen'],['UTS','UAS'],true)&&!empty($r['description'])){
+                $n=ni_write_narrative($db,$component,$sid,ni_narrative_text($r['description_text']??''),'',$r);
                 $fields+=$n;$changed=$changed||$n>0;
             }
             if(!$changed)$skipped++;
@@ -162,9 +162,9 @@ function ni_commit(PDO $db,int $guru,int $pid,int $component,array $candidates,a
     }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
 }
 
-function ni_narrative_text($text): string {
-    if(!is_string($text))throw new RuntimeException('Deskripsi/saran tidak valid.');
-    $text=trim($text);if(mb_strlen($text)>2000)throw new RuntimeException('Deskripsi/saran maksimal 2000 karakter.');return $text;
+function ni_narrative_text(mixed $text): string {
+    if(!is_string($text))throw new RuntimeException('Deskripsi tidak valid.');
+    $text=trim($text);if(mb_strlen($text)>2000)throw new RuntimeException('Deskripsi maksimal 2000 karakter.');return $text;
 }
 function ni_narrative_preview(PDO $db,array $context,string $description,string $advice,bool $replace=false): array {
     if(!in_array($context['component']['nama_komponen'],['UTS','UAS'],true))throw new RuntimeException('Capaian kelas hanya untuk UTS atau UAS.');
@@ -174,13 +174,13 @@ function ni_narrative_preview(PDO $db,array $context,string $description,string 
         $sid=(int)$student['id'];$d=(string)($old[$sid]['deskripsi']??'');$a=(string)($old[$sid]['saran']??'');
         $rows[]=['student_id'=>$sid,'name'=>$student['nama_lengkap'],'old_description'=>$d,'old_advice'=>$a,
             'description'=>$description!==''&&($replace?$d!==$description:trim($d)===''),
-            'advice'=>$advice!==''&&($replace?$a!==$advice:trim($a)==='')];
+            'advice'=>false];
     }
     return $rows;
 }
 function ni_narrative_commit(PDO $db,int $guru,int $pid,int $component,string $description,string $advice,array $candidates,array $expected=[],bool $replace=false): array {
-    $description=ni_narrative_text($description);$advice=ni_narrative_text($advice);
-    if($description===''&&$advice==='')throw new RuntimeException('Isi deskripsi atau saran terlebih dahulu.');
+    $description=ni_narrative_text($description);$advice='';
+    if($description==='')throw new RuntimeException('Isi deskripsi terlebih dahulu.');
     $db->beginTransaction();$changed=0;$fields=0;
     try{
         $context=ni_context($db,$guru,$pid,$component,true);

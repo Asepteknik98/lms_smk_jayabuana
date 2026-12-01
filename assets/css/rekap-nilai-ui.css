@@ -107,7 +107,7 @@
 .capaian-heading small { display: block; color: #64748b; margin-top: 3px; }
 .capaian-periods { display: flex; gap: 8px; margin-bottom: 15px; }
 .capaian-periods .btn { min-width: 64px; }
-.capaian-fields { display: grid; grid-template-columns: 130px minmax(0,1fr) minmax(0,1fr); gap: 18px; }
+.capaian-fields { display: grid; grid-template-columns: 130px minmax(0,1fr); gap: 18px; }
 .capaian-fields label { display: block; font-size: .8rem; font-weight: 600; color: #475569; margin-bottom: 7px; }
 .capaian-fields .form-control { font-size: .85rem; padding: 10px; border-radius: 8px; }
 .capaian-fields textarea { min-height: 110px; resize: vertical; }

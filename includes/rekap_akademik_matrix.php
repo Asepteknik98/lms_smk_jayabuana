@@ -3,7 +3,7 @@ require_once __DIR__.'/ujian_harian.php';
 require_once __DIR__.'/rekap_akademik.php';
 
 function ram_columns(): array {
-    return ['Ulangan Harian','Tugas Harian','Kehadiran','UTS','UAS','Ujian Praktik','Nilai Akhir','Deskripsi Capaian Pembelajaran','Saran Capaian Pembelajaran'];
+    return ['Ulangan Harian','Tugas Harian','Kehadiran','UTS','UAS','Ujian Praktik','Nilai Akhir','Deskripsi Capaian Pembelajaran'];
 }
 
 function ram_data(PDO $db, int $kelas, string $tahun, string $semester): array {
@@ -39,7 +39,7 @@ function ram_data(PDO $db, int $kelas, string $tahun, string $semester): array {
             }
             $ready=abs(array_sum(array_column($components,'bobot'))-100)<.001;
             $values['Nilai Akhir']=!$ready?'Bobot belum 100%':($missing?'Belum lengkap':round($total,2));
-            foreach(['Deskripsi Capaian Pembelajaran'=>'deskripsi','Saran Capaian Pembelajaran'=>'saran'] as $label=>$field){
+            foreach(['Deskripsi Capaian Pembelajaran'=>'deskripsi'] as $label=>$field){
                 $parts=[];
                 foreach(['UTS','UAS'] as $period)$parts[]=$period.': '.(trim($notes[$sid][$period][$field]??'')?:'Belum diisi');
                 $values[$label]=implode("\n",$parts);
@@ -89,13 +89,13 @@ function ram_excel(string $title,array $data): string {
     foreach($data['subjects'] as $subject){
         $name=ram_sheet_name($subject['nama_mapel'],$used);
         $xml.='<Worksheet ss:Name="'.$x($name).'"><Table>';
-        foreach([35,95,160,90,90,90,70,70,90,100,280,280] as $width)$xml.='<Column ss:Width="'.$width.'"/>';
-        $xml.='<Row>'.$cell($title,'Header',11).'</Row><Row>'.$cell($subject['nama_mapel']."\nGuru: ".$subject['nama_guru'],'Header',11).'</Row><Row ss:Height="65">';
+        foreach([35,95,160,90,90,90,70,70,90,100,280] as $width)$xml.='<Column ss:Width="'.$width.'"/>';
+        $xml.='<Row>'.$cell($title,'Header',10).'</Row><Row>'.$cell($subject['nama_mapel']."\nGuru: ".$subject['nama_guru'],'Header',10).'</Row><Row ss:Height="65">';
         foreach(['No','NISN','Nama Siswa'] as $label)$xml.=$cell($label,'Header');
         foreach(ram_columns() as $column)$xml.=$cell(ram_label($subject,$column),'Header');
         $xml.='</Row>';
         foreach(ram_rows(['subjects'=>[$subject],'students'=>$data['students']]) as $row){$xml.='<Row>';foreach($row as $value)$xml.=$cell($value);$xml.='</Row>';}
-        if(!$data['students'])$xml.='<Row>'.$cell('Tidak ada siswa sesuai filter.','Wrap',11).'</Row>';
+        if(!$data['students'])$xml.='<Row>'.$cell('Tidak ada siswa sesuai filter.','Wrap',10).'</Row>';
         $xml.='</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><FreezePanes/><FrozenNoSplit/><SplitHorizontal>3</SplitHorizontal><TopRowBottomPane>3</TopRowBottomPane><SplitVertical>3</SplitVertical><LeftColumnRightPane>3</LeftColumnRightPane></WorksheetOptions></Worksheet>';
     }
     if(!$data['subjects'])$xml.='<Worksheet ss:Name="Rekap Kelas"><Table><Row>'.$cell($title,'Header').'</Row><Row>'.$cell('Tidak ada mata pelajaran sesuai filter.').'</Row></Table></Worksheet>';
@@ -111,7 +111,7 @@ function ram_pdf(string $title,array $data): string {
     $pages=[];$groups=array_chunk($data['subjects'],17);if(!$groups)$groups=[[]];
     foreach($groups as $groupIndex=>$subjects){
         $slice=['subjects'=>$subjects,'students'=>$data['students']];
-        $widths=[32,85,140];foreach($subjects as $subject)$widths=array_merge($widths,[65,65,65,45,45,65,85,180,180]);
+        $widths=[32,85,140];foreach($subjects as $subject)$widths=array_merge($widths,[65,65,65,45,45,65,85,180]);
         $pageWidth=max(842,40+array_sum($widths));
         $draw=static function($cells,$y,$height,$header=false)use($escape){
             $out='';$x=20;
@@ -126,7 +126,7 @@ function ram_pdf(string $title,array $data): string {
             $caption=$title.(count($groups)>1?' - Bagian mapel '.($groupIndex+1).'/'.count($groups):'');
             $cmd=$draw([[array_sum($widths),$wrap($caption,array_sum($widths))]],815,32,true);
             $top=[[257,['Identitas Siswa']]];
-            foreach($subjects as $subject)$top[]=[795,$wrap($subject['nama_mapel'].' / '.$subject['nama_guru'],795)];
+            foreach($subjects as $subject)$top[]=[615,$wrap($subject['nama_mapel'].' / '.$subject['nama_guru'],615)];
             $cmd.=$draw($top,783,38,true);
             $labels=['No','NISN','Nama Siswa'];foreach($subjects as $subject)foreach(ram_columns() as $column)$labels[]=ram_label($subject,$column);
             $cells=[];$count=0;foreach($labels as $i=>$label){$lines=$wrap($label,$widths[$i]);$count=max($count,count($lines));$cells[]=[$widths[$i],$lines];}

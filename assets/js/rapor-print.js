@@ -26,7 +26,9 @@
     function fits(sheet) {
         const content = sheet.querySelector('.sheet-content');
         const last = content.lastElementChild;
-        return content.clientHeight > 0 && content.clientWidth > 0 && last.getBoundingClientRect().bottom <= content.getBoundingClientRect().bottom + 1 && content.scrollWidth <= content.clientWidth + 1;
+        const footer = sheet.querySelector('.page-footer');
+        const bottom = Math.min(content.getBoundingClientRect().bottom + 1, footer ? footer.getBoundingClientRect().top - 4 : Infinity);
+        return content.clientHeight > 0 && content.clientWidth > 0 && last.getBoundingClientRect().bottom <= bottom && content.scrollWidth <= content.clientWidth + 1;
     }
     function layoutReport({sheets, bodies, rows}) {
         fill(bodies[0], rows);

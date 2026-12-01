@@ -41,3 +41,9 @@ table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px so
 .signatures>*{display:grid;grid-template-rows:subgrid;grid-row:span 4;min-width:0;break-inside:avoid;page-break-inside:avoid}
 .signatures .signature-space,.signatures .signature-space.parent{height:22mm;min-height:22mm}
 .signatures strong{display:block;align-self:start}
+
+/* Print presentation only: source text remains unchanged in storage. */
+.report{text-transform:uppercase}
+.report .learning-description,.report .homeroom-note{text-transform:none}
+.sheet .page-footer{top:auto;bottom:5mm;left:5mm;right:5mm;padding:0;border:0;justify-content:flex-start;text-align:left;line-height:1.2}
+.sheet .page-footer span:first-child{font-size:8pt;white-space:nowrap}

@@ -38,7 +38,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                 $result=ni_commit($db,$guru,$pid,$item['component'],$item['candidates'],$item);
                 $_SESSION['flash_success']='Impor selesai: '.$result['inserted'].' nilai baru dan '.$result['fields'].' kolom capaian kosong disimpan. '.$result['skipped'].' kandidat dilewati karena data sudah terisi atau berubah. Nilai dan teks lama tetap dipertahankan.';
             }else{
-                $result=ni_narrative_commit($db,$guru,$pid,$item['component'],$item['description'],$item['advice'],$item['candidates'],$item,!empty($item['replace']));
+                $result=ni_narrative_commit($db,$guru,$pid,$item['component'],$item['description'],'',$item['candidates'],$item,!empty($item['replace']));
                 $_SESSION['flash_success']='Capaian kelas: '.$result['fields'].' kolom '.(!empty($item['replace'])?'diperbarui':'kosong dilengkapi').' pada '.$result['students'].' siswa. Angka nilai tidak berubah.';
             }
             unset($_SESSION['nilai_import_previews'][$key]);redirect('rekap_nilai_guru.php?pengajaran_id='.$pid);
@@ -58,12 +58,12 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                 $preview['sheet']=$book['sheet'];$preview['file']=mb_substr(basename($upload['name']),0,200);
                 $preview['candidates']=array_values(array_filter($preview['rows'],static fn($r)=>$r['ready']));
             }else{
-                $description=ni_narrative_text($_POST['deskripsi']??'');$advice=ni_narrative_text($_POST['saran']??'');
-                if($description===''&&$advice==='')throw new RuntimeException('Isi deskripsi atau saran terlebih dahulu.');
+                $description=ni_narrative_text($_POST['deskripsi']??'');$advice='';
+                if($description==='')throw new RuntimeException('Isi deskripsi terlebih dahulu.');
                 $preview['replace']=$replace;
                 $preview['rows']=ni_narrative_preview($db,$context,$description,$advice,$replace);
                 $preview['description']=$description;$preview['advice']=$advice;
-                $preview['candidates']=array_values(array_filter($preview['rows'],static fn($r)=>$r['description']||$r['advice']));
+                $preview['candidates']=array_values(array_filter($preview['rows'],static fn($r)=>$r['description']));
             }
             $token=bin2hex(random_bytes(24));
             while(count($_SESSION['nilai_import_previews'])>=3)array_shift($_SESSION['nilai_import_previews']);
@@ -89,14 +89,14 @@ require_once __DIR__.'/../includes/header.php';require_once __DIR__.'/../include
 <section class="card nilai-import-preview"><div class="card-body"><h6>Pratinjau <?= sanitize($preview['component_name']) ?></h6>
 <?php if($mode==='import'): ?><p class="text-muted"><?= sanitize($preview['file'].' - '.$preview['sheet']) ?></p><?php endif ?>
 <div class="alert <?= !empty($preview['replace'])?'alert-warning':'alert-info' ?>"><strong><?= count($preview['candidates']) ?> siswa</strong> memiliki isian yang akan disimpan. <?= !empty($preview['replace'])?'Mode Perbarui satu kelas: teks yang Anda isi akan mengganti teks lama, termasuk teks khusus per siswa, sesuai pratinjau. Angka nilai tetap sama.':'Hanya bagian kosong yang dilengkapi. Nilai lama termasuk 0 dan teks yang sudah ada tetap dipertahankan.' ?></div>
-<?php if($mode==='capaian'): ?><div class="row g-3 mb-3"><div class="col-md-6"><strong>Deskripsi yang diterapkan</strong><p style="white-space:pre-wrap"><?= sanitize($description?:'(Tidak diisi)') ?></p></div><div class="col-md-6"><strong>Saran yang diterapkan</strong><p style="white-space:pre-wrap"><?= sanitize($advice?:'(Tidak diisi)') ?></p></div></div><?php endif ?>
+<?php if($mode==='capaian'): ?><div class="row g-3 mb-3"><div class="col-12"><strong>Deskripsi yang diterapkan</strong><p style="white-space:pre-wrap"><?= sanitize($description?:'(Tidak diisi)') ?></p></div></div><?php endif ?>
 <div class="table-responsive" style="max-height:60vh"><table class="table table-bordered table-sm align-middle"><thead class="table-light" style="position:sticky;top:0"><tr>
-<?php if($mode==='import'): ?><th>Baris Excel</th><th>Nama di Excel</th><th>Kelas di Excel</th><th>Sumber</th><th>Nilai</th><th>Deskripsi</th><th>Saran</th><th>Hasil pencocokan</th><?php else: ?><th>Nama Siswa</th><th>Deskripsi: lama → baru</th><th>Saran: lama → baru</th><?php endif ?></tr></thead><tbody>
+<?php if($mode==='import'): ?><th>Baris Excel</th><th>Nama di Excel</th><th>Kelas di Excel</th><th>Sumber</th><th>Nilai</th><th>Deskripsi</th><th>Hasil pencocokan</th><?php else: ?><th>Nama Siswa</th><th>Deskripsi: lama → baru</th><?php endif ?></tr></thead><tbody>
 <?php foreach($preview['rows'] as $row): ?><tr>
 <?php if($mode==='import'): ?><td><?= (int)$row['row'] ?></td><td><?= sanitize($row['name']) ?></td><td><?= sanitize($row['class']) ?></td><td><?= sanitize($row['source']) ?></td><td><?= sanitize($row['raw']) ?></td>
-<?php foreach(['description','advice'] as $field): ?><td style="min-width:180px;white-space:pre-wrap"><?= !empty($row[$field])?sanitize($row[$field.'_text']):'Dipertahankan / tidak diisi' ?></td><?php endforeach ?>
+<?php foreach(['description'] as $field): ?><td style="min-width:180px;white-space:pre-wrap"><?= !empty($row[$field])?sanitize($row[$field.'_text']):'Dipertahankan / tidak diisi' ?></td><?php endforeach ?>
 <td class="<?= $row['ready']?'text-success':'text-muted' ?>"><?= sanitize($row['status']) ?></td>
-<?php else: ?><td><?= sanitize($row['name']) ?></td><?php foreach(['description'=>$description,'advice'=>$advice] as $field=>$newText): ?><td style="min-width:240px;white-space:pre-wrap"><div class="text-muted"><?= sanitize($row['old_'.$field]!==''?$row['old_'.$field]:'(Kosong)') ?></div><?php if($row[$field]): ?><div class="text-success">→ <?= sanitize($newText) ?></div><?php else: ?><small>Dipertahankan</small><?php endif ?></td><?php endforeach ?><?php endif ?></tr><?php endforeach ?>
+<?php else: ?><td><?= sanitize($row['name']) ?></td><?php foreach(['description'=>$description] as $field=>$newText): ?><td style="min-width:240px;white-space:pre-wrap"><div class="text-muted"><?= sanitize($row['old_'.$field]!==''?$row['old_'.$field]:'(Kosong)') ?></div><?php if($row[$field]): ?><div class="text-success">→ <?= sanitize($newText) ?></div><?php else: ?><small>Dipertahankan</small><?php endif ?></td><?php endforeach ?><?php endif ?></tr><?php endforeach ?>
 </tbody></table></div>
 <form method="post" class="mt-3"><input type="hidden" name="csrf_token" value="<?= sanitize($_SESSION['csrf_token']) ?>"><input type="hidden" name="pengajaran_id" value="<?= $pid ?>"><input type="hidden" name="mode" value="<?= $mode ?>"><input type="hidden" name="action" value="confirm"><input type="hidden" name="preview_token" value="<?= sanitize($token) ?>">
 <button class="btn btn-primary" <?= !$preview['candidates']?'disabled':'' ?>><?= !empty($preview['replace'])?'Konfirmasi Pembaruan Capaian':'Konfirmasi dan Simpan yang Masih Kosong' ?></button><a class="btn btn-light" href="?pengajaran_id=<?= $pid ?>&amp;mode=<?= $mode ?>">Batal / Ulangi</a></form>
@@ -110,13 +110,13 @@ require_once __DIR__.'/../includes/header.php';require_once __DIR__.'/../include
 <?php if($mode==='import'): ?>
 <button type="submit" name="action" value="template" formnovalidate class="btn btn-outline-success mb-3">Unduh Template Excel</button>
 <p class="nilai-import-description">Nama siswa dan kelas sudah terisi. Lengkapi kolom <strong>Nilai</strong>, lalu unggah kembali file Excel.</p>
-<details class="nilai-import-guide"><summary>Ketentuan pengisian <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><ul><li>Khusus UTS/UAS, template menyediakan deskripsi dan saran capaian per siswa.</li><li>Nilai lama, termasuk 0, dan teks yang sudah terisi tetap dipertahankan.</li><li>Pencocokan berdasarkan nama dan kelas. Nama ganda atau tidak cocok dilewati.</li><li>Kehadiran tidak diimpor. Impor Tugas/Ulangan Harian menjadi nilai manual pengganti; data kegiatan asal tetap utuh.</li><li>Format lama Asli/Penyesuaian tetap diterima. Jika Penyesuaian kosong, nilai Asli digunakan.</li></ul></details>
+<details class="nilai-import-guide"><summary>Ketentuan pengisian <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><ul><li>Khusus UTS/UAS, template menyediakan deskripsi capaian per siswa. Kolom saran pada format lama diabaikan.</li><li>Nilai lama, termasuk 0, dan teks yang sudah terisi tetap dipertahankan.</li><li>Pencocokan berdasarkan nama dan kelas. Nama ganda atau tidak cocok dilewati.</li><li>Kehadiran tidak diimpor. Impor Tugas/Ulangan Harian menjadi nilai manual pengganti; data kegiatan asal tetap utuh.</li><li>Format lama Asli/Penyesuaian tetap diterima. Jika Penyesuaian kosong, nilai Asli digunakan.</li></ul></details>
 </section><section class="nilai-import-step"><div class="nilai-import-step-title"><span>2</span><div><h2>Unggah file Excel</h2><p>Pilih file yang sudah dilengkapi.</p></div></div>
 <div class="row g-3 mb-3"><div class="col-md-9"><label for="importFile" class="form-label">File Excel (.xlsx / .xls, maksimal 5 MB)</label><input id="importFile" class="form-control" type="file" name="excel" accept=".xlsx,.xls" required></div><div class="col-md-3"><label for="importSheet" class="form-label">Sheet ke</label><input id="importSheet" class="form-control" type="number" name="sheet" min="1" max="30" value="1" required><small class="text-muted">1 = sheet paling kiri.</small></div></div><p class="nilai-import-upload-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Hasil pencocokan akan ditampilkan sebelum data disimpan.</p></section></div>
 <?php else: ?>
 <div class="mb-3"><label for="narrativeMode" class="form-label fw-semibold">Cara menyimpan capaian</label><select id="narrativeMode" name="narrative_mode" class="form-select"><option value="fill" <?= !$replace?'selected':'' ?>>Isi yang kosong — pertahankan teks lama</option><option value="replace" <?= $replace?'selected':'' ?>>Perbarui satu kelas — ganti teks lama</option></select></div>
-<p>Isi sekali untuk kelas, mapel, dan periode yang dipilih. <strong>Perbarui satu kelas</strong> mengganti teks lama, termasuk teks khusus per siswa. Deskripsi atau saran yang Anda biarkan kosong tidak akan menghapus teks lama. Angka nilai siswa tetap sama. Periksa perubahan pada pratinjau sebelum menyimpan.</p>
-<div class="row g-3 mb-3"><div class="col-md-6"><label class="form-label" for="classDescription">Deskripsi Capaian Pembelajaran</label><textarea class="form-control" id="classDescription" name="deskripsi" rows="5" maxlength="2000"><?= sanitize($description) ?></textarea></div><div class="col-md-6"><label class="form-label" for="classAdvice">Saran Capaian Pembelajaran</label><textarea class="form-control" id="classAdvice" name="saran" rows="5" maxlength="2000"><?= sanitize($advice) ?></textarea></div></div>
+<p>Isi sekali untuk kelas, mapel, dan periode yang dipilih. <strong>Perbarui satu kelas</strong> mengganti teks lama, termasuk teks khusus per siswa. Deskripsi yang Anda biarkan kosong tidak akan menghapus teks lama. Angka nilai siswa tetap sama. Periksa perubahan pada pratinjau sebelum menyimpan.</p>
+<div class="row g-3 mb-3"><div class="col-12"><label class="form-label" for="classDescription">Deskripsi Capaian Pembelajaran</label><textarea class="form-control" id="classDescription" name="deskripsi" rows="5" maxlength="2000"><?= sanitize($description) ?></textarea></div></div>
 <?php endif ?>
 <div class="nilai-import-footer"><span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Data belum disimpan. Periksa hasil pada langkah berikutnya.</span><button type="submit" name="action" value="preview" class="btn btn-primary"><i class="fa-regular fa-eye" aria-hidden="true"></i> Periksa pratinjau</button></div>
 </form><?php endif ?></div></section><?php endif ?>
