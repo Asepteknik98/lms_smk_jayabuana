@@ -2,3 +2,51 @@
 
 /* Excel-like task sheets: quiet colors, visible gray cell borders. */
 .remedial-page{background:#f5f7f6;color:#293b32;font-family:Calibri,'Segoe UI',Arial,sans-serif}.remedial-page .card{border-color:#cdd3d0;border-radius:3px}.remedial-page .table-responsive{border-color:#cdd3d0;border-radius:0}.remedial-page .table{border-collapse:collapse}.remedial-page .table th,.remedial-page .table td{border:1px solid #d2d6d4;vertical-align:top}.remedial-page .table thead th{background:#edf2ef;font-size:.83rem}.remedial-page .table tbody tr:nth-child(even)>*{background:#fafcfb}.remedial-page .form-control{border:1px solid #bfc9c3;border-radius:2px}.remedial-page .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:4px;white-space:normal;overflow-wrap:anywhere}.remedial-type-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border:0;padding:0;margin:20px 0}.remedial-type-picker legend{float:none;width:auto;font-size:1rem;font-weight:700;margin-bottom:10px}.remedial-type-picker label{display:flex;gap:12px;border:1px solid #cdd3d0;background:#fafcfb;padding:16px;align-items:flex-start;cursor:pointer;min-width:0}.remedial-type-picker label:has(input:checked){background:#edf5ef;border-color:#528169;box-shadow:inset 3px 0 #347458}.remedial-type-picker label>span{display:grid;grid-template-columns:24px minmax(0,1fr);gap:5px 8px;min-width:0}.remedial-type-picker small{grid-column:2;color:#617167;line-height:1.5}.remedial-type-picker i{color:#347458;font-size:1.1rem;grid-row:span 2}.remedial-task-sheet{border:1px solid #cdd3d0;margin:20px 0;padding:18px;background:#fff}.remedial-task-sheet h3{font-size:1rem;margin:-18px -18px 16px;padding:13px 18px;background:#edf2ef;border-bottom:1px solid #cdd3d0;color:#315642}.remedial-task-sheet h3 i{margin-right:7px}.remedial-upload-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0}.remedial-upload-actions label{margin:0}.remedial-task-sheet .form-label{display:block;font-weight:600;margin-top:14px}.remedial-file-status{color:#596e60;font-size:.86rem;margin:10px 0;overflow-wrap:anywhere}.remedial-photo-preview{display:block;max-width:min(100%,320px);max-height:280px;object-fit:contain;border:1px solid #cdd3d0;margin:12px 0}.remedial-camera{padding:12px;background:#f4f6f5;border:1px solid #cdd3d0;margin-top:12px}.remedial-camera video{display:block;width:100%;max-height:360px;object-fit:contain;background:#1b2922}.remedial-page [hidden]{display:none!important}.remedial-task-status,.remedial-feedback{background:#f1f6f2;border:1px solid #d2ddd5;padding:12px;margin-bottom:14px}.remedial-answer{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;max-width:800px}.remedial-submission{display:grid;gap:8px;margin:10px 0}.remedial-grade-form{display:grid;gap:8px;min-width:220px;max-width:350px;padding-top:12px;border-top:1px solid #d2d6d4;margin-top:12px}.remedial-grade-form label,.remedial-grade-form small{font-size:.82rem;color:#596e60}.remedial-page details>summary{cursor:pointer;color:#315b44;padding:8px 0}.remedial-page .remedial-send{align-items:center}.remedial-page .remedial-send small{color:#617167;max-width:420px}@media(max-width:600px){.remedial-type-picker{grid-template-columns:1fr}.remedial-task-sheet{padding:14px}.remedial-task-sheet h3{margin:-14px -14px 14px;padding:12px 14px}.remedial-upload-actions .btn{flex:1;min-height:44px}.remedial-page .remedial-send{gap:12px}.remedial-type-picker label{padding:14px}}
+.remedial-teacher-page>main{max-width:1440px;margin:0 auto}
+.remedial-teacher-page .remedial-compose>.card-body{padding:0}
+.remedial-teacher-page .remedial-context{padding:20px 24px 16px;border-bottom:1px solid #d7ddda;background:#fafcfb}
+.remedial-teacher-page .remedial-context h2{font-size:1.06rem;font-weight:650;line-height:1.5;margin:0 0 5px}
+.remedial-teacher-page .remedial-context p{font-size:.83rem;margin:0}
+.remedial-teacher-page .remedial-compose-hint{display:flex;align-items:baseline;gap:9px;margin:0;padding:12px 24px;color:#63766b;font-size:.84rem;line-height:1.6;border-bottom:1px solid #e3e7e5}
+.remedial-teacher-page .remedial-compose-hint i{color:#5d806b;flex-shrink:0}
+.remedial-compose-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.remedial-compose-detail,.remedial-compose-recipients{padding:22px 24px;min-width:0}
+.remedial-compose-detail{border-right:1px solid #d7ddda;align-self:stretch}
+.remedial-panel-title{display:flex;align-items:center;gap:10px;font-size:.95rem;font-weight:700;color:#365642;margin:0 0 18px}
+.remedial-panel-title>span{display:grid;place-items:center;width:26px;height:26px;border:1px solid #d0ded5;border-radius:4px;background:#edf4ef;font-size:.78rem;flex-shrink:0}
+.remedial-teacher-page .remedial-type-picker{margin:0 0 20px;gap:10px}
+.remedial-teacher-page .remedial-type-picker legend{font-size:.81rem;color:#607367;font-weight:600;margin-bottom:9px}
+.remedial-teacher-page .remedial-type-picker label{padding:13px 11px;gap:9px;border-radius:5px}
+.remedial-teacher-page .remedial-type-picker input{margin-top:4px;accent-color:#347458;flex-shrink:0}
+.remedial-teacher-page .remedial-type-picker label>span{grid-template-columns:20px minmax(0,1fr);gap:5px 6px}
+.remedial-teacher-page .remedial-type-picker strong{font-size:.87rem}
+.remedial-teacher-page .remedial-type-picker small{font-size:.76rem;line-height:1.5}
+.remedial-teacher-page .remedial-fields{display:grid;grid-template-columns:1fr;gap:16px;margin:0}
+.remedial-teacher-page .remedial-fields>div{width:100%;padding:0;margin:0}
+.remedial-teacher-page .form-label{font-size:.83rem;font-weight:600;margin-bottom:8px;color:#476151}
+.remedial-teacher-page .form-control{font-size:.86rem;min-height:40px;padding:10px 12px;border-radius:4px}
+.remedial-teacher-page #remedial-instructions{min-height:145px;resize:vertical;line-height:1.65}
+.remedial-teacher-page #remedial-deadline{max-width:310px}
+.remedial-teacher-page .remedial-fields small{font-size:.75rem;margin-top:6px;display:block}
+.remedial-recipient-hint{font-size:.8rem;line-height:1.6;color:#687b6e;margin:0 0 14px}
+.remedial-teacher-page .remedial-recipient-table{max-height:350px;overflow:auto;scrollbar-width:thin;scrollbar-color:#afc0b5 #f2f5f3;overscroll-behavior:contain}
+.remedial-teacher-page .remedial-recipient-table table{min-width:430px;font-size:.81rem}
+.remedial-teacher-page .remedial-recipient-table :is(th,td){padding:10px 12px;vertical-align:middle}
+.remedial-teacher-page .remedial-recipient-table thead th{position:sticky;top:0;z-index:1;background:#edf2ef;font-size:.75rem}
+.remedial-teacher-page .remedial-recipient-table th:first-child{width:48px}
+.remedial-teacher-page .remedial-recipient-table tbody th{font-weight:550}
+.remedial-teacher-page .remedial-recipient-table input{width:18px;height:18px;vertical-align:middle}
+.remedial-teacher-page .remedial-compose-footer{grid-column:1 / -1;margin:0;padding:16px 24px;border-top:1px solid #d7ddda;background:#fafcfb;gap:14px}
+.remedial-teacher-page .remedial-compose-footer>span{font-size:.8rem;max-width:520px;line-height:1.6}
+.remedial-teacher-page .remedial-compose-footer .btn{padding:10px 18px;font-size:.87rem}
+.remedial-history>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;cursor:pointer;color:#365642;font-size:.93rem;font-weight:650;list-style:none}
+.remedial-history>summary::-webkit-details-marker{display:none}
+.remedial-history>summary>span{display:flex;align-items:center;gap:10px}
+.remedial-history>summary small{font-weight:400;font-size:.78rem;color:#6b7d71;margin-left:auto}
+.remedial-history>summary::after{content:'+';font-size:1.3rem;font-weight:400}
+.remedial-history[open]>summary::after{content:'−'}
+.remedial-history[open]>summary{border-bottom:1px solid #d7ddda}
+.remedial-history>.card-body>p{font-size:.83rem}
+.remedial-history .table-responsive{max-height:550px;overflow:auto}
+@media(max-width:1100px){.remedial-compose-form{grid-template-columns:1fr}.remedial-compose-detail{border-right:0;border-bottom:1px solid #d7ddda}.remedial-teacher-page .remedial-recipient-table{max-height:320px}}
+@media(max-width:600px){.remedial-compose-detail,.remedial-compose-recipients{padding:18px 16px}.remedial-teacher-page .remedial-context{padding:16px}.remedial-teacher-page .remedial-compose-hint{padding:12px 16px}.remedial-teacher-page .remedial-type-picker{grid-template-columns:1fr 1fr}.remedial-teacher-page .remedial-type-picker label>span{grid-template-columns:1fr}.remedial-teacher-page .remedial-type-picker small{grid-column:1}.remedial-teacher-page .remedial-type-picker i{grid-row:auto}.remedial-teacher-page .remedial-compose-footer{padding:16px}.remedial-history>summary{padding:16px}}
