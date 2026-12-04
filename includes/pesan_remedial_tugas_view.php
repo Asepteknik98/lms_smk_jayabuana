@@ -1,9 +1,9 @@
 <?php
-function prm_render_student_task(PDO $db,array $message): void {
-    $task=prm_task($db,(int)$message['id']);if(!$task)return;
+function prm_render_student_task(PDO $db,array $message,?array $task=null): void {
+    $task??=prm_task($db,(int)$message['id']);if(!$task)return;
     $id=(int)$message['id'];$portfolio=$task['jenis']==='portofolio';
     ?>
-    <section class="remedial-task-sheet" aria-labelledby="remedial-task-title-<?= $id ?>"><h3 id="remedial-task-title-<?= $id ?>"><i class="fa-solid <?= $portfolio?'fa-camera':'fa-pen-to-square' ?>" aria-hidden="true"></i> Tugas <?= $portfolio?'Portofolio':'Essai' ?></h3>
+    <section class="remedial-task-sheet" aria-labelledby="remedial-task-title-<?= $id ?>"><h3 id="remedial-task-title-<?= $id ?>"><i class="fa-solid <?= $portfolio?'fa-camera':'fa-pen-to-square' ?>" aria-hidden="true"></i> <span class="remedial-task-step">2</span> Kerjakan <?= $portfolio?'Portofolio':'Essai' ?></h3>
     <?php if($task['dikumpulkan_pada']): ?>
         <div class="remedial-task-status" role="status">Sudah dikumpulkan pada <?= sanitize(date('d/m/Y H:i',strtotime($task['dikumpulkan_pada']))) ?> WIB. <?= $task['nilai']===null?'Menunggu penilaian guru.':'Nilai tugas: '.number_format((float)$task['nilai'],2,',','.') ?></div>
         <details><summary>Jawaban saya</summary><p class="remedial-answer"><?= nl2br(sanitize($task['jawaban']??'')) ?></p><?php if($task['file_jawaban']): ?><a class="btn btn-outline-primary" href="../pesan_remedial_file.php?id=<?= $id ?>"><i class="fa-solid fa-download me-2" aria-hidden="true"></i><?= sanitize($task['nama_file']) ?></a><?php endif ?></details>

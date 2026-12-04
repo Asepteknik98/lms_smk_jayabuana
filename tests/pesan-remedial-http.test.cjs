@@ -34,7 +34,7 @@ test('Teacher sends single/bulk remedial messages and student reads them through
 
  const essay2=sql(`$db->exec('USE ${database}');echo $db->query('SELECT id FROM pesan_remedial WHERE siswa_id=2 ORDER BY id DESC LIMIT 1')->fetchColumn();`);
  // Students answer essays on the website; foreign recipients, empty answers and retries are blocked.
- actor=101;r=await request('/siswa/pesan_remedial.php');assert.match(r.text,/Jawaban esai/);csrf=r.text.match(/name="csrf_token" value="([^"]+)"/)[1];
+ actor=101;r=await request('/siswa/pesan_remedial.php');assert.match(r.text,/Jawaban esai/);assert.match(r.text,/Akun siswa/);assert.match(r.text,/Belum dikerjakan/);csrf=r.text.match(/name="csrf_token" value="([^"]+)"/)[1];
  r=await request('/siswa/pesan_remedial.php',{csrf_token:csrf,action:'submit',id:'2',jawaban:'Jawaban asing'});assert.match(r.text,/Tugas bukan untuk Anda/);
  r=await request('/siswa/pesan_remedial.php',{csrf_token:csrf,action:'submit',id:'1',jawaban:''});assert.match(r.text,/Isi jawaban esai/);
  r=await request('/siswa/pesan_remedial.php',{csrf_token:'wrong',action:'submit',id:'1',jawaban:'Jawaban'});assert.equal(r.status,403);
