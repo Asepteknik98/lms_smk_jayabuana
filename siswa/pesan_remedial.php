@@ -13,9 +13,9 @@ $messages=prm_student_messages($db,$sid);
 require __DIR__.'/../includes/header.php';require __DIR__.'/../includes/sidebar.php';
 ?>
 <link rel="stylesheet" href="../assets/css/pesan-remedial.css?v=4">
-<link rel="stylesheet" href="../assets/css/pesan-remedial-student.css?v=1">
+<link rel="stylesheet" href="../assets/css/pesan-remedial-student.css?v=2">
 <div id="page-content-wrapper" class="remedial-page remedial-student-page"><nav class="navbar top-navbar student-topbar"><section class="remedial-student-intro" aria-label="Identitas siswa"><span class="remedial-student-avatar"><i class="fa-solid fa-user" aria-hidden="true"></i></span><div><small>Akun siswa</small><h1><?= sanitize($studentProfile['nama_lengkap']) ?></h1><p><?= sanitize($studentProfile['nama_kelas']??'') ?></p></div></section></nav><main class="container-fluid p-3 p-md-4">
-<header class="remedial-hero"><div><h2>Tugas Remedial</h2><p>Baca soal, kerjakan, lalu kirim jawaban.</p></div><img src="../assets/img/remedial-clipboard.svg" alt="" aria-hidden="true" width="160" height="140"></header>
+<header class="remedial-hero"><div><h2>Tugas Remedial</h2><p>Baca soal, kerjakan, lalu kirim jawaban.</p></div></header>
 <div class="remedial-student-guide"><ol aria-label="Langkah pengerjaan"><li><span><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>Baca soal</li><li><span><i class="fa-solid fa-pen" aria-hidden="true"></i></span>Kerjakan</li><li><span><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></span>Kirim jawaban</li></ol></div>
 <?php if(count($messages)>1): ?><details class="remedial-student-jump"><summary><i class="fa-solid fa-layer-group" aria-hidden="true"></i>Pilih tugas / mata pelajaran <span><?= count($messages) ?></span></summary><nav aria-label="Daftar tugas remedial"><?php foreach($messages as $item): ?><a href="#pesan-<?= (int)$item['id'] ?>"><?= sanitize($item['nama_mapel']) ?><small><?= sanitize(date('d/m/Y',strtotime($item['dikirim_pada']))) ?></small></a><?php endforeach ?></nav></details><?php endif ?>
 <?php if($error): ?><div class="alert alert-danger" role="alert"><?= sanitize($error) ?></div><?php endif ?>
