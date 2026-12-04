@@ -1,0 +1,29 @@
+<?php
+require_once __DIR__.'/rapor_pkl.php';
+// Read-only name/date formatting already used by the finished regular template.
+require_once __DIR__.'/rapor_print_view.php';
+function pkl_print_reports(PDO $db,int $user,int $assignment=0,int $report=0): array {
+    $db->beginTransaction();try{
+        if($report){$q=$db->prepare('SELECT penugasan_id FROM rapor_pkl WHERE id=?');$q->execute([$report]);$assignment=(int)$q->fetchColumn();if(!$assignment)throw new PklAccessDenied('Rapor PKL tidak ditemukan.');}
+        $a=pkl_assignment($db,$assignment,$user);$q=$db->prepare('SELECT * FROM rapor_pkl WHERE penugasan_id=?'.($report?' AND id=?':'').' ORDER BY nama_siswa,id');$q->execute($report?[$assignment,$report]:[$assignment]);$rows=$q->fetchAll();
+        foreach($rows as &$r)$r['payload']=json_decode($r['data'],true,32,JSON_THROW_ON_ERROR);unset($r);
+        $missing=[];if(!$report){$q=$db->prepare('SELECT s.nama_lengkap FROM siswa s WHERE s.kelas_id=? AND NOT EXISTS(SELECT 1 FROM rapor_pkl r WHERE r.penugasan_id=? AND r.siswa_id=s.id) ORDER BY s.nama_lengkap');$q->execute([$a['kelas_id'],$assignment]);$missing=$q->fetchAll(PDO::FETCH_COLUMN);}
+        $state=$report?null:pkl_class_state($db,$a,$rows);$db->commit();return ['assignment'=>$a,'reports'=>$rows,'missing'=>$missing,'review_state'=>$state];
+    }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
+}
+function pkl_print_render(array $a,array $r): void {
+    $d=$r['payload'];$complete=count($d['nilai'])===7;$sum=0;foreach($d['nilai'] as $v){if($v['nilai']===null)$complete=false;else $sum+=(float)$v['nilai'];}
+    $ekstra=$d['ekstra'];$middle=(int)ceil(count($ekstra)/2);
+    ?>
+<article class="pkl-sheet" aria-label="Rapor PKL <?= rapor_print_escape($r['nama_siswa']) ?>"><div class="pkl-content">
+<header class="pkl-letterhead"><img src="../assets/img/rapor-header.png" alt="Kop SMKS Jaya Buana" width="3463" height="588"></header>
+<h1>Laporan Pencapaian Kompetensi Peserta Didik<br>Mata Pelajaran Praktik Kerja Lapangan<br>Tahun Ajaran <?= rapor_print_escape($a['tahun_ajaran']) ?></h1><h2>Konsentrasi Keahlian: <?= rapor_print_escape($a['konsentrasi']) ?></h2>
+<div class="pkl-identities"><dl><?php foreach(['Nama Siswa'=>$r['nama_siswa'],'NIS'=>$r['nis'],'NISN'=>$r['nisn'],'Kelas'=>$r['nama_kelas'],'Semester'=>($a['semester']==='Ganjil'?'1':'2').' ('.$a['semester'].')'] as $label=>$value): ?><dt><?= $label ?></dt><dd><?= rapor_print_escape($value) ?></dd><?php endforeach ?></dl><dl><?php foreach(['Tempat PKL'=>$d['tempat_pkl'],'Tanggal PKL'=>($d['tanggal_mulai']?rapor_print_date($d['tanggal_mulai']):'—').' – '.($d['tanggal_selesai']?rapor_print_date($d['tanggal_selesai']):'—'),'Pembimbing Dunia Kerja'=>$d['pembimbing_industri'],'Pembimbing Sekolah'=>$d['pembimbing_sekolah']] as $label=>$value): ?><dt><?= $label ?></dt><dd><?= rapor_print_person_name((string)$value) ?></dd><?php endforeach ?></dl></div>
+<table class="pkl-value-table"><colgroup><col style="width:4%"><col style="width:43%"><col style="width:7%"><col style="width:8%"><col style="width:38%"></colgroup><thead><tr><th>No</th><th>Mata Pelajaran</th><th>IKTP</th><th>Nilai</th><th>Deskripsi</th></tr></thead><tbody>
+<?php foreach($d['nilai'] as $i=>$v): ?><tr><td class="pkl-center"><?= $i+1 ?>.</td><td class="pkl-subject"><div><?= rapor_print_escape($v['nama_mapel']) ?></div><div class="pkl-teacher">Guru: <strong><?= rapor_print_person_name($v['nama_guru']) ?></strong></div></td><td class="pkl-center"><?= rapor_print_number($v['iktp']) ?></td><td class="pkl-center pkl-score"><?= rapor_print_number($v['nilai']) ?></td><td class="pkl-description"><?= nl2br(rapor_print_escape($v['deskripsi'])) ?></td></tr><?php endforeach ?>
+<tr class="pkl-total"><th colspan="3">Jumlah</th><td class="pkl-center"><?= $complete?rapor_print_number($sum):'' ?></td><td></td></tr><tr class="pkl-total"><th colspan="3">Rata-rata</th><td class="pkl-center"><?= $complete?rapor_print_number(round($sum/7,2)):'' ?></td><td></td></tr></tbody></table>
+<h3>Ekstrakurikuler</h3><div class="pkl-extras"><?php foreach([array_slice($ekstra,0,$middle),array_slice($ekstra,$middle)] as $column=>$activities): ?><table><colgroup><col style="width:8%"><col style="width:71%"><col style="width:21%"></colgroup><thead><tr><th>No</th><th>Kegiatan Ekstrakurikuler</th><th>Nilai</th></tr></thead><tbody><?php foreach($activities as $i=>$activity): ?><tr><td class="pkl-center"><?= $column*$middle+$i+1 ?></td><td><?= rapor_print_escape($activity['nama_kegiatan']) ?></td><td class="pkl-center"><?= rapor_print_escape($activity['grade']?:'—') ?></td></tr><?php endforeach ?></tbody></table><?php endforeach ?></div>
+<div class="pkl-notes"><table><thead><tr><th colspan="2">Ketidakhadiran</th></tr></thead><tbody><?php foreach(['sakit'=>'Sakit','izin'=>'Izin','alfa'=>'Tanpa Keterangan'] as $key=>$label): ?><tr><td><?= $label ?></td><td class="pkl-center"><?= (int)$d[$key] ?> Hari</td></tr><?php endforeach ?></tbody></table><table><thead><tr><th>Catatan Wali Kelas</th></tr></thead><tbody><tr><td class="pkl-note-text"><?= nl2br(rapor_print_escape($d['catatan'])) ?></td></tr></tbody></table></div>
+<div class="pkl-signatures"><div><div class="pkl-signature-heading">Mengetahui:<br>Kepala Sekolah</div><div class="pkl-signature-space"><img src="../assets/img/ttd-kepsek.jpeg" alt="Tanda tangan kepala sekolah"></div><strong><?= rapor_print_person_name($a['nama_kepala_sekolah']) ?></strong></div><div><div class="pkl-signature-heading">Diberikan di: <?= rapor_print_escape($a['tempat_terbit']) ?><br>Tanggal: <?= rapor_print_date($a['tanggal_terbit']) ?><br>Wali Kelas</div><div class="pkl-signature-space"></div><strong><?= rapor_print_person_name($a['nama_wali_kelas']) ?></strong></div></div>
+</div><footer class="pkl-footer">Raport PKL SMKS Jaya Buana | Semester <?= rapor_print_escape($a['semester'].' '.$a['tahun_ajaran']) ?></footer></article>
+<?php }

@@ -690,3 +690,105 @@ Uji HTTP unggah template Excel valid, Excel dengan kolom salah, dan PDF:
 catatan, dan penolakan PDF. `tests/rapor-print-sources.test.cjs` mengimpor
 kehadiran Excel pada contoh kelas 10/11/12, mencocokkan sumber nilai, dan
 memeriksa pratinjau serta PDF enam halaman tanpa mengubah data sekolah.
+
+
+## Modul rapor PKL terpisah (kelas 11, satu lembar F4)
+
+Jalankan `2026_12_04_rapor_pkl.sql` saat memasang ke server lain. Migrasi sudah
+diterapkan di database lokal. Tiga tabel baru: `rapor_pkl_penugasan`,
+`rapor_pkl`, dan `rapor_pkl_log`. Tidak ada ALTER/UPDATE pada tabel rapor
+reguler maupun nilai sumber. Penambahan menu tidak mengubah halaman, rumus,
+penugasan, atau template cetak reguler; dokumen reguler lama tetap tersedia.
+Untuk kelas/periode PKL, admin menugaskan dan menerbitkan dokumen melalui
+menu Rapor PKL, bukan menyiapkan rapor reguler untuk periode tersebut.
+
+Admin > Rapor PKL: pilih kelas 11, tahun ajaran, semester, wali kelas aktif,
+konsentrasi keahlian, kepala sekolah, tempat dan tanggal penerbitan. Satu
+penugasan per kelas/tahun/semester. Penugasan tidak dibuat otomatis oleh
+instalasi. Penugasan bisa dinonaktifkan atau dialihkan; guru lama langsung
+kehilangan akses. Admin dapat membuka kembali arsip penugasan tidak aktif.
+
+Guru > Rapor PKL: hanya penugasan aktif milik akun tersebut yang tersedia.
+Siapkan draf satu kelas (tidak menimpa draf lama), lalu isi/edit per siswa.
+Data: tempat dan tanggal PKL, pembimbing dunia kerja/sekolah, tujuh baris
+penilaian sesuai template, nama guru dari master guru, IKTP/nilai 0-100,
+deskripsi, ekstrakurikuler, ketidakhadiran, dan catatan. Pengisian PKL berdiri
+sendiri; tidak otomatis menyalin atau menimpa nilai pada rapor reguler.
+
+Tanggal penerbitan dan identitas penugasan berasal dari admin; field tersebut
+tidak dapat diubah melalui simpan rapor guru, termasuk permintaan langsung.
+Versi penyimpanan mencegah dua tab menimpa perubahan. Penguncian admin
+memerlukan seluruh siswa memiliki data PKL, tujuh nilai, guru, dan deskripsi
+lengkap serta tanggal penerbitan. Rapor terkunci masih dapat dicetak.
+
+Pratinjau per siswa/satu kelas memakai F4 210 x 330 mm, satu halaman per
+siswa. Simpan PDF melalui dialog cetak browser. Pilih F4, skala 100%, serta
+nonaktifkan header/footer browser. Teks tidak dipotong: tata letak merapat
+untuk narasi panjang; bila masih tidak muat, tombol cetak dinonaktifkan dan
+rapor terkait ditandai merah. Deskripsi dibatasi 300 karakter per baris dan
+catatan 500 karakter. Nilai kosong tetap kosong; nol tetap dihitung. JUMLAH
+adalah penjumlahan tujuh nilai PKL, RATA-RATA jumlah dibagi tujuh; keduanya
+kosong jika ada nilai belum diisi. IKTP dan ekstrakurikuler tidak dijumlahkan.
+Kop dan gambar tanda tangan menggunakan aset sekolah yang sudah tersedia.
+Nama dicetak kapital dengan gelar sesuai penulisannya; deskripsi/catatan
+mempertahankan teks asli. NIP dan peringkat tidak ditambahkan pada template.
+
+Uji: `node --test --test-concurrency=1 tests/rapor-pkl.test.cjs tests/rapor-pkl-http.test.cjs`.
+Fixture memakai tabel sementara/database terisolasi. Meliputi akses kelas 11,
+admin/wali/siswa/guru lain, pemalsuan tanggal/penerima, versi basi, penugasan
+ulang, kunci, data kosong/nol, hitungan manual, serta PDF lengkap/kosong/
+narasi panjang yang masing-masing satu halaman F4. Uji HTTP membandingkan
+pratinjau reguler sebelum/sesudah secara identik dan seluruh data rapor/nilai
+reguler tetap sama. Tidak ada data siswa sekolah diubah oleh pengujian.
+
+
+### Pengaturan identitas pada admin PKL
+
+Form penugasan PKL memakai dua panel: kelas/periode dan wali kelas/penerbitan.
+Konsentrasi menggunakan dropdown master `school_jurusan()`, dengan pilihan
+mengikuti jurusan kelas. Nilai master diseragamkan oleh server; konsentrasi
+lama di luar master tetap dapat dipertahankan bila sudah tersimpan sebelumnya.
+Nama kepala sekolah dan tempat penerbitan adalah identitas tetap sekolah,
+readonly pada form dan ditentukan server, sehingga perubahan melalui request
+langsung tidak mengganti identitas tersebut. Tanggal penerbitan tetap dapat
+ditetapkan admin. Tidak ada migrasi tambahan atau perubahan modul reguler.
+
+
+### Data bersama, kesiapan dan pemeriksaan PKL
+
+Bagian Isi data bersama menyediakan penerapan tempat/tanggal PKL, nama
+pembimbing, guru per baris dan IKTP kepada siswa yang dipilih. Nilai akademik,
+deskripsi, ekstrakurikuler dan kehadiran tidak disalin. Default hanya mengisi
+kolom kosong; nilai nol tidak dianggap kosong. Mode penggantian tersedia
+secara eksplisit dan selalu didahului pratinjau sebelum/sesudah.
+
+Pratinjau disimpan di sesi akun selama 30 menit, maksimal lima pratinjau.
+Server memeriksa ulang akun, penugasan, anggota kelas, status kunci dan versi
+setiap rapor sebelum melakukan penerapan dalam satu transaksi. Perubahan
+pada satu siswa membatalkan seluruh penerapan, sehingga tidak terjadi simpan
+sebagian. Draf baru dibuat hanya ketika perubahan dikonfirmasi. Setiap
+penerapan tercatat sebagai aksi bulk dalam log PKL yang sudah tersedia.
+
+Ringkasan kelas menampilkan jumlah siswa, draf tersimpan, dan rapor lengkap.
+Rincian setiap siswa menyebut data PKL/baris penilaian yang belum diisi.
+IKTP tetap opsional sesuai aturan yang sebelumnya diterapkan; tidak ada
+penetapan sumber penilai atau perubahan bobot sebelum sekolah menentukan
+aturannya. Rumus yang berlaku tetap tujuh nilai berbobot sama, dengan jumlah
+serta rata-rata kosong jika salah satu nilai belum diisi.
+
+Admin membuka pratinjau satu kelas yang lengkap, memeriksa hasilnya, lalu
+menekan Saya sudah memeriksa pratinjau kelas ini. Tombol tersedia setelah
+layout satu lembar F4 siap. Konfirmasi memakai token sesi berjangka 30 menit
+serta fingerprint penugasan, roster dan versi/isi rapor. Log review mencatat
+pemeriksaan. Perubahan data atau pengaturan membuat pemeriksaan sebelumnya
+tidak berlaku. Server menolak penguncian tanpa pemeriksaan terbaru; wali
+kelas tidak dapat melakukan konfirmasi admin. Pembukaan kembali rapor
+memerlukan pemeriksaan ulang sebelum dikunci kembali.
+
+Tidak ada migrasi tambahan. Fitur ini memakai tabel dan audit PKL yang sudah
+ada dan tidak mengubah penyimpanan maupun cetak rapor reguler.
+Uji tambahan: `tests/rapor-pkl-workflow.test.cjs` untuk penerapan selektif,
+perlindungan nilai nol/data berbeda per siswa, transaksi atomik, versi basi,
+pembatasan akses dan pembatalan pemeriksaan akibat perubahan data. Uji HTTP
+juga meliputi pratinjau/konfirmasi data bersama dan pemeriksaan admin sebelum
+penguncian. Seluruh pengujian memakai data terisolasi.

@@ -1,0 +1,18 @@
+<?php
+require_once __DIR__.'/rapor_pkl_print.php';
+$db=Database::getInstance();$error='';$result=null;$reviewToken='';$report=0;header('Cache-Control: private, no-store');
+try{if(!pkl_ready($db))throw new RuntimeException('Penyimpanan rapor PKL belum tersedia.');$report=pkl_id($_GET['id']??0,true);$assignment=pkl_id($_GET['penugasan_id']??0,true);$result=pkl_print_reports($db,(int)$_SESSION['user_id'],$assignment,$report);if(!$result['reports'])$error='Belum ada rapor PKL tersimpan untuk dicetak.';}
+catch(PklAccessDenied $e){http_response_code(403);$error=$e->getMessage();}catch(Throwable $e){if($e instanceof PDOException){error_log('Cetak PKL: '.$e->getMessage());$error='Rapor PKL belum dapat dimuat.';}else $error=$e->getMessage();}
+if($result&&!$report&&!$result['assignment']['terkunci']&&$result['review_state']['ready']&&(int)pkl_actor($db,(int)$_SESSION['user_id'])['role_id']===1){
+    $_SESSION['pkl_review_previews']??=[];foreach($_SESSION['pkl_review_previews'] as $key=>$entry)if(($entry['expires']??0)<time())unset($_SESSION['pkl_review_previews'][$key]);if(count($_SESSION['pkl_review_previews'])>=5)array_shift($_SESSION['pkl_review_previews']);
+    $reviewToken=bin2hex(random_bytes(24));$_SESSION['pkl_review_previews'][$reviewToken]=['user'=>(int)$_SESSION['user_id'],'assignment'=>(int)$result['assignment']['id'],'fingerprint'=>$result['review_state']['fingerprint'],'expires'=>time()+1800];
+}
+?>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cetak Rapor PKL</title><link rel="stylesheet" href="../assets/css/rapor-pkl-print.css?v=2"></head><body>
+<nav class="pkl-print-toolbar"><a href="rapor_pkl.php<?= $result?'?penugasan_id='.(int)$result['assignment']['id']:'' ?>">Kembali</a><div><strong>Pratinjau rapor PKL &middot; 1 lembar F4 per siswa</strong><p>Pilih F4 210 × 330 mm, skala 100%, dan nonaktifkan header/footer browser.</p></div><button type="button" id="pkl-print-button" disabled>Cetak / Simpan PDF</button></nav>
+<?php if($reviewToken): ?><form method="post" action="rapor_pkl.php" class="pkl-review-toolbar"><input type="hidden" name="csrf_token" value="<?= rapor_print_escape($_SESSION['csrf_token']) ?>"><input type="hidden" name="action" value="review"><input type="hidden" name="penugasan_id" value="<?= (int)$result['assignment']['id'] ?>"><input type="hidden" name="preview_token" value="<?= $reviewToken ?>"><span>Periksa nama pembimbing, tanggal, nilai, dan kelengkapan isi pada setiap rapor sebelum mengunci.</span><button data-pkl-review-button disabled>Saya sudah memeriksa pratinjau kelas ini</button></form><?php endif ?>
+<?php if($error): ?><p class="pkl-print-notice" role="alert"><?= rapor_print_escape($error) ?></p><?php else: ?>
+<?php if($result['missing']): ?><p class="pkl-print-notice">Belum disimpan dan tidak ikut dicetak: <?= rapor_print_escape(implode(', ',$result['missing'])) ?></p><?php endif ?>
+<?php if(array_filter($result['reports'],static fn($r)=>!pkl_complete($r))||!$result['assignment']['tanggal_terbit']): ?><p class="pkl-print-notice">Sebagian isian atau tanggal penerbitan belum lengkap. Nilai kosong tetap kosong; jumlah dan rata-rata hanya tampil jika tujuh nilai sudah diisi.</p><?php endif ?>
+<p class="pkl-print-notice" id="pkl-layout-status" role="status">Menyiapkan satu halaman F4 per siswa…</p><div class="pkl-preview"><?php foreach($result['reports'] as $r)pkl_print_render($result['assignment'],$r); ?></div><script src="../assets/js/rapor-pkl-print.js?v=2" defer></script>
+<?php endif ?><p class="pkl-print-guard">Rapor PKL belum siap dicetak. Buka pratinjau, aktifkan JavaScript, dan periksa ukuran isian terlebih dahulu.</p></body></html>

@@ -281,6 +281,7 @@ if ($role_id === 3 && class_exists('Database')) {
     <div class="list-group list-group-flush mt-3">
         <?php if (in_array($role_id, [1, 2], true)): ?>
         <a href="rapor.php" class="list-group-item list-group-item-action <?= $current_page === 'rapor.php' ? 'active' : '' ?>"><i class="fa-solid fa-file-lines me-2"></i><span class="sidebar-menu-label">Rapor Siswa</span></a>
+        <a href="rapor_pkl.php" class="list-group-item list-group-item-action <?= in_array($current_page,['rapor_pkl.php','rapor_pkl_cetak.php'],true)?'active':'' ?>"><i class="fa-solid fa-briefcase me-2" aria-hidden="true"></i><span class="sidebar-menu-label">Rapor PKL</span></a>
         <?php endif; ?>
         <?php if ($role_id === 1): ?>
         <a href="index.php" class="list-group-item list-group-item-action <?= ($current_page == 'index.php') ? 'active' : '' ?>">
@@ -382,6 +383,7 @@ if ($role_id === 3 && class_exists('Database')) {
         <a href="rekap_nilai_guru.php" class="list-group-item list-group-item-action <?= in_array($current_page,['rekap_nilai_guru.php','pesan_remedial.php'],true) ? 'active' : '' ?>">
             <i class="fa-solid fa-chart-column me-2"></i> Rekap Nilai
         </a>
+        <a href="rapor_pkl.php" class="list-group-item list-group-item-action <?= in_array($current_page,['rapor_pkl.php','rapor_pkl_cetak.php'],true)?'active':'' ?>"><i class="fa-solid fa-briefcase me-2" aria-hidden="true"></i> Rapor PKL</a>
         <a href="rekap_mengajar.php" class="list-group-item list-group-item-action <?= ($current_page === 'rekap_mengajar.php') ? 'active' : '' ?>">
             <i class="fa-solid fa-person-chalkboard me-2"></i> Rekap Mengajar
         </a>
