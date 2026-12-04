@@ -1,0 +1,26 @@
+-- Separate message history; no grade or assessment tables are altered.
+CREATE TABLE IF NOT EXISTS pesan_remedial (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ pengajaran_id INT UNSIGNED NOT NULL,
+ siswa_id INT UNSIGNED NOT NULL,
+ guru_id INT UNSIGNED NOT NULL,
+ nama_mapel VARCHAR(150) NOT NULL,
+ nama_guru VARCHAR(150) NOT NULL,
+ nama_kelas VARCHAR(100) NOT NULL,
+ tahun_ajaran VARCHAR(10) NOT NULL,
+ semester VARCHAR(10) NOT NULL,
+ nilai_akhir DECIMAL(7,2) NOT NULL,
+ kkm DECIMAL(5,2) NOT NULL,
+ instruksi TEXT NOT NULL,
+ batas_waktu DATETIME NULL,
+ dikirim_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ dibaca_pada DATETIME NULL,
+ fingerprint CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY uq_pesan_remedial_fingerprint(fingerprint),
+ KEY idx_pesan_remedial_siswa(siswa_id,dibaca_pada,id),
+ KEY idx_pesan_remedial_pengajaran(pengajaran_id,id),
+ CONSTRAINT fk_pesan_remedial_pengajaran FOREIGN KEY(pengajaran_id) REFERENCES pengajaran(id) ON DELETE CASCADE,
+ CONSTRAINT fk_pesan_remedial_siswa FOREIGN KEY(siswa_id) REFERENCES siswa(id) ON DELETE CASCADE,
+ CONSTRAINT fk_pesan_remedial_guru FOREIGN KEY(guru_id) REFERENCES guru(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -2,6 +2,7 @@
 (() => {
     const page = document.querySelector('.rekap-grade-page');
     if (!page) return;
+    const kkm = Number(page.dataset.kkm || 75);
     function update(input) {
         const cell = input.closest('.rekap-score-cell');
         const status = cell?.querySelector('.rekap-remedial');
@@ -20,7 +21,7 @@
         }
         const value = input.value.trim();
         const score = Number(value);
-        status.hidden = value === '' || !Number.isFinite(score) || score < 0 || score >= 75;
+        status.hidden = value === '' || !Number.isFinite(score) || score < 0 || score >= kkm;
     }
     page.querySelectorAll('.score-input').forEach(update);
     page.addEventListener('input', event => {

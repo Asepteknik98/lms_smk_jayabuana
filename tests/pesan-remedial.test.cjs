@@ -1,0 +1,19 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const {spawnSync}=require('node:child_process');const os=require('node:os');
+test('Remedial messages use current weighted grades and KKM, enforce teacher/student scope, deduplicate and preserve grades',()=>{
+const php=String.raw`<?php
+require 'tests/fixtures/rapor-autosave-setup.php';require 'includes/pesan_remedial.php';
+$sql=file_get_contents('database/2026_12_04_pesan_remedial.sql');$sql=preg_replace('/^\s*CONSTRAINT [^\n]+\n/m','',$sql);$sql=preg_replace('/,\s*\)/',"\n)",$sql);$db->exec(str_replace('CREATE TABLE IF NOT EXISTS','CREATE TEMPORARY TABLE',$sql));
+$db->exec('UPDATE pengajaran SET kkm=85 WHERE id=1');$info=pr_context($db,1,1);$rows=pr_candidates($db,$info);ck($rows[1]['nilai_akhir']===82.0&&$rows[1]['remedial'],'Weighted 40/60 result below KKM85');ck($rows[2]['nilai_akhir']===86.0&&!$rows[2]['remedial'],'Above KKM not eligible');reject(fn()=>pr_context($db,2,1));
+$input=['instruksi'=>'Kerjakan latihan <script>alert(1)</script>','siswa'=>['1'],'batas_waktu'=>''];
+$grades=$db->query('SELECT * FROM nilai_komponen ORDER BY id')->fetchAll();$reports=$db->query('SELECT * FROM rapor ORDER BY id')->fetchAll();
+ck(pr_send($db,1,1,$input)===['sent'=>1,'duplicate'=>0],'Send single eligible');ck(pr_send($db,1,1,$input)===['sent'=>0,'duplicate'=>1],'Duplicate retry not sent');
+reject(fn()=>pr_send($db,2,1,$input));$bad=$input;$bad['siswa']=['3'];reject(fn()=>pr_send($db,1,1,$bad));$bad=$input;$bad['siswa']=['1','2'];reject(fn()=>pr_send($db,1,1,$bad));ck(count(pr_student_messages($db,1))===1,'Invalid bulk rolls back');
+foreach([['siswa'=>[]],['siswa'=>[['1']]],['instruksi'=>''],['instruksi'=>['bad']],['instruksi'=>str_repeat('x',2001)],['batas_waktu'=>'2020-01-01T09:00'],['batas_waktu'=>'2099-02-30T09:00']] as $change)reject(fn()=>pr_send($db,1,1,array_replace($input,$change)));
+ck(!pr_student_messages($db,2),'No cross-student messages');$message=pr_student_messages($db,1,true)[0];reject(fn()=>pr_mark_read($db,2,(int)$message['id']));ck(count(pr_student_messages($db,1,true))===1,'Foreign read blocked');pr_mark_read($db,1,(int)$message['id']);pr_mark_read($db,1,(int)$message['id']);ck(!pr_student_messages($db,1,true)&&count(pr_student_messages($db,1))===1,'Read persists and archive remains');
+$changed=$input;$changed['instruksi']='Latihan lanjutan';$changed['batas_waktu']='2099-12-18T09:00';ck(pr_send($db,1,1,$changed)['sent']===1,'Different instruction/deadline creates new message');
+ck($db->query('SELECT * FROM nilai_komponen ORDER BY id')->fetchAll()===$grades,'Sending and reading never change grades');
+$db->exec('UPDATE komponen_penilaian SET bobot=30 WHERE id=1');reject(fn()=>pr_send($db,1,1,$input));$db->exec('UPDATE komponen_penilaian SET bobot=40 WHERE id=1');$db->exec('DELETE FROM nilai_komponen WHERE komponen_id=2 AND siswa_id=1');reject(fn()=>pr_send($db,1,1,$input));$db->exec('INSERT INTO nilai_komponen(komponen_id,siswa_id,nilai) VALUES(2,1,90)');
+$db->exec('UPDATE komponen_penilaian SET bobot=20 WHERE id=1');$db->exec('UPDATE komponen_penilaian SET bobot=30 WHERE id=2');$db->exec("INSERT INTO komponen_penilaian(id,pengajaran_id,nama_komponen,bobot,urutan) VALUES(4,1,'Ulangan Harian',50,3)");$rows=pr_candidates($db,pr_context($db,1,1));ck($rows[1]['nilai_akhir']===41.0,'Automatic UH used');$db->exec('INSERT INTO nilai_komponen(komponen_id,siswa_id,nilai) VALUES(4,1,90)');$rows=pr_candidates($db,pr_context($db,1,1));ck($rows[1]['nilai_akhir']===86.0&&!$rows[1]['remedial'],'Manual override used');reject(fn()=>pr_send($db,1,1,$input));
+ck($db->query('SELECT * FROM rapor ORDER BY id')->fetchAll()===$reports,'Messages never alter report snapshots');ck(!$db->inTransaction(),'No leaked transaction');echo 'PASS';`;
+const r=spawnSync('C:/xampp/php/php.exe',['-d','session.save_path='+os.tmpdir()],{input:php,encoding:'utf8'});assert.equal(r.status,0,r.stderr+r.stdout);assert.equal(r.stdout,'PASS');
+});

@@ -379,7 +379,7 @@ if ($role_id === 3 && class_exists('Database')) {
         <a href="ujian.php" class="list-group-item list-group-item-action <?= in_array($current_page,['ujian.php','ujian_nilai.php','ujian_hasil.php'],true) ? 'active' : '' ?>">
             <i class="fa-solid fa-file-circle-question me-2"></i> Ulangan Harian
         </a>
-        <a href="rekap_nilai_guru.php" class="list-group-item list-group-item-action <?= ($current_page === 'rekap_nilai_guru.php') ? 'active' : '' ?>">
+        <a href="rekap_nilai_guru.php" class="list-group-item list-group-item-action <?= in_array($current_page,['rekap_nilai_guru.php','pesan_remedial.php'],true) ? 'active' : '' ?>">
             <i class="fa-solid fa-chart-column me-2"></i> Rekap Nilai
         </a>
         <a href="rekap_mengajar.php" class="list-group-item list-group-item-action <?= ($current_page === 'rekap_mengajar.php') ? 'active' : '' ?>">
@@ -392,6 +392,7 @@ if ($role_id === 3 && class_exists('Database')) {
         <a href="riwayat_kbm.php" class="list-group-item list-group-item-action <?= $current_page==='riwayat_kbm.php'?'active':'' ?>"><i class="fa-solid fa-clock-rotate-left me-2"></i>Riwayat KBM</a>
         <a href="profil.php" class="list-group-item list-group-item-action <?= $current_page==='profil.php'?'active':'' ?>"><i class="fa-solid fa-id-card me-2"></i>Profil Saya</a>
         <?php elseif ($role_id === 3): ?>
+        <a href="pesan_remedial.php" class="list-group-item list-group-item-action <?= $current_page === 'pesan_remedial.php' ? 'active' : '' ?>"><i class="fa-solid fa-envelope me-2" aria-hidden="true"></i> Pesan Remedial</a>
         <a href="index.php" class="list-group-item list-group-item-action <?= ($current_page === 'index.php') ? 'active' : '' ?>">
             <i class="fa-solid fa-gauge me-2"></i> Dashboard Siswa
         </a>

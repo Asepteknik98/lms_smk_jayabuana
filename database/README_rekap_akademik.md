@@ -44,3 +44,35 @@ status lengkap tanpa saran, nilai nol, dan deskripsi pada template rapor.
 `tests/nilai-import.test.cjs` dan `tests/rekap-akademik.test.cjs` mencakup
 format XLS/XLSX lain, nama ganda, kelas/guru berbeda, rollback, konflik versi,
 monitoring, serta ekspor yang disesuaikan. Semua menggunakan data sintetis.
+
+
+## Pesan remedial nilai akhir
+
+Jalankan `2026_12_04_pesan_remedial.sql` saat memasang pembaruan di server.
+Skrip sudah diterapkan pada database lokal. Satu tabel `pesan_remedial`
+menyimpan pesan, snapshot nilai/KKM/periode, fingerprint pengiriman, dan waktu
+pesan ditandai dibaca. Tabel nilai dan rumus perhitungan tidak diubah.
+
+Guru membuka Rekap Nilai > Kirim Pesan Remedial, atau tombol pada kolom Aksi
+untuk satu siswa. Isi instruksi (maksimal 2000 karakter), batas waktu opsional
+(WIB), dan pilih penerima. Siswa tuntas atau dengan bobot/nilai belum lengkap
+tidak dapat dipilih. Server memeriksa ulang kepemilikan pengajaran, anggota
+kelas, bobot 100%, nilai otomatis/pengganti manual dan KKM sebelum mengirim.
+Simpan perubahan nilai di rekap terlebih dahulu. Label remedial di rekap
+mengikuti KKM pengajaran, bukan angka tetap 75.
+
+Pesan muncul di lonceng dashboard siswa dan menu Pesan Remedial. Pesan tetap
+ada setelah batas waktu lewat; nilai dalam pesan merupakan snapshot saat
+pengiriman. Siswa bisa menandai pesan telah dibaca. Guru melihat 100 pesan
+terakhir pengajarannya beserta status dibaca; siswa melihat 200 pesan terakhir
+miliknya. Pesan identik untuk siswa/pengajaran/nilai/KKM/instruksi/batas waktu
+yang sama tidak dikirim ulang, termasuk ketika formulir dikirim dua kali.
+Mengubah instruksi, batas waktu atau nilai menghasilkan pesan baru.
+
+Pengujian memakai tabel sementara/database terisolasi, tidak mengirim pesan
+ke siswa sekolah:
+`node --test --test-concurrency=1 tests/pesan-remedial.test.cjs tests/pesan-remedial-http.test.cjs tests/rekap-akademik.test.cjs`.
+Meliputi KKM selain 75, bobot/nilai belum lengkap, nilai otomatis dan manual,
+penerima satu/banyak siswa, pengiriman ganda, CSRF, akses guru lain, akses
+siswa lain, escaping instruksi, notifikasi, status dibaca, serta nilai dan
+snapshot rapor yang tetap utuh.
