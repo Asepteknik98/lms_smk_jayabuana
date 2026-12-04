@@ -47,3 +47,5 @@ table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px so
 .report .learning-description,.report .homeroom-note{text-transform:none}
 .sheet .page-footer{top:auto;bottom:5mm;left:5mm;right:5mm;padding:0;border:0;justify-content:flex-start;text-align:left;line-height:1.2}
 .sheet .page-footer span:first-child{font-size:8pt;white-space:nowrap}
+
+.report .academic-title{text-transform:none}

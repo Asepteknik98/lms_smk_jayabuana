@@ -36,7 +36,7 @@ if($incomplete)$warnings[]='Nilai/deskripsi belum lengkap: '.implode(', ',$incom
 if(array_filter($reports,static fn(array $report):bool=>!empty($report['peringkat']['sementara'])))$warnings[]='Peringkat belum final: masih ada nilai/rapor yang belum lengkap atau susunan mapel yang perlu diperiksa. Peringkat kosong tidak dianggap nol.';
 if($batch&&$missing)$warnings[]='Belum memiliki rapor tersimpan dan tidak ikut dicetak: '.implode(', ',$missing).'. Daftar ini mengikuti anggota kelas saat ini.';
 ?>
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rapor<?= $reports?' - '.rapor_print_escape($batch?$className:$reports[0]['nama_siswa']):'' ?></title><link rel="stylesheet" href="../assets/css/rapor-print.css?v=13"></head>
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rapor<?= $reports?' - '.rapor_print_escape($batch?$className:$reports[0]['nama_siswa']):'' ?></title><link rel="stylesheet" href="../assets/css/rapor-print.css?v=14"></head>
 <body>
 <nav class="print-toolbar"><a href="<?= rapor_print_escape($back) ?>">Kembali ke rapor</a><div><strong><?= $batch?'Cetak satu kelas — '.rapor_print_escape($className):'Cetak per siswa' ?></strong><p><?= count($reports) ?> siswa · <?= count($reports)*2 ?> halaman F4. Pilih F4 210 × 330 mm, skala 100%, dan nonaktifkan header/footer browser.</p></div><button type="button" id="print-button" disabled>Cetak / Simpan PDF</button></nav>
 <?php foreach($warnings as $warning): ?><p class="notice" role="status"><?= rapor_print_escape($warning) ?></p><?php endforeach ?>

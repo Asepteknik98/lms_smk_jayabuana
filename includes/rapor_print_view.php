@@ -7,6 +7,20 @@ require_once __DIR__.'/../config/jurusan.php';
 function rapor_print_escape($value): string {
     return htmlspecialchars((string)$value,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
 }
+/** Format academic titles only for display; the rest of the name inherits capitals. */
+function rapor_print_person_name(string $name): string {
+    $titles=['S.Pd.I','M.Pd.I','S.Kom','M.Kom','S.Pd','M.Pd','S.Psi','M.Psi','S.Sos','M.Sos','S.Ag','M.Ag','S.Si','M.Si','S.E','M.E','S.H','M.H','S.T','M.T','S.M','M.M','S.S','M.S','Drs.','Dra.','Prof.','Dr.'];
+    $map=[];foreach($titles as $title)$map[strtoupper(str_replace('.','',$title))]=$title;
+    $patterns=array_map(static fn(string $title):string=>str_replace('\\.','\\.\\s*',preg_quote($title,'/')),$titles);
+    $pattern='/(?<![\p{L}\p{N}])('.implode('|',$patterns).')(?![\p{L}\p{N}])/iu';
+    $parts=preg_split($pattern,$name,-1,PREG_SPLIT_DELIM_CAPTURE);$html='';
+    foreach($parts as $i=>$part){
+        if($i%2===0){$html.=rapor_print_escape($part);continue;}
+        $key=strtoupper(preg_replace('/[.\s]+/u','',$part));
+        $html.='<span class="academic-title">'.rapor_print_escape($map[$key]).'</span>';
+    }
+    return $html;
+}
 /** @param mixed $value Saved numeric value; null renders as an empty cell. */
 function rapor_print_number($value): string {
     return $value===null?'':rtrim(rtrim(number_format((float)$value,2,',','.'),'0'),',');
@@ -19,14 +33,12 @@ function rapor_print_date(?string $date): string {
 }
 function rapor_print_head_signature(array $report): void {
     $name=trim((string)($report['nama_kepala_sekolah']??''));
-    $nip=trim((string)($report['nip_kepala_sekolah']??''));
     $signature=__DIR__.'/../assets/img/ttd-kepsek.jpeg';
     ?>
     <section class="head-signature" aria-label="Pengesahan Kepala Sekolah">
         <div class="signature-heading">Mengetahui:<br>Kepala Sekolah</div>
         <div class="signature-space" aria-label="<?= is_file($signature)?'Tanda tangan Kepala Sekolah':'Ruang tanda tangan manual Kepala Sekolah' ?>"><?php if(is_file($signature)): ?><img class="head-signature-image" src="../assets/img/ttd-kepsek.jpeg?v=<?= (int)filemtime($signature) ?>" alt="Tanda tangan Kepala Sekolah"><?php endif ?></div>
-        <strong><?= rapor_print_escape($name!==''?$name:'................................') ?></strong>
-        <?php if($nip!==''): ?><div class="signature-nip">NIP: <?= rapor_print_escape($nip) ?></div><?php endif ?>
+        <strong><?= rapor_print_person_name($name!==''?$name:'................................') ?></strong>
     </section>
     <?php
 }
@@ -37,7 +49,7 @@ function rapor_print_table(array $rows): void {
     <tbody data-grade-body>
     <?php $previousGroup=null;$groupNumber=0;foreach($rows as $i=>$m): $group=$m['kelompok']?:'Mata Pelajaran';$groupTitle=rapor_print_group_title($group);if($previousGroup!==$group):$previousGroup=$group;$groupNumber=0; ?>
     <tr class="group-heading"><td colspan="4"><?= rapor_print_escape($groupTitle) ?></td></tr><?php endif ?>
-    <tr data-grade-row data-group="<?= rapor_print_escape($group) ?>" data-group-title="<?= rapor_print_escape($groupTitle) ?>"><td class="center"><?= ++$groupNumber ?></td><td><div class="subject-name"><?= rapor_print_escape($m['nama_mapel']) ?></div><div class="teacher">Guru: <strong><?= rapor_print_escape($m['nama_guru']) ?></strong></div></td><td class="score"><?= !empty($m['mulok_otomatis'])&&$m['nilai_akhir']===null?'&mdash;':rapor_print_number($m['nilai_akhir']) ?></td><td class="narrative"><div class="learning-description"><?= nl2br(rapor_print_escape($m['deskripsi']??'')) ?></div><?php if(trim($m['saran']??'')!==''): ?><div class="advice"><strong>Saran:</strong> <?= nl2br(rapor_print_escape($m['saran'])) ?></div><?php endif ?></td></tr>
+    <tr data-grade-row data-group="<?= rapor_print_escape($group) ?>" data-group-title="<?= rapor_print_escape($groupTitle) ?>"><td class="center"><?= ++$groupNumber ?></td><td><div class="subject-name"><?= rapor_print_escape($m['nama_mapel']) ?></div><div class="teacher">Guru: <strong><?= rapor_print_person_name((string)$m['nama_guru']) ?></strong></div></td><td class="score"><?= !empty($m['mulok_otomatis'])&&$m['nilai_akhir']===null?'&mdash;':rapor_print_number($m['nilai_akhir']) ?></td><td class="narrative"><div class="learning-description"><?= nl2br(rapor_print_escape($m['deskripsi']??'')) ?></div><?php if(trim($m['saran']??'')!==''): ?><div class="advice"><strong>Saran:</strong> <?= nl2br(rapor_print_escape($m['saran'])) ?></div><?php endif ?></td></tr>
     <?php endforeach ?>
     <?php if(!$rows): ?><tr class="empty-grades"><td colspan="4">Belum ada mata pelajaran tersimpan. Lengkapi dan simpan nilai pada halaman pengisian rapor.</td></tr><?php endif ?>
     </tbody></table>
@@ -89,7 +101,7 @@ function rapor_print_render(array $r): void {
     <?php endforeach ?>
     </div>
     <div class="notes"><table><thead><tr><th colspan="3">Absensi Kehadiran</th></tr></thead><tbody><?php foreach(['sakit'=>'Sakit','izin'=>'Izin','alfa'=>'Tanpa Keterangan'] as $key=>$label): ?><tr><td><?= $label ?></td><td class="center"><?= (int)$r[$key] ?></td><td>Hari</td></tr><?php endforeach ?></tbody></table><table><thead><tr><th>CATATAN WALI KELAS</th></tr></thead><tbody><tr><td class="narrative homeroom-note"><?= nl2br(rapor_print_escape($r['catatan_wali_kelas']?:'—')) ?></td></tr></tbody></table></div>
-    <div class="signatures"><?php rapor_print_head_signature($r); ?><div><div class="signature-heading">Wali Kelas</div><div class="signature-space"></div><strong><?= rapor_print_escape($r['nama_wali_kelas']?:'................................') ?></strong></div><div><div class="signature-heading">Diberikan di: <?= rapor_print_escape($r['tempat_terbit']?:'................') ?><br>Tanggal: <?= rapor_print_escape(rapor_print_date($r['tanggal_terbit'])) ?><br>Orang Tua/Wali Murid</div><div class="signature-space parent"></div><strong>................................</strong></div></div>
+    <div class="signatures"><?php rapor_print_head_signature($r); ?><div><div class="signature-heading">Wali Kelas</div><div class="signature-space"></div><strong><?= rapor_print_person_name($r['nama_wali_kelas']?:'................................') ?></strong></div><div><div class="signature-heading">Diberikan di: <?= rapor_print_escape($r['tempat_terbit']?:'................') ?><br>Tanggal: <?= rapor_print_escape(rapor_print_date($r['tanggal_terbit'])) ?><br>Orang Tua/Wali Murid</div><div class="signature-space parent"></div><strong>................................</strong></div></div>
     <?php endif ?>
     </div>
     <footer class="page-footer"><span>RAPORT SMK JAYA BUANA | SEMESTER GANJIL 2026/2027</span><span>Halaman <?= $page ?> / 2</span></footer>

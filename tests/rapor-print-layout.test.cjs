@@ -15,7 +15,7 @@ foreach($x->query('//footer[@class="page-footer"]/span[1]') as $footer)check($fo
 check($x->query('//section[@class="head-signature"]')->length===1);
 check($x->query('//section[@class="head-signature"]//div[@class="signature-space"]')->length===1);
 check(!str_contains($html,'NIP:'));
-ob_start();rapor_print_head_signature(['nama_kepala_sekolah'=>'Kepala <Contoh>','nip_kepala_sekolah'=>'001234']);$signature=ob_get_clean();check(str_contains($signature,'Kepala &lt;Contoh&gt;')&&str_contains($signature,'NIP: 001234'));check(str_contains($signature,'class="head-signature-image"')&&str_contains($signature,'../assets/img/ttd-kepsek.jpeg?v='));
+ob_start();rapor_print_head_signature(['nama_kepala_sekolah'=>'Kepala <Contoh>','nip_kepala_sekolah'=>'001234']);$signature=ob_get_clean();check(str_contains($signature,'Kepala &lt;Contoh&gt;')&&!str_contains($signature,'NIP:'));check(str_contains($signature,'class="head-signature-image"')&&str_contains($signature,'../assets/img/ttd-kepsek.jpeg?v='));
 check($x->query('//img[@class="sheet-watermark" and @aria-hidden="true" and @src="../assets/img/jb.png"]')->length===2);
 check($x->query('//header[@data-image-header]/img[contains(@src,"rapor-header.png")]')->length===2);check($x->query('//div[@class="ornament"]')->length===0);
 check($x->query('.//tr[@data-grade-row]',$s[0])->length===20);check($x->query('.//table[@class="totals"]',$s[0])->length===1);
