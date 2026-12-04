@@ -66,6 +66,9 @@
 .rapor-excel-ui .rapor-intro>div{min-width:0;flex:1 1 260px}
 .rapor-excel-ui .rapor-quick-actions .btn{min-height:40px;max-width:100%;gap:8px;border-radius:6px}
 .rapor-excel-ui .rapor-print-card .btn{max-width:100%;height:auto;text-align:left;justify-content:flex-start}
+.rapor-excel-ui .rapor-student-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rapor-excel-ui .rapor-student-actions .btn{margin:0;min-height:40px}
+.rapor-excel-ui .rapor-student-print{background:#347458;border-color:#347458;color:#fff}
 .rapor-excel-ui #rapor-print-class{background:#f1f7f5;border-left:3px solid #347458}
 .rapor-excel-ui #rapor-print-class .rapor-section-number{width:48px;height:48px;font-size:1.35rem;background:#dfede5;border-color:#c5dccf}
 .rapor-excel-ui #rapor-print-class .rapor-print-action{display:flex;width:100%;min-height:84px;padding:18px 16px;margin:20px 0 14px;gap:14px;background:#287450;border:1px solid #226342;border-radius:9px;color:#fff;font-size:1.05rem;font-weight:700;line-height:1.5;box-shadow:0 3px 8px #254d381a}
