@@ -81,7 +81,7 @@ function pkl_admin_save(PDO $db,int $user,array $input): int {
     }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
 }
 function pkl_number(mixed $v): ?float {
-    if($v==='')return null;if(!is_string($v)||!is_numeric($v)||!is_finite((float)$v)||(float)$v<0||(float)$v>100)throw new RuntimeException('Nilai dan IKTP harus 0 sampai 100, atau kosong.');return round((float)$v,2);
+    if($v==='')return null;if(!is_string($v)||!is_numeric($v)||!is_finite((float)$v)||(float)$v<0||(float)$v>100)throw new RuntimeException('Nilai dan KKTP harus 0 sampai 100, atau kosong.');return round((float)$v,2);
 }
 function pkl_payload(PDO $db,array $input): array {
     $d=pkl_blank();$d['tempat_pkl']=pkl_text($input,'tempat_pkl',120);$d['pembimbing_industri']=pkl_text($input,'pembimbing_industri',100);$d['pembimbing_sekolah']=pkl_text($input,'pembimbing_sekolah',100);$d['catatan']=pkl_text($input,'catatan',500);

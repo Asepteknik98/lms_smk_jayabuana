@@ -66,3 +66,21 @@
  .pkl-teacher-workspace .form-control,.pkl-teacher-workspace .form-select{font-size:16px;min-height:44px}
  .pkl-teacher-workspace .pkl-roster-table{max-height:46dvh}
 }
+
+/* Worksheet hierarchy: neutral surfaces, one accent for primary actions. */
+.pkl-teacher-workspace .pkl-intro{background:transparent;border:0;border-bottom:1px solid #d5dbd7;border-radius:0;padding:0 0 12px;margin-bottom:12px}
+.pkl-teacher-workspace .pkl-intro h2{font-size:.94rem;margin-bottom:2px}
+.pkl-teacher-workspace .pkl-intro p{font-size:.78rem}
+.pkl-teacher-workspace .pkl-class-panel .pkl-publication{background:transparent;border:0;border-bottom:1px solid #e1e5e2;padding:0 0 9px;margin:0 0 10px;color:#637168}
+.pkl-teacher-workspace .pkl-readiness{border-radius:0;border-color:#d6ddd8;background:#d6ddd8;margin:10px 0 14px}
+.pkl-teacher-workspace .pkl-readiness>div{background:#fafbfa;padding:8px 12px}
+.pkl-teacher-workspace .pkl-readiness strong{font-size:.92rem;color:#46594c}
+.pkl-teacher-workspace .pkl-panel-title{background:#f2f4f3;border-color:#d2d8d5;font-size:.85rem;padding:10px 12px;margin:16px 0 10px}
+.pkl-teacher-workspace .table thead th{background:#f1f4f2;color:#526359}
+.pkl-teacher-workspace .table th,.pkl-teacher-workspace .table td{border-color:#d5dbd7}
+.pkl-teacher-workspace .pkl-roster-table tbody tr:nth-child(even){background:#fafbfa}
+.pkl-teacher-workspace .pkl-bulk-panel>summary small{color:#7b857f}
+.pkl-teacher-workspace .pkl-editor-section-body{padding:12px}
+.pkl-teacher-workspace .pkl-grades .form-control,.pkl-teacher-workspace .pkl-grades .form-select{border-color:#d8dfda;background:#fff;box-shadow:none}
+.pkl-teacher-workspace .pkl-grades .form-control:focus,.pkl-teacher-workspace .pkl-grades .form-select:focus{border-color:#347458;box-shadow:0 0 0 2px #34745820}
+@media(max-width:600px){.pkl-teacher-workspace .pkl-editor-section-body{padding:10px}.pkl-teacher-workspace .pkl-import-panel>summary small{display:none}}

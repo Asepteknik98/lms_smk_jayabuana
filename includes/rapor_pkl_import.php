@@ -4,7 +4,7 @@ require_once __DIR__.'/nilai_template.php';
 require_once __DIR__.'/nilai_excel_reader.php';
 function pki_fields(): array {
     $f=[];foreach(['tempat_pkl'=>'Tempat PKL','tanggal_mulai'=>'Mulai PKL (YYYY-MM-DD)','tanggal_selesai'=>'Selesai PKL (YYYY-MM-DD)','pembimbing_industri'=>'Pembimbing dunia kerja','pembimbing_sekolah'=>'Pembimbing sekolah','sakit'=>'Sakit','izin'=>'Izin','alfa'=>'Tanpa keterangan','catatan'=>'Catatan wali kelas'] as $k=>$v)$f[$k]=$v;
-    foreach(pkl_subjects() as $i=>$name)foreach(['guru_id'=>'ID guru','iktp'=>'IKTP','nilai'=>'Nilai','deskripsi'=>'Deskripsi'] as $k=>$label)$f['nilai.'.$i.'.'.$k]=($i+1).'. '.$name.' - '.$label;
+    foreach(pkl_subjects() as $i=>$name)foreach(['guru_id'=>'ID guru','iktp'=>'KKTP','nilai'=>'Nilai','deskripsi'=>'Deskripsi'] as $k=>$label)$f['nilai.'.$i.'.'.$k]=($i+1).'. '.$name.' - '.$label;
     foreach(pkl_blank()['ekstra'] as $i=>$v)$f['ekstra.'.$i]=$v['nama_kegiatan'].' (A-D)';return $f;
 }
 function pki_input(array $d): array {
@@ -19,7 +19,7 @@ function pki_rows(PDO $db,array $a): array {
     $rows[]=[];$rows[]=['DAFTAR GURU','Nama guru'];foreach($db->query('SELECT id,nama_lengkap FROM guru ORDER BY nama_lengkap') as $g)$rows[]=[(string)$g['id'],$g['nama_lengkap']];return $rows;
 }
 function pki_xlsx(array $rows): string {
-    $col=static function(int $n):string{$s='';for($n++;$n>0;$n=intdiv($n-1,26))$s=chr(65+($n-1)%26).$s;return $s;};$xml='';
+    $col=static function(int $columnIndex):string{$s='';for($position=$columnIndex+1;$position>0;$position=intdiv($position-1,26))$s=chr(65+($position-1)%26).$s;return $s;};$xml='';
     foreach($rows as $i=>$row){$xml.='<row r="'.($i+1).'">';foreach($row as $j=>$v)$xml.='<c r="'.$col($j).($i+1).'" t="inlineStr"><is><t xml:space="preserve">'.htmlspecialchars((string)$v,ENT_XML1|ENT_QUOTES,'UTF-8').'</t></is></c>';$xml.='</row>';}
     $ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main';return ni_template_zip([
     '[Content_Types].xml'=>'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
@@ -30,6 +30,8 @@ function pki_xlsx(array $rows): string {
 }
 function pki_plan(PDO $db,int $user,int $id,array $rows,string $mode): array {
     if(!in_array($mode,['empty','replace'],true))throw new RuntimeException('Pilihan impor tidak valid.');$a=pkl_assignment($db,$id,$user,true);$fields=pki_fields();
+    // Accept older downloaded templates with the former label.
+    if(isset($rows[2]))$rows[2]=array_map(static fn($v)=>is_string($v)?str_replace('IKTP','KKTP',$v):$v,$rows[2]);
     if(($rows[0][0]??null)!==pki_scope($a)||array_slice($rows[2]??[],0,count($fields)+2)!==array_merge(['NIS','Nama siswa'],array_values($fields)))throw new RuntimeException('Template tidak sesuai kelas/periode atau kolom berubah. Unduh template dari kelas ini.');
     $q=$db->prepare('SELECT id,nis,nama_lengkap FROM siswa WHERE kelas_id=?');$q->execute([$a['kelas_id']]);$students=[];foreach($q as $s){$nis=trim((string)$s['nis']);if($nis===''||isset($students[$nis]))throw new RuntimeException('NIS kelas harus terisi dan unik sebelum impor.');$students[$nis]=$s;}$seen=[];$targets=[];
     foreach(array_slice($rows,3) as $offset=>$row){$line=$offset+4;if(($row[0]??'')==='DAFTAR GURU')break;if(!array_filter($row,static fn($v)=>trim((string)$v)!==''))continue;

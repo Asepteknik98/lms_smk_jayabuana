@@ -35,7 +35,7 @@ function pkl_store(PDO $db,int $user,array $a,array $s,?array $old,array $data,s
 }
 function pkl_bulk_fields(): array {
     $fields=['tempat_pkl'=>['label'=>'Tempat PKL','type'=>'text','max'=>120],'tanggal_mulai'=>['label'=>'Tanggal mulai PKL','type'=>'date'],'tanggal_selesai'=>['label'=>'Tanggal selesai PKL','type'=>'date'],'pembimbing_industri'=>['label'=>'Pembimbing dunia kerja','type'=>'text','max'=>100],'pembimbing_sekolah'=>['label'=>'Pembimbing sekolah','type'=>'text','max'=>100]];
-    foreach(pkl_subjects() as $i=>$subject){$fields['guru_'.$i]=['label'=>'Guru baris '.($i+1),'type'=>'teacher','index'=>$i];$fields['iktp_'.$i]=['label'=>'IKTP baris '.($i+1),'type'=>'number','index'=>$i];}return $fields;
+    foreach(pkl_subjects() as $i=>$subject){$fields['guru_'.$i]=['label'=>'Guru baris '.($i+1),'type'=>'teacher','index'=>$i];$fields['iktp_'.$i]=['label'=>'KKTP baris '.($i+1),'type'=>'number','index'=>$i];}return $fields;
 }
 function pkl_bulk_plan(PDO $db,int $user,array $input): array {
     $id=pkl_id($input['penugasan_id']??null);$ids=$input['students']??null;$apply=$input['apply']??null;$common=$input['common']??null;$mode=$input['mode']??'empty';

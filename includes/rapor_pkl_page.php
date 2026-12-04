@@ -62,8 +62,8 @@ $success=$_SESSION['pkl_success']??'';unset($_SESSION['pkl_success']);
 require __DIR__.'/header.php';require __DIR__.'/sidebar.php';
 $hidden=static function(array $fields=[]):void{foreach(['csrf_token'=>$_SESSION['csrf_token']]+$fields as $k=>$v)echo '<input type="hidden" name="'.sanitize($k).'" value="'.sanitize((string)$v).'">';};
 ?>
-<link rel="stylesheet" href="../assets/css/rapor-pkl.css?v=3">
-<?php if(!$admin): ?><link rel="stylesheet" href="../assets/css/rapor-pkl-teacher.css?v=1"><?php endif ?>
+<link rel="stylesheet" href="../assets/css/rapor-pkl.css?v=4">
+<?php if(!$admin): ?><link rel="stylesheet" href="../assets/css/rapor-pkl-teacher.css?v=2"><?php endif ?>
 <div id="page-content-wrapper" class="pkl-workspace <?= !$admin?'pkl-teacher-workspace':'' ?>"><nav class="navbar top-navbar px-4 py-3"><h1 class="h5 mb-0"><i class="fa-solid fa-briefcase me-2" aria-hidden="true"></i>Rapor PKL</h1><span class="pkl-paper-label">F4 &middot; 1 lembar per siswa</span></nav><main class="container-fluid p-3 p-md-4">
 <header class="pkl-intro"><h2><?= $admin?'Penugasan rapor PKL':'Pengisian rapor PKL' ?></h2><p><?= $admin?'Pilih kelas 11, periode, dan wali kelas yang bertugas.':'Isi rapor sesuai kelas dan periode yang ditugaskan admin.' ?></p></header>
 <?php if($error): ?><div class="alert alert-danger" role="alert"><?= sanitize($error) ?></div><?php endif ?><?php if($success): ?><div class="alert alert-success" role="status"><?= sanitize($success) ?></div><?php endif ?>
