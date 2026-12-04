@@ -22,12 +22,22 @@ test('Admin assigns class 11 PKL to a homeroom teacher; forms, saves and prints 
  actor=2;r=await request(teacher+'?penugasan_id='+id);assert.equal(r.status,403);actor=101;r=await request(teacher);assert.equal(r.status,403);
  actor=1;r=await request(teacher+'?penugasan_id='+id);assert.equal(r.status,200);assert.match(r.text,/Siapkan draf satu kelas/);assert.doesNotMatch(r.text,/name="tanggal_terbit"/);
  r=await request(teacher,{csrf_token:csrf,action:'prepare',penugasan_id:id});assert.equal(r.status,302);assert.equal(sql(`$db->exec('USE ${database}');echo $db->query('SELECT COUNT(*) FROM rapor_pkl')->fetchColumn();`),'3');
+ sql(`$db->exec('USE ${database}');$db->exec("UPDATE siswa SET nis=CONCAT('00',id)");`);
+ r=await request(teacher+'?penugasan_id='+id+'&download=pkl_template');assert.equal(r.status,200);assert.equal(r.bytes.subarray(0,4).toString('hex'),'504b0304');
+ const upload=async(name,bytes)=>{const f=new FormData();for(const [k,v] of Object.entries({csrf_token:csrf,action:'import_preview',penugasan_id:id,mode:'empty'}))f.set(k,v);f.set('excel',new Blob([bytes]),name);return request(teacher,f);};
+ r=await upload('wrong.pdf',Buffer.from('%PDF-1.4'));assert.match(r.text,/Unggah file template Excel/);
+ r=await upload('wrong.xlsx',Buffer.from('not an excel'));assert.match(r.text,/Isi file harus berupa Excel/);
+ const filled=Buffer.from(sql(`$db->exec('USE ${database}');require 'includes/rapor_pkl_import.php';$a=pkl_assignment($db,${id},1);$rows=pki_rows($db,$a);$keys=array_keys(pki_fields());$rows[3][array_search('catatan',$keys,true)+2]='Catatan dari impor HTTP';echo base64_encode(pki_xlsx($rows));`),'base64');
+ r=await upload('rapor-pkl.xlsx',filled);assert.equal(r.status,200);assert.match(r.text,/Konfirmasi &amp; simpan impor/);assert.match(r.text,/Catatan dari impor HTTP/);const importToken=r.text.match(/name="action" value="import_apply"[\s\S]*?name="preview_token" value="([^"]+)"/)[1];
+ r=await request(teacher,{csrf_token:csrf,action:'import_apply',penugasan_id:id,preview_token:importToken});assert.equal(r.status,302);
+ assert.equal(sql(`$db->exec('USE ${database}');echo json_decode($db->query('SELECT data FROM rapor_pkl WHERE siswa_id=1')->fetchColumn(),true)['catatan'];`),'Catatan dari impor HTTP');
+ r=await request(teacher,{csrf_token:csrf,action:'import_apply',penugasan_id:id,preview_token:importToken});assert.match(r.text,/Pratinjau impor kedaluwarsa/);
  const bulk={csrf_token:csrf,action:'bulk_preview',penugasan_id:id,mode:'empty','students[]':'1','apply[pembimbing_sekolah]':'1','common[pembimbing_sekolah]':'Pembimbing Bersama'};
- r=await request(teacher,bulk);assert.match(r.text,/Belum ada perubahan disimpan/);const bulkToken=r.text.match(/name="preview_token" value="([^"]+)"/)[1];assert.equal(sql(`$db->exec('USE ${database}');echo $db->query('SELECT versi FROM rapor_pkl WHERE siswa_id=1')->fetchColumn();`),'1');
+ r=await request(teacher,bulk);assert.match(r.text,/Belum ada perubahan disimpan/);const bulkToken=r.text.match(/name="preview_token" value="([^"]+)"/)[1];assert.equal(sql(`$db->exec('USE ${database}');echo $db->query('SELECT versi FROM rapor_pkl WHERE siswa_id=1')->fetchColumn();`),'2');
  r=await request(teacher,{csrf_token:csrf,action:'bulk_apply',penugasan_id:id,preview_token:bulkToken});assert.equal(r.status,302);r=await request(teacher,{csrf_token:csrf,action:'bulk_apply',penugasan_id:id,preview_token:bulkToken});assert.match(r.text,/kedaluwarsa/);
  const form=(sid,versi)=>{const data={csrf_token:csrf,action:'save',penugasan_id:id,siswa_id:String(sid),versi:String(versi),tempat_pkl:'PT. Contoh Industri',tanggal_mulai:'2026-08-31',tanggal_selesai:'2026-11-04',pembimbing_industri:'Pembimbing Dunia Kerja',pembimbing_sekolah:'Guru Sekolah, S.Pd',catatan:'Pertahankan kedisiplinan.',sakit:'1',izin:'0',alfa:'0'};for(let i=0;i<7;i++){data[`nilai[${i}][guru_id]`]='1';data[`nilai[${i}][iktp]`]='75';data[`nilai[${i}][nilai]`]='80';data[`nilai[${i}][deskripsi]`]='Menguasai kompetensi dengan Baik.';}for(let i=0;i<24;i++)data[`ekstra[${i}]`]=i===0?'A':'';return data;};
  r=await request(teacher,form(4,0));assert.equal(r.status,403);r=await request(teacher,{...form(1,1),tanggal_terbit:'2099-01-01'});assert.match(r.text,/hanya dapat diubah melalui pengaturan admin/);
- for(const sid of [1,2,3]){r=await request(teacher,form(sid,sid===1?2:1));assert.equal(r.status,302);}
+ for(const sid of [1,2,3]){r=await request(teacher,form(sid,sid===1?3:1));assert.equal(r.status,302);}
  r=await request(teacher,form(1,1));assert.match(r.text,/Rapor telah diubah/);
  r=await request(teacher+'?penugasan_id='+id+'&siswa_id=1');assert.match(r.text,/id="pkl-editor"/);assert.match(r.text,/value="80"/);
  const rid=sql(`$db->exec('USE ${database}');echo $db->query('SELECT id FROM rapor_pkl WHERE siswa_id=1')->fetchColumn();`);
@@ -36,7 +46,7 @@ test('Admin assigns class 11 PKL to a homeroom teacher; forms, saves and prints 
  actor=2;r=await request('/guru/rapor_pkl_cetak.php?id='+rid);assert.equal(r.status,403);actor=900;
  r=await request(admin,{csrf_token:csrf,action:'lock',penugasan_id:id,versi:'1'});assert.match(r.text,/memeriksa pratinjau/);
  r=await request('/admin/rapor_pkl_cetak.php?penugasan_id='+id);assert.match(r.text,/Saya sudah memeriksa pratinjau/);const oldReview=r.text.match(/name="preview_token" value="([^"]+)"/)[1];
- actor=1;r=await request(teacher,form(1,3));assert.equal(r.status,302);actor=900;
+ actor=1;r=await request(teacher,form(1,4));assert.equal(r.status,302);actor=900;
  r=await request(admin,{csrf_token:csrf,action:'review',penugasan_id:id,preview_token:oldReview});assert.match(r.text,/Data berubah sejak pratinjau/);
  r=await request('/admin/rapor_pkl_cetak.php?penugasan_id='+id);const reviewToken=r.text.match(/name="preview_token" value="([^"]+)"/)[1];
  r=await request(admin,{csrf_token:csrf,action:'review',penugasan_id:id,preview_token:reviewToken});assert.equal(r.status,302);

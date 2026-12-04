@@ -792,3 +792,10 @@ perlindungan nilai nol/data berbeda per siswa, transaksi atomik, versi basi,
 pembatasan akses dan pembatalan pemeriksaan akibat perubahan data. Uji HTTP
 juga meliputi pratinjau/konfirmasi data bersama dan pemeriksaan admin sebelum
 penguncian. Seluruh pengujian memakai data terisolasi.
+
+
+### Impor Excel rapor PKL
+
+Menu **Impor Excel rapor PKL** tersedia di atas daftar siswa pada penugasan PKL admin/guru. Unduh template `.xlsx` sesuai penugasan; NIS, nama, konteks kelas/periode, dan judul kolom tidak boleh diubah. Daftar ID guru berada di bawah siswa. Isi nilai/IKTP 0?100, deskripsi maksimal 300 karakter, ekstrakurikuler A?D, kehadiran 0?366, dan catatan maksimal 500 karakter. Data pelaksanaan PKL opsional; tanggal menggunakan YYYY-MM-DD (format tanggal Excel juga dibaca).
+
+Impor maksimal 5 MB/500 siswa, hanya `.xlsx`, memerlukan CSRF dan akses penugasan yang masih terbuka. Pratinjau tidak menulis data; konfirmasi menyimpan seluruh perubahan secara atomik melalui penyimpanan PKL dengan pemeriksaan versi. Default hanya mengisi kosong; nilai 0 yang tersimpan dilindungi. Pilihan ganti data lama hanya mengganti sel Excel yang berisi, tidak menghapus melalui sel kosong. Pratinjau berlaku 30 menit, sekali pakai, dan gagal jika data siswa/penugasan berubah. Tidak ada perubahan skema atau data rapor reguler.

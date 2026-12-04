@@ -1,15 +1,32 @@
 <?php
 require_once __DIR__.'/rapor_pkl.php';
+require_once __DIR__.'/rapor_pkl_import.php';
+$importPreview=null;$importToken='';
 $db=Database::getInstance();$user=(int)$_SESSION['user_id'];$actor=pkl_actor($db,$user);$admin=(int)$actor['role_id']===1;$ready=pkl_ready($db);$error='';$assignment=null;$report=null;$student=null;$roster=[];$reports=[];$list=[];$id=0;$sid=0;$bulkPreview=null;$bulkToken='';$classState=null;$reviewed=false;
-foreach(['pkl_bulk_previews','pkl_review_previews'] as $key){$_SESSION[$key]??=[];foreach($_SESSION[$key] as $token=>$entry)if(($entry['expires']??0)<time())unset($_SESSION[$key][$token]);}
+foreach(['pkl_bulk_previews','pkl_review_previews','pkl_import_previews'] as $key){$_SESSION[$key]??=[];foreach($_SESSION[$key] as $token=>$entry)if(($entry['expires']??0)<time())unset($_SESSION[$key][$token]);}
 header('Cache-Control: private, no-store');
 try{
+    if($ready&&$_SERVER['REQUEST_METHOD']==='GET'&&($_GET['download']??'')==='pkl_template'){
+        $a=pkl_assignment($db,pkl_id($_GET['penugasan_id']??null),$user);$xlsx=pki_xlsx(pki_rows($db,$a));
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');header('Content-Disposition: attachment; filename="template-rapor-pkl-'.$a['id'].'.xlsx"');echo $xlsx;exit;
+    }
     if($ready&&$_SERVER['REQUEST_METHOD']==='POST'){
         if(!is_string($_POST['csrf_token']??null)||!verify_csrf($_POST['csrf_token'])){http_response_code(403);throw new RuntimeException('Sesi formulir tidak valid. Muat ulang halaman.');}
         $action=pkl_text($_POST,'action',20,true);$stay=false;
         if(in_array($action,['assignment','lock','unlock'],true)){$id=pkl_admin_save($db,$user,$_POST);$_SESSION['pkl_success']='Pengaturan rapor PKL disimpan.';}
         elseif($action==='prepare'){$id=pkl_id($_POST['penugasan_id']??null);$count=pkl_prepare($db,$user,$id);$_SESSION['pkl_success']=$count.' draf PKL baru disiapkan. Draf lama tetap dipertahankan.';}
         elseif($action==='save'){$rid=pkl_save($db,$user,$_POST);$id=pkl_id($_POST['penugasan_id']);$sid=pkl_id($_POST['siswa_id']);$_SESSION['pkl_success']='Rapor PKL tersimpan. Periksa pratinjau sebelum mencetak.';}
+        elseif($action==='import_preview'){
+            $id=pkl_id($_POST['penugasan_id']??null);pkl_assignment($db,$id,$user,true);$upload=$_FILES['excel']??[];
+            if(($upload['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK||!is_uploaded_file($upload['tmp_name']??'')||strtolower(pathinfo($upload['name']??'',PATHINFO_EXTENSION))!=='xlsx')throw new RuntimeException('Unggah file template Excel .xlsx (maksimal 5 MB).');
+            $path=$upload['tmp_name'];if(file_get_contents($path,false,null,0,4)!=="PK\x03\x04")throw new RuntimeException('Isi file harus berupa Excel .xlsx.');
+            $book=ni_read_excel($path);$importPreview=pki_plan($db,$user,$id,$book['rows'],pkl_text($_POST,'mode',10,true));$importToken=bin2hex(random_bytes(24));
+            if(count($_SESSION['pkl_import_previews'])>=5)array_shift($_SESSION['pkl_import_previews']);$_SESSION['pkl_import_previews'][$importToken]=['plan'=>$importPreview,'expires'=>time()+1800];$stay=true;
+        }elseif($action==='import_apply'){
+            $id=pkl_id($_POST['penugasan_id']??null);$token=pkl_text($_POST,'preview_token',48,true);$entry=$_SESSION['pkl_import_previews'][$token]??null;
+            if(!$entry||$entry['expires']<time()||$entry['plan']['assignment']!==$id)throw new RuntimeException('Pratinjau impor kedaluwarsa atau tidak sesuai. Unggah ulang Excel.');
+            $count=pkl_bulk_commit($db,$user,$entry['plan']);unset($_SESSION['pkl_import_previews'][$token]);$_SESSION['pkl_success']='Impor rapor PKL berhasil untuk '.$count.' siswa.';
+        }
         elseif($action==='bulk_preview'){
             $bulkPreview=pkl_bulk_plan($db,$user,$_POST);$id=$bulkPreview['assignment'];$bulkToken=bin2hex(random_bytes(24));if(count($_SESSION['pkl_bulk_previews'])>=5)array_shift($_SESSION['pkl_bulk_previews']);$_SESSION['pkl_bulk_previews'][$bulkToken]=['plan'=>$bulkPreview,'expires'=>time()+1800];$stay=true;
         }elseif($action==='bulk_apply'){
@@ -60,6 +77,7 @@ $hidden=static function(array $fields=[]):void{foreach(['csrf_token'=>$_SESSION[
 <div class="pkl-readiness" aria-label="Kesiapan rapor PKL"><div><strong><?= $classState['complete'] ?> / <?= $classState['total'] ?></strong><span>rapor lengkap</span></div><div><strong><?= $classState['saved'] ?></strong><span>draf tersimpan</span></div><div><strong><?= $assignment['terkunci']?'Dikunci':($reviewed?'Sudah diperiksa':'Belum diperiksa') ?></strong><span>pemeriksaan admin</span></div></div>
 <?php if(!$assignment['tanggal_terbit']): ?><p class="pkl-readiness-note">Tanggal penerbitan belum ditetapkan admin.</p><?php endif ?>
 <?php if($admin&&!$assignment['terkunci']): ?><p class="pkl-help">Sebelum mengunci, buka <a href="rapor_pkl_cetak.php?penugasan_id=<?= $id ?>">pratinjau satu kelas</a> lalu tandai pemeriksaan selesai. Perubahan data membatalkan hasil pemeriksaan sebelumnya.</p><?php endif ?>
+<?php require __DIR__.'/rapor_pkl_import_view.php'; ?>
 <form method="post" class="mb-3"><?php $hidden(['action'=>'prepare','penugasan_id'=>$id]); ?><button class="btn btn-outline-secondary" <?= $assignment['terkunci']||!$assignment['aktif']?'disabled':'' ?>>Siapkan draf satu kelas</button></form>
 <div class="table-responsive pkl-roster-table" tabindex="0" role="region" aria-label="Daftar siswa dan kesiapan rapor PKL"><table class="table align-middle"><thead><tr><th>Siswa</th><th>Status rapor PKL</th><th>Aksi</th></tr></thead><tbody><?php foreach($roster as $s): $r=$reports[(int)$s['id']]??null; ?><tr><th scope="row"><?= sanitize($s['nama_lengkap']) ?><small>NIS <?= sanitize($s['nis']??'') ?></small></th><td><?= !$r?'Belum disimpan':(pkl_complete($r)?'Lengkap':'Draf belum lengkap') ?><?php if($classState['missing'][(int)$s['id']]): ?><details class="pkl-missing"><summary><?= count($classState['missing'][(int)$s['id']]) ?> isian perlu dilengkapi</summary><ul><?php foreach($classState['missing'][(int)$s['id']] as $issue): ?><li><?= sanitize($issue) ?></li><?php endforeach ?></ul></details><?php endif ?></td><td><div class="pkl-row-actions"><a class="btn btn-outline-primary btn-sm" href="?penugasan_id=<?= $id ?>&amp;siswa_id=<?= (int)$s['id'] ?>#pkl-editor"><?= $assignment['terkunci']?'Lihat':'Isi / edit' ?></a><?php if($r): ?><a class="btn btn-primary btn-sm" href="rapor_pkl_cetak.php?id=<?= (int)$r['id'] ?>"><i class="fa-solid fa-print me-1" aria-hidden="true"></i>Cetak siswa</a><?php endif ?></div></td></tr><?php endforeach ?><?php if(!$roster): ?><tr><td colspan="3">Belum ada siswa di kelas ini.</td></tr><?php endif ?></tbody></table></div></div></section>
 <?php require __DIR__.'/rapor_pkl_bulk_view.php'; ?>
