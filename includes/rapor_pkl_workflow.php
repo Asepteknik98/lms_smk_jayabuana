@@ -2,7 +2,6 @@
 // PKL-only readiness, shared-data previews and administrator review.
 function pkl_missing(?array $report): array {
     if(!$report)return ['Draf belum dibuat'];$d=$report['payload'];$missing=[];
-    foreach(['tempat_pkl'=>'Tempat PKL','tanggal_mulai'=>'Tanggal mulai PKL','tanggal_selesai'=>'Tanggal selesai PKL','pembimbing_industri'=>'Pembimbing dunia kerja','pembimbing_sekolah'=>'Pembimbing sekolah'] as $key=>$label)if(empty($d[$key]))$missing[]=$label;
     if(count($d['nilai'])!==7)$missing[]='Tujuh baris penilaian belum lengkap';
     foreach($d['nilai'] as $i=>$row){$prefix='Baris '.($i+1).': ';if($row['nilai']===null)$missing[]=$prefix.'nilai';if($row['nama_guru']==='')$missing[]=$prefix.'guru';if($row['deskripsi']==='')$missing[]=$prefix.'deskripsi';}
     return $missing;
