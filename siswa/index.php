@@ -84,7 +84,7 @@ if (($_GET['dashboard_notifications'] ?? '') === '1') {
         'detail'=>$row['nama_mapel'].' ? '.$row['nama'],'url'=>$row['jenis']==='tugas'?'tugas.php#tugas-'.(int)$row['target']:'ujian.php?status=selesai',
         'expires'=>null,'priority'=>2,'icon'=>'fa-graduation-cap'];
     require_once __DIR__.'/../includes/pesan_remedial.php';
-    foreach(pr_student_messages($db,(int)$siswa_id,true) as $message)$notifications[]=['key'=>'remedial-'.$message['id'],'title'=>'Pesan remedial dari guru','detail'=>$message['nama_mapel'].' - Nilai '.number_format((float)$message['nilai_akhir'],2,',','.').' / KKM '.number_format((float)$message['kkm'],2,',','.'),'url'=>'pesan_remedial.php#pesan-'.(int)$message['id'],'expires'=>null,'priority'=>0,'icon'=>'fa-envelope'];
+    foreach(prm_student_messages($db,(int)$siswa_id,true) as $message)$notifications[]=['key'=>'remedial-'.$message['id'],'title'=>prm_task($db,(int)$message['id'])?'Tugas remedial dari guru':'Pesan remedial dari guru','detail'=>$message['nama_mapel'].' - Nilai '.number_format((float)$message['nilai_akhir'],2,',','.').' / KKM '.number_format((float)$message['kkm'],2,',','.'),'url'=>'pesan_remedial.php#pesan-'.(int)$message['id'],'expires'=>null,'priority'=>0,'icon'=>'fa-envelope'];
     usort($notifications,static fn($a,$b)=>($a['priority']<=>$b['priority']) ?: (($a['expires']??PHP_INT_MAX)<=>($b['expires']??PHP_INT_MAX)));
     echo json_encode(['items'=>array_slice($notifications,0,20),'serverTime'=>$now_notice], JSON_THROW_ON_ERROR);
     exit;

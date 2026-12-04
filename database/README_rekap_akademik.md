@@ -76,3 +76,42 @@ Meliputi KKM selain 75, bobot/nilai belum lengkap, nilai otomatis dan manual,
 penerima satu/banyak siswa, pengiriman ganda, CSRF, akses guru lain, akses
 siswa lain, escaping instruksi, notifikasi, status dibaca, serta nilai dan
 snapshot rapor yang tetap utuh.
+
+
+## Tugas remedial nilai akhir: Portofolio dan Essai
+
+Jalankan `2026_12_04_pesan_remedial_tugas.sql` setelah migrasi pesan remedial.
+Sudah diterapkan pada database lokal. Tabel tambahan menyimpan bentuk tugas,
+jawaban, berkas, waktu pengumpulan, nilai tugas, dan umpan balik. Pesan lama,
+nilai komponen, nilai akhir, dan snapshot rapor tetap utuh.
+
+Guru: Rekap Nilai > Beri Tugas Remedial, pilih Portofolio atau Essai, isi
+instruksi, batas waktu opsional dan peserta. Siswa: Notifikasi atau menu Pesan
+Remedial > tugas yang diterima. Portofolio memakai Buka kamera atau Pilih
+file (JPG/PNG/WEBP/PDF/DOCX, maksimal 10 MB), sedangkan Essai memakai textarea
+langsung di website. Pengumpulan satu kali, dan server menolak penerima lain,
+pengiriman melewati tenggat, file palsu, serta pengiriman berulang.
+
+Di komputer, Buka kamera memerlukan izin kamera dan HTTPS (localhost juga
+didukung). Jika API kamera tidak tersedia, pemilih kamera/foto perangkat tetap
+tersedia. Pilih file selalu dapat digunakan. Kamera dihentikan setelah foto
+diambil, ditutup, atau halaman ditinggalkan. Uji kamera memakai kamera
+simulasi Chrome, bukan perangkat kamera milik pengguna.
+
+Guru memeriksa jawaban di bagian Tugas dan jawaban remedial, lalu memberi
+nilai 0-100 dan umpan balik. Nilai tugas disimpan terpisah, tidak otomatis
+mengganti nilai akhir. Perubahan nilai akhir tetap melalui Rekap Nilai agar
+tidak menetapkan rumus remedial baru tanpa kesepakatan. Penilaian memakai
+versi untuk mencegah dua tab menimpa perubahan satu sama lain.
+
+Berkas memakai penyimpanan privat `storage/remedial` yang sudah dipakai tugas
+remedial lama. Unduhan melalui `pesan_remedial_file.php` memeriksa akun guru
+pemilik atau siswa penerima, serta menggunakan attachment dan nosniff.
+Nama fungsi modul pesan kini memakai awalan `prm_` agar aman ketika dimuat
+bersama modul penugasan remedial lama yang memakai `pr_`.
+
+Uji: `node --test --test-concurrency=1 tests/pesan-remedial.test.cjs tests/pesan-remedial-http.test.cjs tests/pesan-remedial-camera.test.cjs`.
+Uji HTTP juga mencakup jawaban esai, penilaian/umpan balik, versi basi,
+portofolio dari dua kontrol unggahan, MIME palsu, akses unduhan dan data nilai
+yang tidak berubah. Uji browser mencakup kamera simulasi serta ukuran layar
+390/768/1440 piksel. File unggahan uji dan database terisolasi dibersihkan.
