@@ -13,7 +13,6 @@ function rapor_print_curriculum(int $level): array {
     if(!in_array($level,[10,11,12],true))return [];
     $general=['Pendidikan Agama Islam dan Budi Pekerti','Pendidikan Pancasila','Bahasa Indonesia'];
     if($level<=11)$general=array_merge($general,['Pendidikan Jasmani, Olahraga & Kesehatan','Sejarah']);
-    if($level===10)$general[]='Seni & Budaya';
     $vocational=['Matematika','Bahasa Inggris'];
     $vocational=array_merge($vocational,$level===10?['Informatika','Projek Ilmu Pengetahuan Alam & Sosial','Dasar-Dasar Program Keahlian']:['Konsentrasi Keahlian','Kreativitas, Inovasi & Kewirausahaan','Mata Pelajaran Pilihan']);
     return ['Umum'=>$general,'Kejuruan'=>$vocational,'Mulok'=>[[10=>'Pencak Silat',11=>'Membatik',12=>'Rampak Bedug'][$level]]];
@@ -54,6 +53,8 @@ function rapor_print_group_title(string $group): string {
 // Keep saved subjects and show the complete class curriculum with empty missing grades.
 function rapor_print_template_rows(array $saved,array $report=[]): array {
     $level=rapor_print_level($report);$curriculum=rapor_print_curriculum($level);
+    // Hide this subject on printed reports while retaining its stored data.
+    $saved=array_values(array_filter($saved,static fn(array $row):bool=>rapor_print_subject_title((string)($row['nama_mapel']??''),$level)!=='Seni & Budaya'));
     if(!$saved&&!$curriculum){
         $rows=[];for($i=0;$i<9;$i++)$rows[]=['nama_mapel'=>'','kelompok'=>$i<4?'Umum':'Kejuruan','nama_guru'=>'','nilai_akhir'=>null,'deskripsi'=>'','saran'=>''];return $rows;
     }
