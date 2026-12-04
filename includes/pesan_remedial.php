@@ -64,3 +64,11 @@ function prm_mark_read(PDO $db,int $sid,int $id): void {
     $q=$db->prepare('SELECT id FROM pesan_remedial WHERE id=? AND siswa_id=?');$q->execute([$id,$sid]);if(!$q->fetchColumn())throw new RuntimeException('Pesan tidak ditemukan.');
     $q=$db->prepare('UPDATE pesan_remedial SET dibaca_pada=COALESCE(dibaca_pada,NOW()) WHERE id=? AND siswa_id=?');$q->execute([$id,$sid]);
 }
+/** Reading a notification does not clear the warning: a task must be submitted. */
+function prm_pending_summary(PDO $db,int $sid): array {
+    $summary=['count'=>0,'active'=>0,'expired'=>0,'first_id'=>null];
+    if($sid<1||!prm_ready($db)||!prm_tasks_ready($db))return $summary;
+    $q=$db->prepare('SELECT m.id,(m.batas_waktu IS NOT NULL AND m.batas_waktu<NOW()) expired FROM pesan_remedial m JOIN pesan_remedial_tugas t ON t.pesan_id=m.id JOIN siswa s ON s.id=m.siswa_id JOIN pengajaran p ON p.id=m.pengajaran_id AND p.kelas_id=s.kelas_id WHERE m.siswa_id=? AND t.dikumpulkan_pada IS NULL ORDER BY expired,m.batas_waktu IS NULL,m.batas_waktu,m.id DESC');$q->execute([$sid]);
+    foreach($q->fetchAll() as $row){$summary['count']++;$summary[$row['expired']?'expired':'active']++;$summary['first_id']??=(int)$row['id'];}
+    return $summary;
+}

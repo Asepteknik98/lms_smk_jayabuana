@@ -23,7 +23,7 @@ test('Teacher sends single/bulk remedial messages and student reads them through
  r=await request(route,send);assert.equal(r.status,302);assert.equal(count(),'1');r=await request(route,send);assert.equal(r.status,302);assert.equal(count(),'1');
  const bulk=new URLSearchParams(send);bulk.append('siswa[]','2');r=await request(route,bulk);assert.equal(r.status,302);assert.equal(count(),'2');assert.equal(snapshot(),grades);
  r=await request(route);assert.match(r.text,/Belum dibaca/);assert.match(r.text,/Latihan &lt;script&gt;/);assert.doesNotMatch(r.text,/<script>alert\(1\)<\/script>/);
- actor=101;r=await request('/siswa/index.php?dashboard_notifications=1');const notices=JSON.parse(r.text).items.filter(n=>n.key.startsWith('remedial-'));assert.equal(notices.length,1);assert.equal(notices[0].url,'pesan_remedial.php#pesan-1');
+ actor=101;r=await request('/siswa/index.php');assert.match(r.text,/Ada tugas remedial untukmu/);assert.match(r.text,/Kerjakan remedial/);actor=101;r=await request('/siswa/index.php?dashboard_notifications=1');const notices=JSON.parse(r.text).items.filter(n=>n.key.startsWith('remedial-'));assert.equal(notices.length,1);assert.equal(notices[0].url,'pesan_remedial.php#pesan-1');
  r=await request('/siswa/pesan_remedial.php?siswa_id=2');assert.match(r.text,/Nilai akhir saat pesan dikirim: 0,00/);assert.doesNotMatch(r.text,/Nilai akhir saat pesan dikirim: 60,00/);assert.match(r.text,/Latihan &lt;script&gt;/);csrf=r.text.match(/name="csrf_token" value="([^"]+)"/)[1];
  r=await request('/siswa/pesan_remedial.php',{csrf_token:csrf,id:'2'});assert.match(r.text,/Pesan tidak ditemukan/);
  r=await request('/siswa/pesan_remedial.php',{csrf_token:'wrong',id:'1'});assert.equal(r.status,403);
@@ -38,7 +38,7 @@ test('Teacher sends single/bulk remedial messages and student reads them through
  r=await request('/siswa/pesan_remedial.php',{csrf_token:csrf,action:'submit',id:'2',jawaban:'Jawaban asing'});assert.match(r.text,/Tugas bukan untuk Anda/);
  r=await request('/siswa/pesan_remedial.php',{csrf_token:csrf,action:'submit',id:'1',jawaban:''});assert.match(r.text,/Isi jawaban esai/);
  r=await request('/siswa/pesan_remedial.php',{csrf_token:'wrong',action:'submit',id:'1',jawaban:'Jawaban'});assert.equal(r.status,403);
- r=await request('/siswa/pesan_remedial.php',{csrf_token:csrf,action:'submit',id:'1',jawaban:'Jawaban <script>aman</script>'});assert.equal(r.status,302);
+ r=await request('/siswa/pesan_remedial.php',{csrf_token:csrf,action:'submit',id:'1',jawaban:'Jawaban <script>aman</script>'});assert.equal(r.status,302);r=await request('/siswa/index.php');assert.doesNotMatch(r.text,/Ada tugas remedial untukmu/);
  r=await request('/siswa/pesan_remedial.php',{csrf_token:csrf,action:'submit',id:'1',jawaban:'Timpa'});assert.match(r.text,/sudah dikumpulkan/);assert.match(r.text,/Jawaban &lt;script&gt;aman&lt;\/script&gt;/);
  // Grading has an optimistic version and never rewrites course grades.
  actor=1;r=await request(route);assert.match(r.text,/Lihat jawaban/);csrf=r.text.match(/name="csrf_token" value="([^"]+)"/)[1];
