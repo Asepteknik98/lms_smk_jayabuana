@@ -546,10 +546,11 @@ $nilai_terbaru = $stmt_nilai_terbaru->fetchAll();
     }
 </style>
 <link rel="stylesheet" href="../assets/css/student-credit-banner.css?v=<?=filemtime(__DIR__.'/../assets/css/student-credit-banner.css')?>">
+<link rel="stylesheet" href="../assets/css/student-dashboard-layout.css?v=1">
 <div id="page-content-wrapper" class="student-dashboard">
     <nav class="student-topbar px-4 py-3">
-        <div class="d-flex align-items-center justify-content-between gap-2">
-            <div class="d-flex align-items-center gap-2 min-w-0">
+        <div class="d-flex align-items-center justify-content-between gap-2 dashboard-topbar-inner">
+            <div class="d-flex align-items-center gap-2 min-w-0 dashboard-topbar-title">
                 <div class="min-w-0"><strong class="d-block text-truncate">Dashboard Siswa</strong><small class="text-muted d-block text-truncate"><?= sanitize($siswa['nama_kelas'] ?? 'Kelas belum ditentukan') ?></small></div>
             </div>
             <div class="d-flex align-items-center gap-2">
@@ -561,14 +562,11 @@ $nilai_terbaru = $stmt_nilai_terbaru->fetchAll();
                         <div class="notification-list" id="notificationList"></div>
                     </section>
                 </div>
-                <button type="button" class="btn btn-sm btn-outline-primary d-none" data-install-pwa><i class="fa-solid fa-mobile-screen-button me-1"></i>Pasang</button><img src="../assets/img/jb-mobile.png" width="38" height="38" class="object-fit-contain flex-shrink-0" alt="Logo sekolah"></div>
+                <button type="button" class="btn btn-sm btn-outline-primary d-none" data-install-pwa aria-label="Pasang aplikasi"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i><span class="dashboard-install-label">Pasang</span></button><img src="../assets/img/jb-mobile.png" width="38" height="38" class="object-fit-contain flex-shrink-0" alt="Logo sekolah"></div>
         </div>
     </nav>
 
     <main class="student-main p-3 p-md-4">
-        <?php $attendance_warning_compact=true; require __DIR__.'/../includes/student_attendance_warning_view.php'; unset($attendance_warning_compact); ?>
-        <?php require __DIR__.'/../includes/student_remedial_warning_view.php'; ?>
-        <?php if($absensi_menunggu): ?><a href="absensi.php" class="attendance-alert alert alert-warning border-warning d-flex align-items-center gap-3 text-decoration-none text-dark shadow-sm"><span class="quick-icon bg-warning text-dark flex-shrink-0"><i class="fa-solid fa-bell"></i></span><span class="flex-grow-1"><strong class="d-block">Absensi sedang dibuka!</strong><small>Anda memiliki <?= $absensi_menunggu ?> sesi yang belum di-check-in. Ketuk di sini sebelum waktunya berakhir.</small></span><i class="fa-solid fa-chevron-right"></i></a><?php endif; ?>
         <section class="welcome-card welcome-reference p-4 mb-4">
             <div class="welcome-layout">
                 <div class="welcome-profile"><div><small class="opacity-75">Selamat datang 👋</small>
@@ -581,6 +579,11 @@ $nilai_terbaru = $stmt_nilai_terbaru->fetchAll();
             </div>
         </section>
 
+        <?php if($attendance_warnings||($remedial_warning['count']??0)||$absensi_menunggu): ?><div class="student-dashboard-alerts" aria-label="Pengingat penting">
+        <?php $attendance_warning_compact=true; require __DIR__.'/../includes/student_attendance_warning_view.php'; unset($attendance_warning_compact); ?>
+        <?php require __DIR__.'/../includes/student_remedial_warning_view.php'; ?>
+        <?php if($absensi_menunggu): ?><a href="absensi.php" class="attendance-alert alert alert-warning border-warning d-flex align-items-center gap-3 text-decoration-none text-dark shadow-sm"><span class="quick-icon bg-warning text-dark flex-shrink-0"><i class="fa-solid fa-bell"></i></span><span class="flex-grow-1"><strong class="d-block">Absensi sedang dibuka!</strong><small>Anda memiliki <?= $absensi_menunggu ?> sesi yang belum di-check-in. Ketuk di sini sebelum waktunya berakhir.</small></span><i class="fa-solid fa-chevron-right"></i></a><?php endif; ?>
+        </div><?php endif ?>
         <section class="mb-4" aria-labelledby="menuCepat"><h2 class="h6 fw-bold mb-3" id="menuCepat">Mau belajar apa hari ini?</h2><div class="row g-3">
             <div class="col-6 col-md-3"><a href="materi.php" class="quick-link"><span class="quick-icon bg-primary-subtle text-primary position-relative"><i class="fa-solid fa-book-open-reader"></i><?php if($materi_baru): ?><span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"><?= $materi_baru>99?'99+':$materi_baru ?><span class="visually-hidden">materi baru</span></span><?php endif ?></span><span>Materi<?php if($materi_baru): ?> <small class="text-danger fw-bold"><?= $materi_baru ?> baru</small><?php endif ?></span></a></div>
             <div class="col-6 col-md-3"><a href="tugas.php" class="quick-link"><span class="quick-icon bg-warning-subtle text-warning"><i class="fa-solid fa-list-check"></i></span><span>Tugas</span></a></div>

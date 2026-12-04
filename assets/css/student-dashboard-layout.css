@@ -1,0 +1,41 @@
+/* Dashboard layout only: keep the student header and welcome area ahead of alerts. */
+.student-dashboard>.student-topbar{position:sticky;top:0;z-index:25;background:#fff;border-bottom:1px solid #e2e9f2;box-shadow:0 2px 8px #243c5b08}
+.student-dashboard .dashboard-topbar-inner{min-width:0;gap:12px!important}
+.student-dashboard .dashboard-topbar-title{flex:1;min-width:0;overflow:hidden}
+.student-dashboard .dashboard-topbar-title strong{font-size:1rem;line-height:1.5;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.student-dashboard .dashboard-topbar-inner>div:last-child{flex-shrink:0}
+.student-dashboard [data-install-pwa]{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.student-dashboard [data-install-pwa].d-none{display:none!important}
+.student-dashboard .student-main>.welcome-card{margin-bottom:16px!important}
+.student-dashboard-alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin:0 0 22px}
+.student-dashboard .student-dashboard-alerts .student-alpa-warning.alpa-warning-compact,.student-dashboard .student-dashboard-alerts .student-remedial-warning{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:13px 14px;margin:0;border-radius:9px;border-left-width:3px;box-shadow:none}
+.student-dashboard .student-dashboard-alerts .alpa-warning-heading{min-width:0;gap:9px}
+.student-dashboard .student-dashboard-alerts .alpa-warning-heading>i{font-size:1.05rem;flex-shrink:0}
+.student-dashboard .student-dashboard-alerts .alpa-warning-heading h2,.student-dashboard .student-dashboard-alerts .student-remedial-warning-copy h2{font-size:.85rem;line-height:1.45;margin:0 0 4px}
+.student-dashboard .student-dashboard-alerts .alpa-warning-heading p,.student-dashboard .student-dashboard-alerts .student-remedial-warning-copy p{font-size:.76rem;line-height:1.55;margin:0}
+.student-dashboard .student-dashboard-alerts .alpa-details-button,.student-dashboard .student-dashboard-alerts .student-remedial-warning-action{width:auto;margin:0;min-height:44px;padding:9px 11px;font-size:.75rem;border-radius:7px;white-space:normal;text-align:center;line-height:1.4;gap:6px;max-width:125px}
+.student-dashboard .student-dashboard-alerts .student-remedial-warning{grid-template-columns:26px minmax(0,1fr) auto}
+.student-dashboard .student-dashboard-alerts .student-remedial-warning-icon{width:26px;height:30px;font-size:1rem;border-radius:6px}
+.student-dashboard .student-dashboard-alerts .attendance-alert{grid-column:1 / -1;margin:0}
+@media(max-width:575.98px){
+ .student-dashboard>.student-topbar{padding:10px 12px 10px 60px!important;min-height:64px}
+ .student-dashboard .dashboard-topbar-inner{gap:8px!important}
+ .student-dashboard .dashboard-topbar-title strong{font-size:.88rem}
+ .student-dashboard .dashboard-topbar-title small{font-size:.73rem}
+ .student-dashboard .dashboard-topbar-inner>div:last-child{gap:7px!important}
+ .student-dashboard .dashboard-topbar-inner>div:last-child>img{display:none}
+ .student-dashboard .notification-bell{width:38px;height:40px;padding:8px;border-radius:9px;font-size:1rem}
+ .student-dashboard [data-install-pwa]{width:36px;height:40px;padding:7px}
+ .student-dashboard .dashboard-install-label{display:none}
+ .student-dashboard .student-main{padding:14px 12px 24px!important}
+ .student-dashboard .student-main>.welcome-card{margin-bottom:14px!important}
+ .student-dashboard-alerts{gap:9px;margin-bottom:18px;grid-template-columns:1fr}
+ .student-dashboard .student-dashboard-alerts .student-alpa-warning.alpa-warning-compact,.student-dashboard .student-dashboard-alerts .student-remedial-warning{padding:11px 10px;gap:8px}
+ .student-dashboard .student-dashboard-alerts .student-remedial-warning{grid-template-columns:22px minmax(0,1fr) 86px}
+ .student-dashboard .student-dashboard-alerts .student-alpa-warning.alpa-warning-compact{grid-template-columns:minmax(0,1fr) 86px}
+ .student-dashboard .student-dashboard-alerts .student-remedial-warning-icon{width:22px;height:28px;font-size:.9rem}
+ .student-dashboard .student-dashboard-alerts .alpa-warning-heading h2,.student-dashboard .student-dashboard-alerts .student-remedial-warning-copy h2{font-size:.8rem}
+ .student-dashboard .student-dashboard-alerts .alpa-warning-heading p,.student-dashboard .student-dashboard-alerts .student-remedial-warning-copy p{font-size:.72rem;line-height:1.5}
+ .student-dashboard .student-dashboard-alerts .alpa-details-button,.student-dashboard .student-dashboard-alerts .student-remedial-warning-action{width:86px;min-height:44px;padding:8px;font-size:.72rem;max-width:none}
+ .student-dashboard .student-dashboard-alerts .student-remedial-warning-action>i,.student-dashboard .student-dashboard-alerts .alpa-details-button>i{display:none}
+}
