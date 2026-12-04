@@ -1,0 +1,66 @@
+/* Student-only blue theme. All task controls and server actions are unchanged. */
+.remedial-student-page{background:#eaf3ff;color:#15244d}
+.remedial-student-page>.student-topbar{background:#102962;padding:10px 24px!important;border-bottom:1px solid #314b83;min-height:64px}
+.remedial-student-page .remedial-student-intro{padding:0;margin:0;background:none;border:0;border-radius:0;gap:11px}
+.remedial-student-page .remedial-student-avatar{width:36px;flex-basis:36px;height:36px;border:0;border-radius:50%;background:#fff;color:#168b7b;font-size:1.1rem}
+.remedial-student-page .remedial-student-intro small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.remedial-student-page .remedial-student-intro h1{font-size:.9rem;font-weight:700;line-height:1.4;color:#fff;margin:0;overflow-wrap:anywhere}
+.remedial-student-page .remedial-student-intro p{font-size:.78rem;line-height:1.4;color:#e0eaff;margin:2px 0 0}
+.remedial-student-page>main{max-width:960px;padding:18px 22px 36px!important}
+.remedial-hero{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:12px;overflow:hidden;min-height:142px;padding:22px 26px;margin-bottom:14px;border:1px solid #377cff;border-radius:12px;background:linear-gradient(115deg,#1636d8 0%,#2149f5 56%,#087cfa 100%);color:white;box-shadow:0 4px 12px #234ec916}
+.remedial-hero::before{content:'';position:absolute;z-index:-1;width:300px;height:180px;right:-60px;top:-80px;border:28px solid #439bff55;border-radius:50%;transform:rotate(-30deg)}
+.remedial-hero>div{min-width:0;z-index:1}.remedial-hero h2{font-size:1.8rem;font-weight:750;line-height:1.3;margin:0 0 6px;padding-left:11px;border-left:4px solid #ffd347;letter-spacing:-.025em}.remedial-hero p{font-size:.94rem;color:#edf4ff;margin:0;line-height:1.6}
+.remedial-hero>img{width:150px;height:124px;object-fit:contain;flex-shrink:0;margin:-14px -6px -14px 0}
+.remedial-student-page .remedial-student-guide{margin-bottom:12px}
+.remedial-student-page .remedial-student-guide ol{gap:12px}
+.remedial-student-page .remedial-student-guide li{position:relative;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:9px;background:#fff;border:1px solid #bfd5ff;border-radius:7px;color:#13265d;font-size:.85rem;font-weight:650;min-height:48px;padding:8px 10px;text-align:left;line-height:1.3}
+.remedial-student-page .remedial-student-guide li:not(:last-child)::after{content:'';position:absolute;right:-13px;top:50%;width:12px;border-top:2px solid #94d7bc}
+.remedial-student-page .remedial-student-guide li>span{background:#e6f0ff;color:#2555d2;border-radius:6px;width:27px;height:27px;flex-basis:27px;font-size:.9rem}
+.remedial-student-page .remedial-student-jump{margin-bottom:14px;border-color:#bfd5ff;border-radius:7px}
+.remedial-student-page .remedial-student-jump>summary{padding:10px 14px;justify-content:flex-start;min-height:46px;font-size:.86rem;color:#162759;gap:10px}
+.remedial-student-page .remedial-student-jump>summary>i{color:#2559d6;font-size:1rem}
+.remedial-student-page .remedial-student-jump>summary>span{margin-left:auto;background:#f3f7ff;color:#32457d;border-left:1px solid #c5d8ff;border-radius:0;padding:0 10px}
+.remedial-student-page .remedial-student-jump>summary::after{content:'⌄';color:#2459da;font-size:1.15rem}
+.remedial-student-page .remedial-student-jump nav{border-color:#d9e4fa}.remedial-student-page .remedial-student-jump nav a{color:#2145a5}
+.remedial-student-page .remedial-message{border:1px solid #c6d9ff;border-radius:10px;background:#fff;box-shadow:0 3px 9px #366bba09;margin-bottom:18px!important}
+.remedial-student-page .remedial-message:target{outline:2px solid #6594f5;outline-offset:2px}
+.remedial-student-page .remedial-message>.card-body{padding:20px}
+.remedial-student-page .remedial-message-heading{gap:12px;align-items:center;margin-bottom:10px}
+.remedial-subject-icon{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;background:#e0f8ea;color:#1c9c68;border-radius:7px;font-size:1.2rem}
+.remedial-student-page .remedial-message-heading h2{flex:1;flex-basis:0;color:#15214d;font-size:1.15rem;line-height:1.5;font-weight:750;margin:0}
+.remedial-student-page .remedial-student-meta{font-size:.81rem;color:#455580!important;line-height:1.7;margin-bottom:5px}
+.remedial-student-page .remedial-student-meta>i{color:#3264d5}
+.remedial-student-page .remedial-student-status{font-size:.71rem;min-height:26px}
+.remedial-student-page .remedial-student-status.is-complete{display:none}
+.remedial-student-page .remedial-read-state{color:#6e80a2;font-size:.7rem}
+.remedial-student-page .remedial-grade-context{margin:0 0 14px;padding:0;border-bottom:1px solid #d0dcf3;font-size:.8rem}
+.remedial-student-page .remedial-grade-context summary{color:#204fe1;font-weight:600;padding:4px 0;min-height:38px}
+.remedial-student-page .remedial-grade-context summary::before{content:'⌄';margin-right:9px}
+.remedial-student-page .remedial-grade-context summary::after{display:none}
+.remedial-student-page .remedial-summary{background:#eef4ff;color:#273c76}
+.remedial-student-page .remedial-student-deadline{padding:12px 14px;margin:0 0 14px;background:linear-gradient(100deg,#fff5df,#fff0c9);border-color:#ffd58c;border-radius:8px;color:#854500;font-size:.9rem;line-height:1.7}
+.remedial-student-page .remedial-student-deadline>i{font-size:1.2rem;margin-right:4px!important;color:#9a520b}
+.remedial-student-page .remedial-student-deadline strong{color:#aa4000}
+.remedial-student-page .remedial-student-question{padding:0;margin:0 0 14px;background:linear-gradient(#f0f7ff,#fbfdff);border:1px solid #c4dcff;border-radius:8px;overflow:hidden}
+.remedial-student-page .remedial-student-question h3{padding:11px 14px;margin:0;background:linear-gradient(90deg,#e5f1ff,#d5e8ff);color:#122765;font-size:1rem;line-height:1.5;border-bottom:1px solid #d6e5fa;gap:9px}
+.remedial-student-page .remedial-student-question h3>i{color:#275adb;background:#c2dcff;border-radius:4px;padding:4px}
+.remedial-student-page .remedial-student-question .remedial-instructions{padding:13px 14px;font-size:.95rem;line-height:1.8;color:#28365e}
+.remedial-question-list{list-style:none;counter-reset:question;margin:0;padding:12px 14px;display:grid;gap:9px;font-size:.94rem;line-height:1.7;color:#26345b}
+.remedial-question-list li{counter-increment:question;position:relative;padding-left:32px;overflow-wrap:anywhere}
+.remedial-question-list li::before{content:counter(question);position:absolute;left:0;top:1px;width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#d9e9ff;color:#1748bf;font-size:.8rem;font-weight:700}
+.remedial-student-page .remedial-task-sheet{border:1px solid #c4d8ff;border-radius:8px;margin:14px 0;padding:16px}
+.remedial-student-page .remedial-task-sheet>h3{background:#ecf3ff;color:#193c97;border-color:#d2e0fa;margin:-16px -16px 14px;padding:12px 14px}
+.remedial-student-page .remedial-task-step{background:#dbe8ff;color:#2456cf;border-color:#c4d7ff}
+.remedial-student-page .remedial-task-sheet.is-submitted{border:0;padding:0;margin:14px 0 0}
+.remedial-student-page .remedial-task-sheet.is-submitted>h3{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.remedial-student-page .remedial-task-status{position:relative;background:linear-gradient(100deg,#e8ffed,#dcfaee);border:1px solid #b3e8c7;border-radius:8px;color:#225d3c;font-size:.94rem;padding:14px 14px 14px 47px;line-height:1.75;margin-bottom:12px}
+.remedial-student-page .remedial-task-status::before{content:'✓';position:absolute;left:14px;top:16px;display:grid;place-items:center;width:23px;height:23px;border:2px solid #238457;border-radius:50%;font-size:.85rem;font-weight:700;line-height:1}
+.remedial-student-page .remedial-task-sheet.is-submitted>details{border:1px solid #c5d7fa;border-radius:6px;padding:0 12px;background:#fbfdff}
+.remedial-student-page .remedial-task-sheet.is-submitted>details>summary{color:#2041a3;font-weight:650;font-size:.9rem}
+.remedial-student-page .remedial-upload-actions .btn{background:#f5f9ff;border-color:#bacff6;color:#244eaa}
+.remedial-student-page .remedial-send>.btn{background:#2758dc;border-color:#2250ca;color:#fff}
+.remedial-student-page .remedial-send>.btn:hover{background:#2049bb}
+.remedial-student-page .form-control:focus{border-color:#5b8aeb;box-shadow:0 0 0 3px #487feb20}
+.remedial-student-page .btn:focus-visible,.remedial-student-page summary:focus-visible{outline-color:#779ce9}
+@media(max-width:767px){.remedial-student-page>.student-topbar{padding:9px 14px 9px 64px!important;min-height:64px}.remedial-student-page>main{padding:12px 10px 26px!important}.remedial-hero{padding:17px 14px;min-height:112px;border-radius:10px;gap:2px;margin-bottom:11px}.remedial-hero h2{font-size:clamp(1.2rem,5.5vw,1.7rem);padding-left:8px;border-left-width:3px}.remedial-hero p{font-size:.78rem;line-height:1.5;max-width:210px}.remedial-hero>img{width:105px;height:103px;margin:-8px -7px -8px -5px}.remedial-student-page .remedial-student-guide ol{gap:10px}.remedial-student-page .remedial-student-guide li{font-size:.72rem;gap:5px;padding:7px 5px;min-height:46px}.remedial-student-page .remedial-student-guide li>span{width:24px;height:24px;flex-basis:24px;font-size:.8rem}.remedial-student-page .remedial-message>.card-body{padding:14px 12px}.remedial-student-page .remedial-message-heading h2{font-size:1.03rem;flex:1;min-width:0}.remedial-student-page .remedial-message-heading{gap:9px;flex-wrap:wrap}.remedial-student-page .remedial-student-status{margin-left:43px}.remedial-subject-icon{width:34px;height:34px;flex-basis:34px;font-size:1.05rem}.remedial-student-page .remedial-student-meta{font-size:.76rem}.remedial-student-page .remedial-student-deadline{font-size:.82rem;padding:10px 11px;gap:3px 6px}.remedial-student-page .remedial-student-question h3{font-size:.94rem;padding:9px 11px}.remedial-question-list{padding:11px;font-size:.86rem;gap:8px}.remedial-question-list li{padding-left:29px}.remedial-student-page .remedial-student-question .remedial-instructions{padding:11px;font-size:.92rem}.remedial-student-page .remedial-task-status{font-size:.86rem;padding:12px 11px 12px 43px}.remedial-student-page .remedial-task-status::before{left:11px;top:14px}.remedial-student-page .remedial-task-sheet{padding:14px}.remedial-student-page .remedial-task-sheet>h3{margin:-14px -14px 14px}.remedial-student-page .remedial-task-sheet.is-submitted{padding:0}}
+@media(max-width:359px){.remedial-hero>img{width:84px}.remedial-hero h2{font-size:1.15rem}.remedial-hero p{font-size:.72rem}.remedial-student-page .remedial-student-guide li{font-size:.67rem}}
