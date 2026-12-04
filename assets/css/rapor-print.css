@@ -32,14 +32,14 @@ table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px so
 .sheet-watermark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:110mm;height:110mm;object-fit:contain;opacity:.06;z-index:2;pointer-events:none;user-select:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .signatures,.head-signature{break-inside:avoid;page-break-inside:avoid}
 .head-signature{min-width:0;overflow-wrap:anywhere}
-.head-signature .signature-space{height:22mm;min-height:22mm}
-.head-signature .signature-space{display:flex;align-items:center;justify-content:center}
-.head-signature-image{display:block;width:44mm;max-width:100%;height:22mm;object-fit:contain;filter:grayscale(1) brightness(1.12) contrast(1.3);mix-blend-mode:multiply}
+.head-signature .signature-space{height:16mm;min-height:16mm}
+.head-signature .signature-space{position:relative;display:flex;align-items:center;justify-content:center;overflow:visible}
+.head-signature-image{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:block;width:50mm;max-width:100%;height:28mm;object-fit:contain;filter:grayscale(1) brightness(1.12) contrast(1.3);mix-blend-mode:multiply}
 .head-signature strong{display:block}
 .signature-nip{margin-top:1mm;font-size:.9em}
-.signatures{grid-template-rows:auto 22mm auto auto;row-gap:0;align-items:start}
+.signatures{grid-template-rows:auto 16mm auto auto;row-gap:0;align-items:start;margin-top:4mm}
 .signatures>*{display:grid;grid-template-rows:subgrid;grid-row:span 4;min-width:0;break-inside:avoid;page-break-inside:avoid}
-.signatures .signature-space,.signatures .signature-space.parent{height:22mm;min-height:22mm}
+.signatures .signature-space,.signatures .signature-space.parent{height:16mm;min-height:16mm}
 .signatures strong{display:block;align-self:start}
 
 /* Print presentation only: source text remains unchanged in storage. */
