@@ -79,7 +79,7 @@ function rapor_print_template_rows(array $saved,array $report=[]): array {
     usort($rows,static fn($a,$b)=>$a['sort']<=>$b['sort']);return array_column($rows,'row');
 }
 
-/** Apply resolved values without changing teachers, descriptions, advice or saved records. */
+/** Apply print values and explicitly mapped teachers without rewriting saved records. */
 function rapor_print_apply_source_values(array $rows,array $report): array {
     if(empty($report['print_source_values']))return $rows;
     $values=$report['print_source_values'];$level=rapor_print_level($report);
@@ -89,6 +89,7 @@ function rapor_print_apply_source_values(array $rows,array $report): array {
         if($title!==null&&array_key_exists($title,$values)){
             if($title===$vocational){if($seenVocational)continue;$seenVocational=true;}
             $row['nilai_akhir']=$values[$title];
+            if(array_key_exists($title,$report['print_source_teachers']??[]))$row['nama_guru']=$report['print_source_teachers'][$title];
         }
         $result[]=$row;
     }

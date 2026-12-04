@@ -39,7 +39,7 @@ function rapor_print_batch(PDO $db,int $kelas,string $tahun,string $semester,str
         $roster=$q->fetchAll();foreach($roster as $s)if(!isset($savedStudents[(int)$s['id']]))$missing[]=$s['nama_lengkap'];
         $ranking=rapor_ranking_calculate(rapor_ranking_enrich($db,$reports),$roster);
         $ranking=rapor_ranking_manual_resolve($db,$ranking,$kelas,$tahun,$semester,$jenis);
-        foreach($reports as &$report){$report=rapor_print_identity($db,$report);$report['peringkat']=rapor_ranking_for_report($ranking,(int)$report['id']);$report['mulok']=rapor_mulok($db,$report);$report['print_source_values']=rapor_print_source_values($db,$report);$report['catatan_wali_kelas']=rcn_effective($db,$report);}unset($report);
+        foreach($reports as &$report){$report=rapor_print_identity($db,$report);$report['peringkat']=rapor_ranking_for_report($ranking,(int)$report['id']);$report['mulok']=rapor_mulok($db,$report);$teachers=[];$report['print_source_values']=rapor_print_source_values($db,$report,$teachers);$report['print_source_teachers']=$teachers;$report['catatan_wali_kelas']=rcn_effective($db,$report);}unset($report);
         $db->commit();return ['reports'=>$reports,'missing'=>$missing];
     }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
 }
@@ -51,7 +51,7 @@ function rapor_print_single(PDO $db,int $id): ?array {
         if($report){
             $report=rapor_print_identity($db,$report);
             $report['catatan_wali_kelas']=rcn_effective($db,$report);
-            $report['mulok']=rapor_mulok($db,$report);$report['print_source_values']=rapor_print_source_values($db,$report);
+            $report['mulok']=rapor_mulok($db,$report);$teachers=[];$report['print_source_values']=rapor_print_source_values($db,$report,$teachers);$report['print_source_teachers']=$teachers;
             $report['peringkat']=(int)$report['kelas_id']>0?rapor_ranking_for_report(rapor_ranking_load($db,(int)$report['kelas_id'],$report['tahun_ajaran'],$report['semester'],$report['jenis']),$id):['peringkat'=>null,'peserta'=>0,'sementara'=>false,'masalah'=>['Kelas arsip tidak tersedia untuk perbandingan.']];
         }
         $db->commit();return $report;
