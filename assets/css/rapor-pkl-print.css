@@ -10,3 +10,7 @@
 .pkl-signature-heading{min-height:13mm}
 .pkl-signature-space,.pkl-compact .pkl-signature-space{position:relative;height:16mm;overflow:visible}
 .pkl-signature-space img,.pkl-compact .pkl-signature-space img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:block;width:50mm;max-width:100%;height:28mm;object-fit:contain;filter:grayscale(1) brightness(1.12) contrast(1.3);mix-blend-mode:multiply}
+
+/* Keep workplace identity labels on one line, including in compact F4 output. */
+.pkl-identities dl:last-child{grid-template-columns:43mm minmax(0,1fr)}
+.pkl-identities dl:last-child dt{white-space:nowrap;overflow-wrap:normal}
