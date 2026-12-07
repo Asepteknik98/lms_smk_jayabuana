@@ -39,7 +39,7 @@ try{
             pkl_review_confirm($db,$user,$id,$entry['fingerprint']);unset($_SESSION['pkl_review_previews'][$token]);$_SESSION['pkl_success']='Pemeriksaan admin tersimpan. Rapor dapat dikunci selama data tidak berubah.';
         }
         else throw new RuntimeException('Aksi tidak valid.');
-        if(!$stay)redirect('rapor_pkl.php?'.http_build_query(['penugasan_id'=>$id]+($sid?['siswa_id'=>$sid]:[])));
+        if(!$stay)redirect('rapor_pkl.php?'.http_build_query(['penugasan_id'=>$id,'step'=>max(1,min(5,(int)($_POST['wizard_step']??2)))]+($sid?['siswa_id'=>$sid]:[])));
     }
 }catch(PklAccessDenied $e){http_response_code(403);$error=$e->getMessage();}catch(Throwable $e){if($e instanceof PDOException){error_log('Rapor PKL: '.$e->getMessage());$error='Data belum dapat disimpan. Muat ulang halaman dan coba kembali.';}else $error=$e->getMessage();}
 if($ready){
@@ -58,13 +58,15 @@ $teachers=$db->query('SELECT id,nama_lengkap FROM guru ORDER BY nama_lengkap')->
 $classes=$admin?array_values(array_filter($db->query('SELECT * FROM kelas ORDER BY nama_kelas')->fetchAll(),'pkl_is_eleven')):[];
 $eligibleWali=$admin?$db->query('SELECT g.id,g.nama_lengkap FROM guru g JOIN users u ON u.id=g.user_id WHERE u.role_id=2 AND u.is_active=1 ORDER BY g.nama_lengkap')->fetchAll():[];
 if($assignment){$classState=pkl_class_state($db,$assignment);$reviewed=pkl_has_review($db,$assignment,$classState);}
+$wizardStep=(int)($_POST['wizard_step']??$_GET['step']??($student?3:($assignment?2:1)));
+if($wizardStep<1||$wizardStep>5)$wizardStep=1;
 $success=$_SESSION['pkl_success']??'';unset($_SESSION['pkl_success']);
 require __DIR__.'/header.php';require __DIR__.'/sidebar.php';
 $hidden=static function(array $fields=[]):void{foreach(['csrf_token'=>$_SESSION['csrf_token']]+$fields as $k=>$v)echo '<input type="hidden" name="'.sanitize($k).'" value="'.sanitize((string)$v).'">';};
 ?>
-<link rel="stylesheet" href="../assets/css/rapor-pkl.css?v=4">
+<link rel="stylesheet" href="../assets/css/rapor-pkl.css?v=5">
 <?php if(!$admin): ?><link rel="stylesheet" href="../assets/css/rapor-pkl-teacher.css?v=2"><?php endif ?>
-<div id="page-content-wrapper" class="pkl-workspace <?= !$admin?'pkl-teacher-workspace':'' ?>"><nav class="navbar top-navbar px-4 py-3"><h1 class="h5 mb-0"><i class="fa-solid fa-briefcase me-2" aria-hidden="true"></i>Rapor PKL</h1><span class="pkl-paper-label">F4 &middot; 1 lembar per siswa</span></nav><main class="container-fluid p-3 p-md-4">
+<div id="page-content-wrapper" class="pkl-workspace <?= !$admin?'pkl-teacher-workspace':'' ?>"><nav class="navbar top-navbar px-4 py-3"><h1 class="h5 mb-0"><i class="fa-solid fa-briefcase me-2" aria-hidden="true"></i>Rapor PKL</h1><span class="pkl-paper-label">F4 &middot; 1 lembar per siswa</span></nav><main class="container-fluid p-3 p-md-4" data-pkl-wizard data-step="<?= $wizardStep ?>" data-assignment="<?= $assignment?'1':'0' ?>">
 <header class="pkl-intro"><h2><?= $admin?'Penugasan rapor PKL':'Pengisian rapor PKL' ?></h2><p><?= $admin?'Pilih kelas 11, periode, dan wali kelas yang bertugas.':'Isi rapor sesuai kelas dan periode yang ditugaskan admin.' ?></p></header>
 <?php if($error): ?><div class="alert alert-danger" role="alert"><?= sanitize($error) ?></div><?php endif ?><?php if($success): ?><div class="alert alert-success" role="status"><?= sanitize($success) ?></div><?php endif ?>
 <?php if(!$ready): ?><div class="alert alert-warning">Penyimpanan rapor PKL belum tersedia. Hubungi admin untuk mengaktifkan modul PKL.</div><?php else: ?>
@@ -82,4 +84,4 @@ $hidden=static function(array $fields=[]):void{foreach(['csrf_token'=>$_SESSION[
 <div class="table-responsive pkl-roster-table" tabindex="0" role="region" aria-label="Daftar siswa dan kesiapan rapor PKL"><table class="table align-middle"><thead><tr><th>Siswa</th><th>Status rapor PKL</th><th>Aksi</th></tr></thead><tbody><?php foreach($roster as $s): $r=$reports[(int)$s['id']]??null; ?><tr><th scope="row"><?= sanitize($s['nama_lengkap']) ?><small>NIS <?= sanitize($s['nis']??'') ?></small></th><td><?= !$r?'Belum disimpan':(pkl_complete($r)?'Lengkap':'Draf belum lengkap') ?><?php if($classState['missing'][(int)$s['id']]): ?><details class="pkl-missing"><summary><?= count($classState['missing'][(int)$s['id']]) ?> isian perlu dilengkapi</summary><ul><?php foreach($classState['missing'][(int)$s['id']] as $issue): ?><li><?= sanitize($issue) ?></li><?php endforeach ?></ul></details><?php endif ?></td><td><div class="pkl-row-actions"><a class="btn btn-outline-primary btn-sm" href="?penugasan_id=<?= $id ?>&amp;siswa_id=<?= (int)$s['id'] ?>#pkl-editor"><?= $assignment['terkunci']?'Lihat':'Isi / edit' ?></a><?php if($r): ?><a class="btn btn-primary btn-sm" href="rapor_pkl_cetak.php?id=<?= (int)$r['id'] ?>"><i class="fa-solid fa-print me-1" aria-hidden="true"></i>Cetak siswa</a><?php endif ?></div></td></tr><?php endforeach ?><?php if(!$roster): ?><tr><td colspan="3">Belum ada siswa di kelas ini.</td></tr><?php endif ?></tbody></table></div></div></section>
 <?php require __DIR__.'/rapor_pkl_bulk_view.php'; ?>
 <?php if($student):require __DIR__.'/rapor_pkl_editor_view.php';endif ?>
-<?php endif;endif ?></main></div><?php require __DIR__.'/footer.php'; ?>
+<?php endif;endif ?><script src="../assets/js/rapor-pkl-wizard.js?v=1" defer></script></main></div><?php require __DIR__.'/footer.php'; ?>

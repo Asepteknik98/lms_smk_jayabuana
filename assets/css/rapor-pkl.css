@@ -20,3 +20,21 @@
 .pkl-calculation p{padding:8px 12px;border-left:2px solid #c9d4cc;margin:4px 0}
 .pkl-workspace .pkl-import-panel{border:1px solid #d2d8d5;background:#fff;border-radius:3px}
 .pkl-workspace .pkl-import-panel>summary{padding:10px 13px;font-size:.84rem;min-height:44px;background:#f4f6f5}
+
+/* One PKL screen at a time; retain the worksheet borders and existing forms. */
+.pkl-workspace [hidden]{display:none!important}
+.pkl-wizard-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid #cfd7d2;margin-bottom:16px;background:#fff;scroll-margin-top:12px}
+.pkl-wizard-nav button{display:flex;align-items:center;gap:8px;min-height:58px;padding:10px 12px;border:0;border-right:1px solid #d7ded9;background:#f4f6f5;color:#596b60;font:inherit;font-size:.79rem;text-align:left}
+.pkl-wizard-nav button:last-child{border-right:0}
+.pkl-wizard-nav button>span{display:grid;place-items:center;width:23px;height:23px;flex-shrink:0;border:1px solid #cdd8d0;background:white;font-size:.72rem}
+.pkl-wizard-nav button>i{flex-shrink:0;font-size:1rem}
+.pkl-wizard-nav button.active{background:#e5f0e9;color:#235b3b;box-shadow:inset 0 -3px #347458}
+.pkl-wizard-nav button.active>span{background:#347458;color:white;border-color:#347458}
+.pkl-wizard-nav button:disabled{opacity:.5;cursor:not-allowed}
+.pkl-wizard-nav button:focus-visible{outline:2px solid #347458;outline-offset:-3px}
+.pkl-wizard-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid #d2dbd5;margin-top:16px}
+.pkl-wizard-footer>span{font-size:.77rem;color:#697a6e;text-align:center}
+.pkl-wizard-screen:empty{display:none}
+@media(max-width:900px){.pkl-wizard-nav{grid-template-columns:1fr}.pkl-wizard-nav button{min-height:44px;border-right:0;border-bottom:1px solid #d7ded9;padding:8px 12px}.pkl-wizard-nav button:last-child{border-bottom:0}.pkl-wizard-nav button.active{box-shadow:inset 3px 0 #347458}.pkl-wizard-footer{flex-wrap:wrap}.pkl-wizard-footer>span{order:-1;flex-basis:100%}}
+
+.pkl-student-picker>summary{cursor:pointer;min-height:36px;padding:8px 0;font-size:.82rem;color:#347458}
