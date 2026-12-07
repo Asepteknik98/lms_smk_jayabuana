@@ -360,11 +360,11 @@ memiliki penanda semester aktif terpusat; halaman memakai periode rapor yang
 sedang dikerjakan dan menampilkannya secara eksplisit.
 
 `siswa_id=0` menyimpan catatan umum; ID siswa lainnya menyimpan catatan pribadi.
-Catatan pribadi yang terisi didahulukan. Catatan pribadi kosong memakai catatan
-umum kelas. Jika belum ada entri pribadi baru, catatan lama pada rapor tetap
-diperlakukan sebagai catatan pribadi agar dokumen lama tidak kehilangan isi.
-Mengosongkan catatan pribadi melalui halaman baru membuat fallback ke catatan
-kelas, tanpa perlu menghapus data lama. Tidak ada penyalinan otomatis antarsemester.
+Catatan umum kelas yang terisi didahulukan untuk seluruh siswa sesuai kelas,
+tahun ajaran, dan semester, pada rapor UTS maupun UAS. Jika catatan umum kosong,
+gunakan catatan pribadi; jika entri pribadi belum ada, gunakan teks arsip rapor.
+Catatan pribadi dan arsip tetap disimpan tanpa ditimpa oleh catatan umum.
+Tidak ada penyalinan otomatis antarsemester.
 
 Guru hanya dapat mengelola kelas dengan penugasan `wali_guru_id` pada
 `rapor_administrasi` di semester/tahun yang sama; admin dapat mengelola seluruh
@@ -618,10 +618,10 @@ sehingga kunci salah satu rapor tetap mencegah pengeditan catatan bersama.
 Halaman menampilkan alasan penguncian dan menonaktifkan editor ketika terkunci.
 Tidak ada migrasi baru atau pengubahan catatan lama secara otomatis.
 
-Prioritas lama dipertahankan: catatan pribadi baru, atau catatan pribadi pada
-arsip lama jika belum ada pengaturan baru, didahulukan bila tidak kosong.
-Catatan kelas menjadi cadangan. Catatan pribadi yang sengaja dikosongkan
-kembali mengikuti catatan kelas, tanpa menghidupkan kembali teks arsip lama.
+Prioritas diperbarui sesuai permintaan sekolah pada 7 Desember 2026: catatan
+umum kelas yang terisi berlaku untuk seluruh siswa dan mengalahkan catatan pribadi
+maupun arsip. Kosongkan catatan umum untuk kembali menggunakan catatan pribadi.
+Catatan pribadi yang sengaja dikosongkan tidak menghidupkan kembali teks arsip lama.
 Editor teks arsip lama mengambil jenis rapor yang sedang dibuka, sehingga
 teks UTS tidak terbaca sebagai isian UAS secara tidak sengaja.
 

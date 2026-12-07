@@ -20,10 +20,11 @@ function rcn_version(?array $row): string {return hash('sha256',json_encode($row
 function rcn_effective(PDO $db,array $report): string {
     $legacy=(string)($report['catatan_wali_kelas']??'');
     if(empty($report['kelas_id'])||!rcn_ready($db))return $legacy;
+    // A filled class note applies to every student in this exact period.
+    $classNote=(string)(rcn_load($db,(int)$report['kelas_id'],$report['tahun_ajaran'],$report['semester'],0)['catatan']??'');
+    if(trim($classNote)!=='')return $classNote;
     $personal=rcn_load($db,(int)$report['kelas_id'],$report['tahun_ajaran'],$report['semester'],(int)$report['siswa_id']);
-    $note=$personal===null?$legacy:$personal['catatan'];
-    if(trim($note)!=='')return $note;
-    return rcn_load($db,(int)$report['kelas_id'],$report['tahun_ajaran'],$report['semester'],0)['catatan']??'';
+    return $personal===null?$legacy:(string)$personal['catatan'];
 }
 function rcn_save(PDO $db,array $data,int $user,?string $version=null): void {
     if(!rcn_ready($db))throw new RuntimeException('Jalankan migrasi database/2026_11_30_rapor_catatan.sql terlebih dahulu.');

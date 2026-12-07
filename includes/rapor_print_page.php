@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__.'/../config/auth.php';
 check_access([1,2]);
+header('Cache-Control: private, no-store');
 require_once __DIR__.'/rapor_print_data.php';
 require_once __DIR__.'/rapor_print_view.php';
 require_once __DIR__.'/rapor_judul.php';
