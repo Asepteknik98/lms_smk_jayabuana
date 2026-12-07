@@ -16,7 +16,7 @@
                 group = row.dataset.group;
                 number = 0;
                 const heading = document.createElement('tr'); heading.className = 'group-heading';
-                const cell = document.createElement('td'); cell.colSpan = 4;
+                const cell = document.createElement('td'); cell.colSpan = 5;
                 cell.textContent = row.dataset.groupTitle || (/kejuruan/i.test(group) ? 'B. Muatan Mata Pelajaran Kejuruan' : /mulok|lokal/i.test(group) ? 'C. Muatan Lokal' : /umum/i.test(group) ? 'A. Muatan Mata Pelajaran Umum' : group);
                 heading.append(cell); body.append(heading);
             }

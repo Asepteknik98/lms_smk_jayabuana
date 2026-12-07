@@ -44,14 +44,14 @@ function rapor_print_head_signature(array $report): void {
 }
 function rapor_print_table(array $rows): void {
     ?>
-    <table class="grades"><colgroup><col style="width:5%"><col style="width:45%"><col style="width:10%"><col style="width:40%"></colgroup>
-    <thead><tr><th rowspan="2">NO</th><th rowspan="2">MATA PELAJARAN</th><th colspan="2">NILAI</th></tr><tr><th>NILAI</th><th>DESKRIPSI CAPAIAN PEMBELAJARAN</th></tr></thead>
+    <table class="grades"><colgroup><col style="width:5%"><col style="width:45%"><col style="width:7%"><col style="width:10%"><col style="width:33%"></colgroup>
+    <thead><tr><th rowspan="2">NO</th><th rowspan="2">MATA PELAJARAN</th><th colspan="3">NILAI</th></tr><tr><th>KKTP</th><th>NILAI</th><th>DESKRIPSI CAPAIAN PEMBELAJARAN</th></tr></thead>
     <tbody data-grade-body>
     <?php $previousGroup=null;$groupNumber=0;foreach($rows as $i=>$m): $group=$m['kelompok']?:'Mata Pelajaran';$groupTitle=rapor_print_group_title($group);if($previousGroup!==$group):$previousGroup=$group;$groupNumber=0; ?>
-    <tr class="group-heading"><td colspan="4"><?= rapor_print_escape($groupTitle) ?></td></tr><?php endif ?>
-    <tr data-grade-row data-group="<?= rapor_print_escape($group) ?>" data-group-title="<?= rapor_print_escape($groupTitle) ?>"><td class="center"><?= ++$groupNumber ?></td><td><div class="subject-name"><?= rapor_print_escape($m['nama_mapel']) ?></div><div class="teacher">Guru: <strong><?= rapor_print_person_name((string)$m['nama_guru']) ?></strong></div></td><td class="score"><?= !empty($m['mulok_otomatis'])&&$m['nilai_akhir']===null?'&mdash;':rapor_print_number($m['nilai_akhir']) ?></td><td class="narrative"><div class="learning-description"><?= nl2br(rapor_print_escape($m['deskripsi']??'')) ?></div><?php if(trim($m['saran']??'')!==''): ?><div class="advice"><strong>Saran:</strong> <?= nl2br(rapor_print_escape($m['saran'])) ?></div><?php endif ?></td></tr>
+    <tr class="group-heading"><td colspan="5"><?= rapor_print_escape($groupTitle) ?></td></tr><?php endif ?>
+    <tr data-grade-row data-group="<?= rapor_print_escape($group) ?>" data-group-title="<?= rapor_print_escape($groupTitle) ?>"><td class="center"><?= ++$groupNumber ?></td><td><div class="subject-name"><?= rapor_print_escape($m['nama_mapel']) ?></div><div class="teacher">Guru: <strong><?= rapor_print_person_name((string)$m['nama_guru']) ?></strong></div></td><td class="center kktp">75</td><td class="score"><?= !empty($m['mulok_otomatis'])&&$m['nilai_akhir']===null?'&mdash;':rapor_print_number($m['nilai_akhir']) ?></td><td class="narrative"><div class="learning-description"><?= nl2br(rapor_print_escape($m['deskripsi']??'')) ?></div><?php if(trim($m['saran']??'')!==''): ?><div class="advice"><strong>Saran:</strong> <?= nl2br(rapor_print_escape($m['saran'])) ?></div><?php endif ?></td></tr>
     <?php endforeach ?>
-    <?php if(!$rows): ?><tr class="empty-grades"><td colspan="4">Belum ada mata pelajaran tersimpan. Lengkapi dan simpan nilai pada halaman pengisian rapor.</td></tr><?php endif ?>
+    <?php if(!$rows): ?><tr class="empty-grades"><td colspan="5">Belum ada mata pelajaran tersimpan. Lengkapi dan simpan nilai pada halaman pengisian rapor.</td></tr><?php endif ?>
     </tbody></table>
     <?php
 }
@@ -92,7 +92,7 @@ function rapor_print_render(array $r): void {
     <div class="identity"><dl><dt>Nama Siswa</dt><dd>: <?= rapor_print_escape($r['nama_siswa']) ?></dd><dt>NIS</dt><dd>: <?= rapor_print_escape($r['nis']) ?></dd><dt>NISN</dt><dd>: <?= rapor_print_escape($r['nisn']) ?></dd></dl><dl><dt>Kelas</dt><dd>: <?= rapor_print_escape($r['nama_kelas']) ?></dd><dt>Semester</dt><dd>: <?= $r['semester']==='Genap'?'2 (Genap)':'1 (Ganjil)' ?></dd><dt>Tahun Ajaran</dt><dd>: <?= rapor_print_escape($r['tahun_ajaran']) ?></dd></dl></div>
     <?php if($page===1): ?>
     <?php rapor_print_table($rows); ?>
-    <table class="totals"><colgroup><col style="width:50%"><col style="width:10%"><col style="width:40%"></colgroup><tr><th>JUMLAH</th><td><?= $complete?rapor_print_number($sum):'' ?></td><td></td></tr><tr><th>RATA-RATA</th><td><?= $complete?rapor_print_number($sum/$academicCount):'' ?></td><td></td></tr><?php $rankInfo=$r['peringkat']??[];$rank=$rankInfo['peringkat']??null;$showRank=$rank!==null&&(int)$rank>=1&&(int)$rank<=10; ?><tr class="ranking-total"><th>Peringkat kelas<?= $showRank&&!empty($rankInfo['sementara'])?' (sementara)':'' ?></th><td class="ranking-value"><?= $showRank?(int)$rank:'-' ?></td><td><?= $showRank?'dari '.(int)($rankInfo['peserta']??0).' siswa':'' ?></td></tr></table>
+    <table class="totals"><colgroup><col style="width:57%"><col style="width:10%"><col style="width:33%"></colgroup><tr><th>JUMLAH</th><td><?= $complete?rapor_print_number($sum):'' ?></td><td></td></tr><tr><th>RATA-RATA</th><td><?= $complete?rapor_print_number($sum/$academicCount):'' ?></td><td></td></tr><?php $rankInfo=$r['peringkat']??[];$rank=$rankInfo['peringkat']??null;$showRank=$rank!==null&&(int)$rank>=1&&(int)$rank<=10; ?><tr class="ranking-total"><th>Peringkat kelas<?= $showRank&&!empty($rankInfo['sementara'])?' (sementara)':'' ?></th><td class="ranking-value"><?= $showRank?(int)$rank:'-' ?></td><td><?= $showRank?'dari '.(int)($rankInfo['peserta']??0).' siswa':'' ?></td></tr></table>
     <?php else: ?>
     <h3>D. EKSTRAKURIKULER</h3>
     <div class="extra-columns">
