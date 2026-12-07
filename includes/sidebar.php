@@ -279,9 +279,24 @@ if ($role_id === 3 && class_exists('Database')) {
     </button>
     <?php endif; ?>
     <div class="list-group list-group-flush mt-3">
-        <?php if (in_array($role_id, [1, 2], true)): ?>
+        <?php if ($role_id === 1): ?>
         <a href="rapor.php" class="list-group-item list-group-item-action <?= $current_page === 'rapor.php' ? 'active' : '' ?>"><i class="fa-solid fa-file-lines me-2"></i><span class="sidebar-menu-label">Rapor Siswa</span></a>
         <a href="rapor_pkl.php" class="list-group-item list-group-item-action <?= in_array($current_page,['rapor_pkl.php','rapor_pkl_cetak.php'],true)?'active':'' ?>"><i class="fa-solid fa-briefcase me-2" aria-hidden="true"></i><span class="sidebar-menu-label">Rapor PKL</span></a>
+        <?php elseif ($role_id === 2): ?>
+        <?php
+        $sidebar_rapor_siswa_aktif = in_array($current_page, ['rapor.php','rapor_pengaturan.php','rapor_catatan.php','rapor_kehadiran_import.php','rapor_peringkat.php','rapor_cetak.php'], true);
+        $sidebar_rapor_pkl_aktif = in_array($current_page, ['rapor_pkl.php','rapor_pkl_cetak.php'], true);
+        $sidebar_rapor_aktif = $sidebar_rapor_siswa_aktif || $sidebar_rapor_pkl_aktif;
+        ?>
+        <a href="#sidebarRaporGuru" class="list-group-item list-group-item-action <?= $sidebar_rapor_aktif ? 'active' : '' ?>" data-bs-toggle="collapse" role="button" aria-expanded="<?= $sidebar_rapor_aktif ? 'true' : 'false' ?>" aria-controls="sidebarRaporGuru">
+            <i class="fa-solid fa-file-lines me-2" aria-hidden="true"></i>
+            <span class="flex-grow-1">Rapor</span>
+            <i class="fa-solid fa-chevron-down sidebar-menu-chevron" aria-hidden="true"></i>
+        </a>
+        <div class="collapse sidebar-submenu <?= $sidebar_rapor_aktif ? 'show' : '' ?>" id="sidebarRaporGuru">
+            <a href="rapor.php" class="list-group-item list-group-item-action <?= $sidebar_rapor_siswa_aktif ? 'active' : '' ?>"><i class="fa-solid fa-file-lines me-2" aria-hidden="true"></i><span class="sidebar-menu-label">Rapor Siswa</span></a>
+            <a href="rapor_pkl.php" class="list-group-item list-group-item-action <?= $sidebar_rapor_pkl_aktif ? 'active' : '' ?>"><i class="fa-solid fa-briefcase me-2" aria-hidden="true"></i><span class="sidebar-menu-label">Rapor PKL</span></a>
+        </div>
         <?php endif; ?>
         <?php if ($role_id === 1): ?>
         <a href="index.php" class="list-group-item list-group-item-action <?= ($current_page == 'index.php') ? 'active' : '' ?>">
@@ -383,7 +398,7 @@ if ($role_id === 3 && class_exists('Database')) {
         <a href="rekap_nilai_guru.php" class="list-group-item list-group-item-action <?= in_array($current_page,['rekap_nilai_guru.php','pesan_remedial.php'],true) ? 'active' : '' ?>">
             <i class="fa-solid fa-chart-column me-2"></i> Rekap Nilai
         </a>
-        <a href="rapor_pkl.php" class="list-group-item list-group-item-action <?= in_array($current_page,['rapor_pkl.php','rapor_pkl_cetak.php'],true)?'active':'' ?>"><i class="fa-solid fa-briefcase me-2" aria-hidden="true"></i> Rapor PKL</a>
+
         <a href="rekap_mengajar.php" class="list-group-item list-group-item-action <?= ($current_page === 'rekap_mengajar.php') ? 'active' : '' ?>">
             <i class="fa-solid fa-person-chalkboard me-2"></i> Rekap Mengajar
         </a>
