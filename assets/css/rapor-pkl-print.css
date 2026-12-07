@@ -5,3 +5,8 @@
 .pkl-compact .pkl-letterhead img{max-height:28mm}.pkl-compact .pkl-identities{margin:1.5mm 0 2mm}.pkl-compact .pkl-identities dl{row-gap:.65mm}.pkl-compact .pkl-subject>div:first-child{padding:.7mm 1mm;min-height:4mm}.pkl-compact .pkl-teacher{padding:.6mm 1mm;min-height:3mm}.pkl-compact th,.pkl-compact td{padding:.45mm .7mm}.pkl-compact .pkl-subject{padding:0}.pkl-compact .pkl-extras td,.pkl-compact .pkl-extras th{padding:.3mm .7mm}.pkl-compact h3{margin:2mm 0 .8mm}.pkl-compact .pkl-notes{margin-top:2mm}.pkl-compact .pkl-signatures{margin-top:3mm}.pkl-compact .pkl-signature-space{height:10mm}.pkl-compact .pkl-signature-space img{height:11mm}
 
 .pkl-review-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:210mm;margin:12px auto;padding:14px 16px;border:1px solid #b9d4c3;background:#edf7f0;color:#3a5e46;font-size:13px;line-height:1.6}.pkl-review-toolbar button{padding:10px 13px;min-height:44px;background:#28754e;color:white;border:0;border-radius:5px;cursor:pointer;font-weight:600}.pkl-review-toolbar button:disabled{background:#879b8e;cursor:wait}@media(max-width:700px){.pkl-review-toolbar{margin:10px 12px;flex-direction:column;align-items:stretch}}@media print{.pkl-review-toolbar{display:none!important}}
+
+/* Match the regular report signature dimensions and bottom alignment. */
+.pkl-signature-heading{min-height:13mm}
+.pkl-signature-space,.pkl-compact .pkl-signature-space{position:relative;height:16mm;overflow:visible}
+.pkl-signature-space img,.pkl-compact .pkl-signature-space img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:block;width:50mm;max-width:100%;height:28mm;object-fit:contain;filter:grayscale(1) brightness(1.12) contrast(1.3);mix-blend-mode:multiply}
