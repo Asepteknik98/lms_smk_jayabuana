@@ -27,7 +27,8 @@ function rapor_print_subject_title(string $name,int $level): ?string {
         'Seni & Budaya'=>['Seni Budaya','Seni dan Budaya'],
         'Matematika'=>[],
         'Bahasa Inggris'=>['B Inggris','B. Inggris'],
-        'Informatika'=>['Koding dan Kecerdasan Artifisial'],
+        'Informatika'=>[],
+        'Koding dan Kecerdasan Artifisial'=>[],
         'Projek Ilmu Pengetahuan Alam & Sosial'=>['Ilmu Pengetahuan Sosial','IPS','Project Ilmu Pengetahuan Alam dan Sosial','IPAS','Projek IPAS','Proyek IPAS','Project IPAS','Projek Ilmu Pengetahuan Alam dan Sosial','Proyek Ilmu Pengetahuan Alam dan Sosial','Ilmu Pengetahuan Alam dan Sosial'],
         'Dasar-Dasar Program Keahlian'=>['Dasar Dasar Kejuruan','Dasar Program Keahlian'],
         'Konsentrasi Keahlian'=>['Kejuruan'],
@@ -63,7 +64,7 @@ function rapor_print_template_rows(array $saved,array $report=[]): array {
     $rows=[];$present=[];
     foreach(array_values($saved) as $index=>$row){
         $title=rapor_print_subject_title((string)$row['nama_mapel'],$level);
-        if(in_array($title,['Projek Ilmu Pengetahuan Alam & Sosial','Informatika'],true))$row['nama_mapel']=$title;
+        if(in_array($title,['Projek Ilmu Pengetahuan Alam & Sosial','Informatika','Koding dan Kecerdasan Artifisial'],true))$row['nama_mapel']=$title;
         if(isset($positions[$title])){[$group,$order]=$positions[$title];$row['nama_mapel']=$title;$present[$title]=true;}
         else{
             $key=rapor_print_subject_key((string)($row['kelompok']??''));
@@ -83,12 +84,11 @@ function rapor_print_template_rows(array $saved,array $report=[]): array {
 function rapor_print_apply_source_values(array $rows,array $report): array {
     if(empty($report['print_source_values'])&&empty($report['print_source_descriptions']))return $rows;
     $values=$report['print_source_values']??[];$level=rapor_print_level($report);
-    $vocational=$level===10?'Dasar-Dasar Program Keahlian':'Konsentrasi Keahlian';$seenVocational=false;$seenInformatika=false;$result=[];
+    $vocational=$level===10?'Dasar-Dasar Program Keahlian':'Konsentrasi Keahlian';$seenVocational=false;$result=[];
     foreach($rows as $row){
         $title=rapor_print_subject_title((string)$row['nama_mapel'],$level);
         if($title!==null&&array_key_exists($title,$values)){
             if($title===$vocational){if($seenVocational)continue;$seenVocational=true;}
-            if($title==='Informatika'){if($seenInformatika)continue;$seenInformatika=true;}
             $row['nilai_akhir']=$values[$title];
             if(array_key_exists($title,$report['print_source_teachers']??[]))$row['nama_guru']=$report['print_source_teachers'][$title];
         }

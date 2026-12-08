@@ -35,6 +35,8 @@ function rapor_print_source_values(PDO $db,array $report,?array &$teachers=null,
     if($level<=11){$values['Sejarah']=$pancasilaValue;$teachers['Sejarah']=count($pancasila)===1?(string)$pancasila[0]['nama_guru']:'';}
     $values['Informatika']=count($coding)===1?rapor_print_source_average($coding):null;
     $teachers['Informatika']=count($coding)===1?(string)$coding[0]['nama_guru']:'';
+    $values['Koding dan Kecerdasan Artifisial']=$values['Informatika'];
+    $teachers['Koding dan Kecerdasan Artifisial']=$teachers['Informatika'];
     if($level>=11)$values['Mata Pelajaran Pilihan']=$values[$vocationalTitle];
     return $values;
 }
@@ -60,7 +62,7 @@ function rapor_informatika_live_rows(array $rows,array $sources): array {
     $coding=array_values(array_filter($sources,static fn(array $s):bool=>rapor_print_subject_key($s['nama_mapel'])===rapor_print_subject_key('Koding dan Kecerdasan Artifisial')));
     $source=count($coding)===1?$coding[0]:null;
     foreach($rows as &$row){
-        if(rapor_print_subject_title((string)$row['nama_mapel'],10)!=='Informatika')continue;
+        if(!in_array(rapor_print_subject_title((string)$row['nama_mapel'],10),['Informatika','Koding dan Kecerdasan Artifisial'],true))continue;
         $row['nilai_akhir']=$source['nilai_akhir']??null;
         $row['nama_guru']=$source['nama_guru']??'';
         $row['deskripsi']=$source['deskripsi']??'';
