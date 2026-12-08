@@ -54,3 +54,16 @@ function rapor_description_sources(array $sources,int $level): array {
     if($level>=11)$mapped['Mata Pelajaran Pilihan']=$mapped[$vocational]??'';
     return ['ids'=>$ids,'titles'=>$mapped];
 }
+
+/** Keep the homeroom editor aligned with the same final Coding source used for print. */
+function rapor_informatika_live_rows(array $rows,array $sources): array {
+    $coding=array_values(array_filter($sources,static fn(array $s):bool=>rapor_print_subject_key($s['nama_mapel'])===rapor_print_subject_key('Koding dan Kecerdasan Artifisial')));
+    $source=count($coding)===1?$coding[0]:null;
+    foreach($rows as &$row){
+        if(rapor_print_subject_title((string)$row['nama_mapel'],10)!=='Informatika')continue;
+        $row['nilai_akhir']=$source['nilai_akhir']??null;
+        $row['nama_guru']=$source['nama_guru']??'';
+        $row['deskripsi']=$source['deskripsi']??'';
+        $row['peringatan']=$source['peringatan']??'Sumber Koding belum tersedia atau lebih dari satu.';
+    }unset($row);return $rows;
+}

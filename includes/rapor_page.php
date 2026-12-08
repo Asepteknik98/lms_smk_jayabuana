@@ -92,7 +92,9 @@ if($posted&&is_array($posted['mapel']??null)){
         if($row){$row['id']=$mid;$row['refresh']=!empty($m['refresh']);$rows[]=$row;}
     }
 }
-$rows=rapor_apply_source_descriptions($rows,['nama_kelas'=>$identity['nama_kelas']??$report['nama_kelas']??'','jurusan'=>$identity['jurusan']??$report['jurusan']??'','print_source_descriptions'=>rapor_description_sources($sources,rapor_print_level($identity??$report??[]))]);
+$rows=rapor_informatika_live_rows($rows,$sources);
+$sources=rapor_informatika_live_rows($sources,$sources);
+$rows=rapor_apply_source_descriptions($rows,['nama_kelas'=>$identity['nama_kelas']??$report['nama_kelas']??'','jurusan'=>$identity['jurusan']??$report['jurusan']??'','print_source_descriptions'=>rapor_description_sources($sources,rapor_print_level(is_array($identity)?$identity:($report??[])))]);
 if($posted&&is_array($posted['ekstra']??null)){$extras=[];foreach(array_slice($posted['ekstra'],0,100) as $e)if(is_array($e)&&is_string($e['nama_kegiatan']??null)&&is_string($e['grade']??null))$extras[]=$e;}
 $extras=rapor_ekstra_template($extras);
 $mulok=$identity?rapor_mulok($db,$report?:array_merge($identity,['kelas_id'=>$kelas,'siswa_id'=>$sid,'tahun_ajaran'=>$tahun,'semester'=>$semester,'jenis'=>$jenis])):null;
