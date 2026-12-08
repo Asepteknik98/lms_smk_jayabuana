@@ -45,7 +45,7 @@ if($batch&&$missing)$warnings[]='Belum memiliki rapor tersimpan dan tidak ikut d
 <p class="notice" id="layout-status" role="status">Menyiapkan pembagian dua halaman per siswa…</p>
 <noscript><p class="notice error">Aktifkan JavaScript untuk menyesuaikan pembagian halaman dan mencetak.</p></noscript>
 <?php foreach($reports as $r)rapor_print_render($r); ?>
-<script src="../assets/js/rapor-print.js?v=10" defer></script>
+<script src="../assets/js/rapor-print.js?v=11" defer></script>
 <?php endif ?>
 <p class="print-failure">Rapor belum siap dicetak. Buka pratinjau, aktifkan JavaScript, dan periksa pembagian halaman terlebih dahulu.</p>
 </body></html>

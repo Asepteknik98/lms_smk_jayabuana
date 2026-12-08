@@ -81,8 +81,8 @@ function rapor_print_template_rows(array $saved,array $report=[]): array {
 
 /** Apply print values and explicitly mapped teachers without rewriting saved records. */
 function rapor_print_apply_source_values(array $rows,array $report): array {
-    if(empty($report['print_source_values']))return $rows;
-    $values=$report['print_source_values'];$level=rapor_print_level($report);
+    if(empty($report['print_source_values'])&&empty($report['print_source_descriptions']))return $rows;
+    $values=$report['print_source_values']??[];$level=rapor_print_level($report);
     $vocational=$level===10?'Dasar-Dasar Program Keahlian':'Konsentrasi Keahlian';$seenVocational=false;$result=[];
     foreach($rows as $row){
         $title=rapor_print_subject_title((string)$row['nama_mapel'],$level);
@@ -93,5 +93,16 @@ function rapor_print_apply_source_values(array $rows,array $report): array {
         }
         $result[]=$row;
     }
-    return $result;
+    return rapor_apply_source_descriptions($result,$report);
+}
+
+/** Apply text without changing stored report rows or their grade calculations. */
+function rapor_apply_source_descriptions(array $rows,array $report): array {
+    $map=$report['print_source_descriptions']??[];$level=rapor_print_level($report);
+    $mappedTitles=['Sejarah','Informatika','Mata Pelajaran Pilihan',$level===10?'Dasar-Dasar Program Keahlian':'Konsentrasi Keahlian'];
+    foreach($rows as &$row){$title=rapor_print_subject_title((string)$row['nama_mapel'],$level);$id=(int)($row['pengajaran_id']??0);
+        if(in_array($title,$mappedTitles,true)&&array_key_exists($title,$map['titles']??[]))$row['deskripsi']=$map['titles'][$title];
+        elseif($id&&array_key_exists($id,$map['ids']??[]))$row['deskripsi']=$map['ids'][$id];
+        elseif(!empty($row['print_placeholder'])&&array_key_exists($title,$map['titles']??[]))$row['deskripsi']=$map['titles'][$title];
+    }unset($row);return $rows;
 }

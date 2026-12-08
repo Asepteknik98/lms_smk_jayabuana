@@ -51,7 +51,7 @@
         try { failed = reports.filter(report => !layoutReport(report)); }
         finally { document.body.classList.remove('print-measuring'); }
         if (failed.length || !reports.length) {
-            status.textContent = 'Cetak dinonaktifkan: isi melebihi kapasitas halaman. Seluruh nilai harus muat di halaman 1; ekstrakurikuler dan pelengkap di halaman 2. Periksa panjang deskripsi, saran, dan catatan. ' + failed.map(report => report.name).join('; ');
+            status.textContent = 'Cetak dinonaktifkan: isi melebihi kapasitas halaman. Seluruh nilai harus muat di halaman 1; ekstrakurikuler dan pelengkap di halaman 2. Periksa panjang deskripsi dan catatan. ' + failed.map(report => report.name).join('; ');
             status.classList.add('error'); return;
         }
         document.body.classList.add('print-ready'); button.disabled = false;

@@ -2,6 +2,7 @@
 require_once __DIR__.'/../config/auth.php';
 check_access([1,2]);
 require_once __DIR__.'/rapor.php';
+require_once __DIR__.'/rapor_print_sources.php';
 require_once __DIR__.'/rapor_ekstrakurikuler.php';
 require_once __DIR__.'/rapor_batch.php';
 require_once __DIR__.'/rapor_tools.php';
@@ -91,6 +92,7 @@ if($posted&&is_array($posted['mapel']??null)){
         if($row){$row['id']=$mid;$row['refresh']=!empty($m['refresh']);$rows[]=$row;}
     }
 }
+$rows=rapor_apply_source_descriptions($rows,['nama_kelas'=>$identity['nama_kelas']??$report['nama_kelas']??'','jurusan'=>$identity['jurusan']??$report['jurusan']??'','print_source_descriptions'=>rapor_description_sources($sources,rapor_print_level($identity??$report??[]))]);
 if($posted&&is_array($posted['ekstra']??null)){$extras=[];foreach(array_slice($posted['ekstra'],0,100) as $e)if(is_array($e)&&is_string($e['nama_kegiatan']??null)&&is_string($e['grade']??null))$extras[]=$e;}
 $extras=rapor_ekstra_template($extras);
 $mulok=$identity?rapor_mulok($db,$report?:array_merge($identity,['kelas_id'=>$kelas,'siswa_id'=>$sid,'tahun_ajaran'=>$tahun,'semester'=>$semester,'jenis'=>$jenis])):null;
@@ -149,7 +151,7 @@ require __DIR__.'/header.php';require __DIR__.'/sidebar.php';
 <?php foreach(['id'=>$report['id']??0,'version'=>$posted&&is_string($posted['version']??null)?$posted['version']:($report?rapor_version($report):''),'kelas_id'=>$kelas,'siswa_id'=>$sid,'tahun_ajaran'=>$tahun,'semester'=>$semester,'jenis'=>$jenis] as $key=>$v): ?><input type="hidden" name="<?= $key ?>" value="<?= sanitize((string)$v) ?>"><?php endforeach ?>
 <section class="card mb-4 rapor-profile"><div class="card-body"><span class="rapor-profile-icon"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i></span><div><h5><?= sanitize($identity['nama_siswa']) ?></h5><p class="text-muted mb-0"><?= sanitize($identity['nama_kelas'].' · '.$tahun.' · '.$semester.' · '.$jenis) ?><br>NIS <?= sanitize($identity['nis']??'') ?> · NISN <?= sanitize($identity['nisn']??'') ?></p><?php if($studentRanking&&($studentRanking['peringkat']===null||((int)$studentRanking['peringkat']>=1&&(!empty($studentRanking['manual'])||(int)$studentRanking['peringkat']<=10)))): ?><p class="rapor-student-ranking"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i> <?= $studentRanking['peringkat']!==null?'Peringkat '.(int)$studentRanking['peringkat'].' dari '.(int)$studentRanking['peserta'].' siswa':'Peringkat belum tersedia' ?><?= $studentRanking['sementara']?' ? sementara':'' ?> <a href="rapor_peringkat.php?<?= sanitize(http_build_query(['kelas_id'=>$kelas,'tahun_ajaran'=>$tahun,'semester'=>$semester,'jenis'=>$jenis])) ?>">Lihat laporan kelas</a></p><?php endif ?><?php if($studentRanking): ?><a class="btn btn-sm btn-outline-secondary mt-2" href="rapor_peringkat.php?<?= sanitize(http_build_query(['kelas_id'=>$kelas,'tahun_ajaran'=>$tahun,'semester'=>$semester,'jenis'=>$jenis,'tampilan'=>'semua'])) ?>#edit-peringkat"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit peringkat kelas</a><?php endif ?></div></div></section>
 <section class="card mb-4"><div class="card-body"><h6><span class="rapor-step-number"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span> Nilai mata pelajaran</h6>
-<p class="small text-muted">Pilih mapel dan guru, lalu klik Tambahkan. Pilihan yang disimpan tampil sesuai urutan penambahan. Nilai, deskripsi, dan saran terisi dari rekap. Mulok ditambahkan otomatis sesuai tingkat kelas.</p>
+<p class="small text-muted">Pilih mapel dan guru, lalu klik Tambahkan. Pilihan yang disimpan tampil sesuai urutan penambahan. Nilai dan deskripsi terisi dari rekap. Deskripsi mengikuti isian terbaru guru mapel. Mulok ditambahkan otomatis sesuai tingkat kelas.</p>
 <?php if($mulok): ?><p class="alert alert-info">Muatan Lokal (Mulok): <strong><?= sanitize($mulok['nama_mapel']) ?></strong> &mdash; Nilai: <strong><?= $mulok['nilai_akhir']===null?'&mdash;':sanitize((string)$mulok['nilai_akhir']) ?></strong>. Mengikuti nilai akhir sumber terbaru saat halaman dibuka ulang, tanpa menyimpan ulang rapor.</p><?php endif ?>
 <div class="row g-2 mb-3"><div class="col-md-5"><label class="form-label" for="mapel-picker">Mata pelajaran</label><select class="form-select" id="mapel-picker"><option value="">Pilih mata pelajaran</option></select></div><div class="col-md-5"><label class="form-label" for="guru-picker">Guru pengajar</label><select class="form-select" id="guru-picker"><option value="">Pilih guru</option></select></div><div class="col-md-2 d-flex align-items-end"><button class="btn btn-outline-primary w-100" type="button" id="add-mapel">Tambahkan</button></div></div>
 <p id="mapel-message" class="small text-danger" role="status"></p>

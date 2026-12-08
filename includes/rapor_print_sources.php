@@ -13,11 +13,12 @@ function rapor_print_source_average(array $sources): ?float {
     return round($sum/count($sources),2);
 }
 /** Resolve print values and source teachers for the same student, class and semester. */
-function rapor_print_source_values(PDO $db,array $report,?array &$teachers=null): array {
-    $teachers=[];
+function rapor_print_source_values(PDO $db,array $report,?array &$teachers=null,?array &$descriptions=null): array {
+    $teachers=[];$descriptions=[];
     $level=rapor_print_level($report);
     if(!$level||empty($report['kelas_id'])||empty($report['siswa_id']))return [];
     $sources=rapor_sources($db,(int)$report['kelas_id'],(int)$report['siswa_id'],$report['tahun_ajaran'],$report['semester'],$report['jenis'],false);
+    $descriptions=rapor_description_sources($sources,$level);
     $vocationalTitle=$level===10?'Dasar-Dasar Program Keahlian':'Konsentrasi Keahlian';
     $ipasTitle='Projek Ilmu Pengetahuan Alam & Sosial';
     $pancasila=[];$vocational=[];$ipas=[];$coding=[];
@@ -36,4 +37,20 @@ function rapor_print_source_values(PDO $db,array $report,?array &$teachers=null)
     $teachers['Informatika']=count($coding)===1?(string)$coding[0]['nama_guru']:'';
     if($level>=11)$values['Mata Pelajaran Pilihan']=$values[$vocationalTitle];
     return $values;
+}
+
+/** Live descriptions are scoped by rapor_sources to student/class/year/semester/type. */
+function rapor_description_sources(array $sources,int $level): array {
+    $ids=[];$titles=[];$vocational=$level===10?'Dasar-Dasar Program Keahlian':'Konsentrasi Keahlian';
+    foreach($sources as $source){$text=(string)($source['deskripsi']??'');$ids[(int)$source['pengajaran_id']]=$text;$title=rapor_print_subject_title($source['nama_mapel'],$level);$titles[$title][]=$text;}
+    $mapped=[];
+    foreach($titles as $title=>$texts){
+        if($title===$vocational)$mapped[$title]=implode("\n",array_values(array_unique(array_filter($texts,static fn($v)=>trim($v)!==''))));
+        elseif(count($texts)===1)$mapped[$title]=$texts[0];
+    }
+    if($level<=11)$mapped['Sejarah']=count($titles['Pendidikan Pancasila']??[])===1?$titles['Pendidikan Pancasila'][0]:'';
+    $coding=[];foreach($sources as $source)if(rapor_print_subject_key($source['nama_mapel'])===rapor_print_subject_key('Koding dan Kecerdasan Artifisial'))$coding[]=(string)($source['deskripsi']??'');
+    $mapped['Informatika']=count($coding)===1?$coding[0]:'';
+    if($level>=11)$mapped['Mata Pelajaran Pilihan']=$mapped[$vocational]??'';
+    return ['ids'=>$ids,'titles'=>$mapped];
 }
