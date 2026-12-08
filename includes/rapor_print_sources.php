@@ -29,9 +29,17 @@ function rapor_print_source_values(PDO $db,array $report,?array &$teachers=null,
         if($title===$ipasTitle)$ipas[]=$source;
         if(rapor_print_subject_key($source['nama_mapel'])===rapor_print_subject_key('Koding dan Kecerdasan Artifisial'))$coding[]=$source;
     }
-    // A single source is required for Pancasila/IPAS; do not choose an arbitrary teacher.
+    // Prefer the exact teaching assignment selected for Pancasila in this report.
+    $selected=[];foreach($report['mapel']??[] as $saved){
+        if(rapor_print_subject_title((string)$saved['nama_mapel'],$level)!=='Pendidikan Pancasila')continue;
+        $pid=(int)($saved['pengajaran_id']??0);if($pid&&isset($sources[$pid]))$selected[$pid]=$sources[$pid];
+    }
+    if(count($selected)===1)$pancasila=array_values($selected);
+    // Without a selected assignment require a unique source; never choose arbitrarily.
+
     $pancasilaValue=count($pancasila)===1?rapor_print_source_average($pancasila):null;
     $values=['Pendidikan Pancasila'=>$pancasilaValue,$vocationalTitle=>rapor_print_source_average($vocational),$ipasTitle=>count($ipas)===1?rapor_print_source_average($ipas):null];
+    if(count($pancasila)===1){$teachers['Pendidikan Pancasila']=(string)$pancasila[0]['nama_guru'];$descriptions['titles']['Pendidikan Pancasila']=(string)$pancasila[0]['deskripsi'];if($level<=11)$descriptions['titles']['Sejarah']=(string)$pancasila[0]['deskripsi'];}
     if($level<=11){$values['Sejarah']=$pancasilaValue;$teachers['Sejarah']=count($pancasila)===1?(string)$pancasila[0]['nama_guru']:'';}
     $values['Informatika']=count($coding)===1?rapor_print_source_average($coding):null;
     $teachers['Informatika']=count($coding)===1?(string)$coding[0]['nama_guru']:'';

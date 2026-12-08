@@ -94,7 +94,15 @@ function rapor_print_apply_source_values(array $rows,array $report): array {
         }
         $result[]=$row;
     }
-    return rapor_apply_source_descriptions($result,$report);
+    $result=rapor_apply_source_descriptions($result,$report);
+    // Mirror the displayed Pancasila row, including its saved teacher when live data is absent.
+    if($level<=11){
+        $pancasila=array_values(array_filter($result,static fn($row)=>rapor_print_subject_title((string)$row['nama_mapel'],$level)==='Pendidikan Pancasila'));
+        if(count($pancasila)===1)foreach($result as &$row)if(rapor_print_subject_title((string)$row['nama_mapel'],$level)==='Sejarah'){
+            foreach(['nilai_akhir','nama_guru','deskripsi'] as $field)$row[$field]=$pancasila[0][$field]??($field==='nilai_akhir'?null:'');
+        }unset($row);
+    }
+    return $result;
 }
 
 /** Apply text without changing stored report rows or their grade calculations. */
