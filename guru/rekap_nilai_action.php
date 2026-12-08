@@ -19,18 +19,9 @@ try {
    ra_save($db,$guru_id,$pengajaran_id,(int)($_POST['siswa_id']??0),$jenis,$_POST['nilai_periode']??'',$_POST['deskripsi']??'');
    $_SESSION['flash_success']='Nilai dan deskripsi capaian '.$jenis.' berhasil disimpan dan tersedia bagi admin.';
  } elseif(in_array($action,['add','update'],true)){
-   $id=(int)($_POST['id']??0);$nama=trim($_POST['nama_komponen']??'');$bobot=(float)($_POST['bobot']??0);
-   $namaDiizinkan=['Ulangan Harian','Tugas Harian','Kehadiran','UTS','UAS','Ujian Praktik'];
-   if(!in_array($nama,$namaDiizinkan,true)||$bobot<=0||$bobot>100)throw new RuntimeException('Nama dan bobot komponen tidak valid.');
-   $stmt=$db->prepare('SELECT id FROM komponen_penilaian WHERE pengajaran_id=? AND nama_komponen=? AND id<>?');
-   $stmt->execute([$pengajaran_id,$nama,$action==='update'?$id:0]);
-   if($stmt->fetchColumn())throw new RuntimeException('Komponen '.$nama.' sudah ditambahkan.');
-   $sql='SELECT COALESCE(SUM(bobot),0) FROM komponen_penilaian WHERE pengajaran_id=?'.($action==='update'?' AND id<>?':'');
-   $stmt=$db->prepare($sql);$stmt->execute($action==='update'?[$pengajaran_id,$id]:[$pengajaran_id]);
-   if((float)$stmt->fetchColumn()+$bobot>100.0001)throw new RuntimeException('Total bobot tidak boleh melebihi 100%.');
-   if($action==='add'){$stmt=$db->prepare('INSERT INTO komponen_penilaian(pengajaran_id,nama_komponen,bobot,urutan) VALUES(?,?,?,(SELECT COALESCE(MAX(k.urutan),0)+1 FROM komponen_penilaian k WHERE k.pengajaran_id=?))');$stmt->execute([$pengajaran_id,$nama,$bobot,$pengajaran_id]);}
-   else{$stmt=$db->prepare('SELECT id FROM komponen_penilaian WHERE id=? AND pengajaran_id=?');$stmt->execute([$id,$pengajaran_id]);if(!$stmt->fetchColumn())throw new RuntimeException('Komponen tidak ditemukan.');$stmt=$db->prepare('UPDATE komponen_penilaian SET nama_komponen=?,bobot=? WHERE id=? AND pengajaran_id=?');$stmt->execute([$nama,$bobot,$id,$pengajaran_id]);}
-   $_SESSION['flash_success']='Komponen penilaian berhasil disimpan.';
+   require_once __DIR__.'/../includes/komponen_bobot_guru.php';
+   $count=kbg_save($db,$guru_id,$pengajaran_id,$action,(int)($_POST['id']??0),is_string($_POST['nama_komponen']??null)?trim($_POST['nama_komponen']):'',(float)($_POST['bobot']??0));
+   $_SESSION['flash_success']='Bobot komponen diterapkan ke '.$count.' pengajaran Anda pada tahun ajaran dan semester yang sama. Nilai siswa tetap dipertahankan.';
  } elseif($action==='delete'){
    require_once __DIR__.'/../includes/komponen_penilaian_tools.php';
    kp_delete_empty($db,$guru_id,$pengajaran_id,(int)($_POST['id']??0));
