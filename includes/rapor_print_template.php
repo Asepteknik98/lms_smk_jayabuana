@@ -20,7 +20,7 @@ function rapor_print_curriculum(int $level): array {
 function rapor_print_subject_title(string $name,int $level): ?string {
     $aliases=[
         'Pendidikan Agama Islam dan Budi Pekerti'=>['PAI','PAIBP','PABP','Pendidikan Agama Islam','Pendidikan Agama dan Budi Pekerti'],
-        'Pendidikan Pancasila'=>['Pancasila','PPKn','PKN','Pendidikan Pancasila dan Kewarganegaraan','Pendidikan Kewarganegaraan'],
+        'Pendidikan Pancasila'=>['Pancasila','PPKn','PKN','PEND','Pendidikan Pancasila dan Kewarganegaraan','Pendidikan Kewarganegaraan'],
         'Bahasa Indonesia'=>['B Indonesia','B. Indonesia'],
         'Pendidikan Jasmani, Olahraga & Kesehatan'=>['PJOK','Penjas','Penjaskes','Pendidikan Jasmani Olahraga dan Kesehatan','Pendidikan Jasmani Olahraga Kesehatan'],
         'Sejarah'=>['Sejarah Indonesia'],
