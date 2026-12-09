@@ -1,6 +1,7 @@
 <?php
-/** Synchronize weights within one teacher/year/semester, preserving component IDs and scores. */
-function kbg_save(PDO $db,int $guru,int $source,string $action,int $component,string $name,float $weight): int {
+/** Synchronize only the edited component; preserve every other component and student score. */
+function kbg_save(PDO $db,int $guru,int $source,string $action,int $component,string $name,float $weight,?array &$skipped=null): int {
+    $skipped=[];
     $allowed=['Ulangan Harian','Tugas Harian','Kehadiran','UTS','UAS','Ujian Praktik'];
     if(!in_array($action,['add','update'],true)||!in_array($name,$allowed,true)||!is_finite($weight)||$weight<=0||$weight>100)throw new RuntimeException('Nama dan bobot komponen tidak valid.');
     $db->beginTransaction();try{
@@ -15,14 +16,20 @@ function kbg_save(PDO $db,int $guru,int $source,string $action,int $component,st
         }
         if($action==='update'&&!$found)throw new RuntimeException('Komponen tidak ditemukan.');
         if($action==='add'){if(isset($weights[$name]))throw new RuntimeException('Komponen '.$name.' sudah ditambahkan.');$weights[$name]=$weight;}
-        $plans=[];
-        foreach($sets as $id=>$existing){$byName=[];$total=0;$order=0;foreach($existing as $r){if(isset($byName[$r['nama_komponen']]))throw new RuntimeException('Komponen berulang pada pengajaran #'.$id.'. Tidak ada perubahan disimpan.');$byName[$r['nama_komponen']]=$r;$order=max($order,(int)$r['urutan']);$total+=$weights[$r['nama_komponen']]??(float)$r['bobot'];}
-            foreach($weights as $label=>$value)if(!isset($byName[$label]))$total+=$value;
-            if($total>100.0001)throw new RuntimeException('Total bobot pada pengajaran #'.$id.' melebihi 100% karena susunan komponen berbeda. Sesuaikan komponen terlebih dahulu; tidak ada perubahan disimpan.');
-            $plans[$id]=[$byName,$order];
+        // Reject invalid edits in the selected class before considering synchronization.
+        if(array_sum($weights)>100.0001)throw new RuntimeException('Total bobot kelas yang sedang dibuka tidak boleh melebihi 100%. Kurangi bobot komponen lain terlebih dahulu, lalu simpan kembali.');
+        $plans=[];$pendingSkipped=[];
+        foreach($sets as $id=>$existing){$matches=[];$total=0;$order=0;
+            foreach($existing as $r){$total+=(float)$r['bobot'];$order=max($order,(int)$r['urutan']);if($r['nama_komponen']===$name)$matches[]=$r;}
+            if(count($matches)>1){$pendingSkipped[$id]='nama komponen '.$name.' berulang';continue;}
+            if($action==='update'&&!$matches){$pendingSkipped[$id]='komponen '.$name.' belum tersedia';continue;}
+            $newTotal=$total-($matches?(float)$matches[0]['bobot']:0)+$weight;
+            if($newTotal>100.0001){$pendingSkipped[$id]='total bobot akan melebihi 100%';continue;}
+            $plans[$id]=['id'=>$matches?(int)$matches[0]['id']:null,'order'=>$order+1];
         }
+        if(!isset($plans[$source]))throw new RuntimeException('Komponen kelas yang sedang dibuka belum dapat disimpan. Periksa total bobot dan nama komponennya.');
         $update=$db->prepare('UPDATE komponen_penilaian SET bobot=? WHERE id=? AND pengajaran_id=?');$insert=$db->prepare('INSERT INTO komponen_penilaian(pengajaran_id,nama_komponen,bobot,urutan) VALUES(?,?,?,?)');
-        foreach($plans as $id=>[$byName,$order])foreach($weights as $label=>$value){if(isset($byName[$label]))$update->execute([$value,$byName[$label]['id'],$id]);else $insert->execute([$id,$label,$value,++$order]);}
-        $db->commit();return count($ids);
+        foreach($plans as $id=>$plan){if($plan['id']!==null)$update->execute([$weight,$plan['id'],$id]);else $insert->execute([$id,$name,$weight,$plan['order']]);}
+        $db->commit();$skipped=$pendingSkipped;return count($plans);
     }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
 }

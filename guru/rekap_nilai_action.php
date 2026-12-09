@@ -20,8 +20,16 @@ try {
    $_SESSION['flash_success']='Nilai dan deskripsi capaian '.$jenis.' berhasil disimpan dan tersedia bagi admin.';
  } elseif(in_array($action,['add','update'],true)){
    require_once __DIR__.'/../includes/komponen_bobot_guru.php';
-   $count=kbg_save($db,$guru_id,$pengajaran_id,$action,(int)($_POST['id']??0),is_string($_POST['nama_komponen']??null)?trim($_POST['nama_komponen']):'',(float)($_POST['bobot']??0));
-   $_SESSION['flash_success']='Bobot komponen diterapkan ke '.$count.' pengajaran Anda pada tahun ajaran dan semester yang sama. Nilai siswa tetap dipertahankan.';
+   $skipped=[];unset($_SESSION['flash_warning'],$_SESSION['flash_weight_details']);
+   $count=kbg_save($db,$guru_id,$pengajaran_id,$action,(int)($_POST['id']??0),is_string($_POST['nama_komponen']??null)?trim($_POST['nama_komponen']):'',(float)($_POST['bobot']??0),$skipped);
+   $_SESSION['flash_success']='Bobot '.$_POST['nama_komponen'].' disimpan dan disamakan pada '.$count.' pengajaran di periode yang sama. Bobot komponen lain dan nilai siswa tetap dipertahankan.';
+   if($skipped){
+     $ids=array_keys($skipped);$placeholders=implode(',',array_fill(0,count($ids),'?'));
+     $stmt=$db->prepare('SELECT p.id,k.nama_kelas,m.nama_mapel FROM pengajaran p JOIN kelas k ON k.id=p.kelas_id JOIN mapel m ON m.id=p.mapel_id WHERE p.guru_id=? AND p.id IN ('.$placeholders.') ORDER BY k.nama_kelas,m.nama_mapel');$stmt->execute(array_merge([$guru_id],$ids));$labels=[];
+     foreach($stmt->fetchAll() as $target)$labels[]=$target['nama_kelas'].' / '.$target['nama_mapel'].' ('.$skipped[(int)$target['id']].')';
+     $_SESSION['flash_weight_details']=$labels;
+     $_SESSION['flash_warning']=count($skipped).' pengajaran belum dapat mengikuti bobot komponen ini. Penyimpanan kelas ini berhasil. Periksa komponen atau total bobot pada pengajaran tersebut.';
+   }
  } elseif($action==='delete'){
    require_once __DIR__.'/../includes/komponen_penilaian_tools.php';
    kp_delete_empty($db,$guru_id,$pengajaran_id,(int)($_POST['id']??0));
