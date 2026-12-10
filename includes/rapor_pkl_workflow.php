@@ -45,7 +45,7 @@ function pkl_bulk_plan(PDO $db,int $user,array $input): array {
     foreach($apply as $key=>$enabled){if(!isset($definitions[$key])||$enabled!=='1')throw new RuntimeException('Kolom bersama tidak valid. Nilai dan deskripsi tidak dapat disalin melalui form ini.');$f=$definitions[$key];$raw=$common[$key]??null;
         if(!is_string($raw)||trim($raw)==='')throw new RuntimeException('Isi '.$f['label'].' yang dipilih.');
         if($f['type']==='teacher'){$v=pkl_id($raw);if(!isset($teachers[$v]))throw new RuntimeException('Guru tidak ditemukan.');$f['value']=$v;$f['name']=$teachers[$v];}
-        elseif($f['type']==='number')$f['value']=pkl_number($raw);
+        elseif($f['type']==='number'){if(pkl_number($raw)!==75.0)throw new RuntimeException('KKTP otomatis 75 dan tidak perlu diubah.');$f['value']=75;}
         elseif($f['type']==='date')$f['value']=pkl_date(trim($raw));
         else $f['value']=pkl_text($common,$key,$f['max'],true);
         $changes[$key]=$f;

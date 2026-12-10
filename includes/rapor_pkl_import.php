@@ -8,14 +8,14 @@ function pki_fields(): array {
     foreach(pkl_blank()['ekstra'] as $i=>$v)$f['ekstra.'.$i]=$v['nama_kegiatan'].' (A-D)';return $f;
 }
 function pki_input(array $d): array {
-    $p=$d;foreach($d['nilai'] as $i=>$v)$p['nilai'][$i]=['guru_id'=>(string)($v['guru_id']??0),'iktp'=>(string)($v['iktp']??''),'nilai'=>(string)($v['nilai']??''),'deskripsi'=>$v['deskripsi']];$p['ekstra']=array_column($d['ekstra'],'grade');return $p;
+    $p=$d;foreach($d['nilai'] as $i=>$v)$p['nilai'][$i]=['guru_id'=>(string)($v['guru_id']??0),'iktp'=>'75','nilai'=>(string)($v['nilai']??''),'deskripsi'=>$v['deskripsi']];$p['ekstra']=array_column($d['ekstra'],'grade');return $p;
 }
 function pki_get(array $p,string $key): mixed {foreach(explode('.',$key) as $k)$p=$p[$k];return $p;}
 function pki_set(array &$p,string $key,string $value): void {$ref=&$p;foreach(explode('.',$key) as $k)$ref=&$ref[$k];$ref=$value;}
 function pki_scope(array $a): string {return 'PKL-1|'.$a['id'].'|'.$a['kelas_id'].'|'.$a['tahun_ajaran'].'|'.$a['semester'];}
 function pki_rows(PDO $db,array $a): array {
-    $rows=[[pki_scope($a)],['Isi sel yang diperlukan; sel kosong diabaikan. ID guru lihat daftar di bawah siswa. Tanggal: YYYY-MM-DD. Jangan ubah NIS atau konteks.'],array_merge(['NIS','Nama siswa'],array_values(pki_fields()))];
-    $q=$db->prepare('SELECT nis,nama_lengkap FROM siswa WHERE kelas_id=? ORDER BY nama_lengkap,id');$q->execute([$a['kelas_id']]);foreach($q as $s)$rows[]=array_merge([(string)$s['nis'],$s['nama_lengkap']],array_fill(0,count(pki_fields()),''));
+    $rows=[[pki_scope($a)],['KKTP otomatis 75, tidak perlu diubah. Isi sel yang diperlukan; sel kosong diabaikan. ID guru lihat daftar di bawah siswa. Tanggal: YYYY-MM-DD. Jangan ubah NIS atau konteks.'],array_merge(['NIS','Nama siswa'],array_values(pki_fields()))];
+    $q=$db->prepare('SELECT nis,nama_lengkap FROM siswa WHERE kelas_id=? ORDER BY nama_lengkap,id');$q->execute([$a['kelas_id']]);foreach($q as $s)$rows[]=array_merge([(string)$s['nis'],$s['nama_lengkap']],array_map(static fn($key)=>str_ends_with($key,'.iktp')?'75':'',array_keys(pki_fields())));
     $rows[]=[];$rows[]=['DAFTAR GURU','Nama guru'];foreach($db->query('SELECT id,nama_lengkap FROM guru ORDER BY nama_lengkap') as $g)$rows[]=[(string)$g['id'],$g['nama_lengkap']];return $rows;
 }
 function pki_xlsx(array $rows): string {
@@ -37,7 +37,7 @@ function pki_plan(PDO $db,int $user,int $id,array $rows,string $mode): array {
     foreach(array_slice($rows,3) as $offset=>$row){$line=$offset+4;if(($row[0]??'')==='DAFTAR GURU')break;if(!array_filter($row,static fn($v)=>trim((string)$v)!==''))continue;
         try{$nis=trim((string)($row[0]??''));if(!isset($students[$nis])||isset($seen[$nis]))throw new RuntimeException('NIS tidak ditemukan atau berulang.');$seen[$nis]=true;if(count($seen)>500)throw new RuntimeException('Maksimal 500 siswa per impor.');$s=$students[$nis];if(trim((string)($row[1]??''))!==$s['nama_lengkap'])throw new RuntimeException('Nama siswa tidak sesuai NIS.');
             $old=pkl_load($db,$id,(int)$s['id']);$input=pki_input($old['payload']??pkl_blank());$diff=[];$j=2;
-            foreach($fields as $key=>$label){$raw=trim((string)($row[$j++]??''));if($raw==='')continue;$prev=pki_get($input,$key);$filled=$prev!==null&&$prev!==''&&!(str_ends_with($key,'.guru_id')&&(string)$prev==='0');if($mode==='empty'&&$filled&&!(!$old&&in_array($key,['sakit','izin','alfa'],true)))continue;if(in_array($key,['tanggal_mulai','tanggal_selesai'],true)){if(preg_match('/^\d{4}-\d{2}-\d{2} 00:00:00$/',$raw))$raw=substr($raw,0,10);elseif(ctype_digit($raw)&&(int)$raw>0&&(int)$raw<100000)$raw=(new DateTimeImmutable('1899-12-30'))->modify('+'.(int)$raw.' days')->format('Y-m-d');}if(preg_match('/^nilai\.\d+\.(nilai|iktp)$/',$key))$raw=str_replace(',','.',$raw);if(str_starts_with($key,'ekstra.'))$raw=strtoupper($raw);if((string)$prev===$raw)continue;pki_set($input,$key,$raw);$diff[]=['label'=>$label,'before'=>$prev,'after'=>$raw];}
+            foreach($fields as $key=>$label){$raw=trim((string)($row[$j++]??''));if(str_ends_with($key,'.iktp'))continue;if($raw==='')continue;$prev=pki_get($input,$key);$filled=$prev!==null&&$prev!==''&&!(str_ends_with($key,'.guru_id')&&(string)$prev==='0');if($mode==='empty'&&$filled&&!(!$old&&in_array($key,['sakit','izin','alfa'],true)))continue;if(in_array($key,['tanggal_mulai','tanggal_selesai'],true)){if(preg_match('/^\d{4}-\d{2}-\d{2} 00:00:00$/',$raw))$raw=substr($raw,0,10);elseif(ctype_digit($raw)&&(int)$raw>0&&(int)$raw<100000)$raw=(new DateTimeImmutable('1899-12-30'))->modify('+'.(int)$raw.' days')->format('Y-m-d');}if(preg_match('/^nilai\.\d+\.(nilai|iktp)$/',$key))$raw=str_replace(',','.',$raw);if(str_starts_with($key,'ekstra.'))$raw=strtoupper($raw);if((string)$prev===$raw)continue;pki_set($input,$key,$raw);$diff[]=['label'=>$label,'before'=>$prev,'after'=>$raw];}
             // Validate the entire merged report, including date pairs and preserved data.
             $payload=pkl_payload($db,$input);if($diff)$targets[(int)$s['id']]=['version'=>$old?(int)$old['versi']:0,'name'=>$s['nama_lengkap'],'payload'=>$payload,'changes'=>$diff];
         }catch(Throwable $e){throw new RuntimeException('Baris '.$line.': '.$e->getMessage(),0,$e);}
