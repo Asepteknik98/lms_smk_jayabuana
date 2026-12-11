@@ -6,6 +6,24 @@ if($role_id===2&&class_exists('Database')){
     require_once __DIR__.'/kredit_akses.php';
     $sidebar_kredit_modules=kredit_access_modules(Database::getInstance(),(int)($_SESSION['user_id']??0));
 }
+// Count only submitted, ungraded answers belonging to the signed-in teacher.
+$sidebar_remedial_pending = 0;
+if ($role_id === 2 && class_exists('Database')) {
+    try {
+        $sidebar_remedial_stmt = Database::getInstance()->prepare(
+            'SELECT COUNT(*) FROM pesan_remedial_tugas t
+             JOIN pesan_remedial m ON m.id=t.pesan_id
+             JOIN pengajaran p ON p.id=m.pengajaran_id AND p.guru_id=m.guru_id
+             JOIN guru g ON g.id=p.guru_id
+             WHERE g.user_id=? AND t.dikumpulkan_pada IS NOT NULL AND t.nilai IS NULL'
+        );
+        $sidebar_remedial_stmt->execute([(int)($_SESSION['user_id'] ?? 0)]);
+        $sidebar_remedial_pending = (int)$sidebar_remedial_stmt->fetchColumn();
+    } catch (PDOException $e) {
+        // Older installations without the remedial tables retain their existing menu.
+        if (($e->errorInfo[1] ?? 0) !== 1146) error_log('Badge remedial: '.$e->getMessage());
+    }
+}
 $sidebar_profile_name = $_SESSION['username'] ?? 'Pengguna';
 $sidebar_profile_role = [1 => 'Administrator', 2 => 'Guru', 3 => 'Siswa'][$role_id] ?? 'Pengguna';
 if(($_SESSION['role_nama']??'')==='Akademik')$sidebar_profile_role='Wakasek Bidang Akademik';
@@ -57,6 +75,9 @@ if ($role_id === 3 && class_exists('Database')) {
 }
 ?>
 <style>
+    #sidebarRemedialGuru > a { display: flex; align-items: center; gap: 6px; }
+    .sidebar-remedial-badge { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-width: 22px; height: 22px; padding: 0 6px; margin-left: 6px; border-radius: 12px; background: #f6c85f; color: #382800; font-size: 11px; font-weight: 700; line-height: 1; }
+
     .sidebar-profile {
         border-bottom: 1px solid rgba(255,255,255,.08);
         text-align: center;
@@ -401,11 +422,11 @@ if ($role_id === 3 && class_exists('Database')) {
 
         <?php $sidebar_remedial_active = in_array($current_page, ['pesan_remedial.php','penilaian_remedial.php'], true); ?>
         <a href="#sidebarRemedialGuru" class="list-group-item list-group-item-action <?= $sidebar_remedial_active ? 'active' : '' ?>" data-bs-toggle="collapse" role="button" aria-expanded="<?= $sidebar_remedial_active ? 'true' : 'false' ?>" aria-controls="sidebarRemedialGuru">
-            <i class="fa-solid fa-envelope-open-text me-2" aria-hidden="true"></i><span class="flex-grow-1">Remedial</span><i class="fa-solid fa-chevron-down sidebar-menu-chevron" aria-hidden="true"></i>
+            <i class="fa-solid fa-envelope-open-text me-2" aria-hidden="true"></i><span class="flex-grow-1">Remedial</span><?php if ($sidebar_remedial_pending > 0): ?><span class="sidebar-remedial-badge" aria-label="<?= $sidebar_remedial_pending ?> jawaban remedial belum dinilai"><?= $sidebar_remedial_pending > 99 ? '99+' : $sidebar_remedial_pending ?></span><?php endif ?><i class="fa-solid fa-chevron-down sidebar-menu-chevron" aria-hidden="true"></i>
         </a>
         <div class="collapse sidebar-submenu <?= $sidebar_remedial_active ? 'show' : '' ?>" id="sidebarRemedialGuru">
             <a href="pesan_remedial.php" class="list-group-item list-group-item-action <?= $current_page === 'pesan_remedial.php' ? 'active' : '' ?>"><i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i> Beri Tugas Remedial</a>
-            <a href="penilaian_remedial.php" class="list-group-item list-group-item-action <?= $current_page === 'penilaian_remedial.php' ? 'active' : '' ?>"><i class="fa-solid fa-clipboard-check me-2" aria-hidden="true"></i> Penilaian Remedial</a>
+            <a href="penilaian_remedial.php" class="list-group-item list-group-item-action <?= $current_page === 'penilaian_remedial.php' ? 'active' : '' ?>"><i class="fa-solid fa-clipboard-check me-2" aria-hidden="true"></i><span class="flex-grow-1">Penilaian Remedial</span><?php if ($sidebar_remedial_pending > 0): ?><span class="sidebar-remedial-badge" aria-label="<?= $sidebar_remedial_pending ?> jawaban remedial belum dinilai"><?= $sidebar_remedial_pending > 99 ? '99+' : $sidebar_remedial_pending ?></span><?php endif ?></a>
         </div>
         <a href="rekap_mengajar.php" class="list-group-item list-group-item-action <?= ($current_page === 'rekap_mengajar.php') ? 'active' : '' ?>">
             <i class="fa-solid fa-person-chalkboard me-2"></i> Rekap Mengajar

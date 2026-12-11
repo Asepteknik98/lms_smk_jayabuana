@@ -53,14 +53,14 @@ test('Teacher sends single/bulk remedial messages and student reads them through
  r=await request(route,{...grade,pesan_id:essay2,versi:'0'});assert.match(r.text,/Jawaban belum dikumpulkan/);
  r=await request(route,{...grade,nilai:'101'});assert.match(r.text,/Nilai tugas harus angka/);
  const grading='/guru/penilaian_remedial.php';
- r=await request(grading);assert.equal(r.status,200);assert.match(r.text,/id="jawaban-1"/);assert.match(r.text,/Jawaban &lt;script&gt;aman&lt;\/script&gt;/);assert.doesNotMatch(r.text,new RegExp('id="jawaban-'+essay2+'"'));
+ r=await request(grading);assert.equal(r.status,200);assert.match(r.text,/id="jawaban-1"/);assert.equal((r.text.match(/aria-label="1 jawaban remedial belum dinilai"/g)||[]).length,2);assert.match(r.text,/Jawaban &lt;script&gt;aman&lt;\/script&gt;/);assert.doesNotMatch(r.text,new RegExp('id="jawaban-'+essay2+'"'));
  r=await request(grading+'?q=TidakAda');assert.doesNotMatch(r.text,/id="jawaban-1"/);
  r=await request(grading+'?kelas_id=1&q=Alpha');assert.match(r.text,/id="jawaban-1"/);
- actor=2;r=await request(grading);assert.doesNotMatch(r.text,/id="jawaban-1"/);r=await request(grading+'?pengajaran_id=1');assert.equal(r.status,403);r=await request(grading,grade);assert.equal(r.status,403);
+ actor=2;r=await request(grading);assert.doesNotMatch(r.text,/id="jawaban-1"/);assert.doesNotMatch(r.text,/aria-label="\d+ jawaban remedial belum dinilai"/);r=await request(grading+'?pengajaran_id=1');assert.equal(r.status,403);r=await request(grading,grade);assert.equal(r.status,403);
  actor=101;r=await request(grading);assert.equal(r.status,403);actor=1;
  r=await request(grading,{...grade,csrf_token:'wrong'});assert.equal(r.status,403);
  r=await request(grading,{...grade,nilai:'101'});assert.match(r.text,/Nilai tugas harus angka/);assert.match(r.text,/id="jawaban-1"/);
- r=await request(grading,{...grade,nilai:'0'});assert.equal(r.status,302);r=await request(grading);assert.doesNotMatch(r.text,/id="jawaban-1"/);r=await request(grading+'?status=graded');assert.match(r.text,/Nilai 0,00/);
+ r=await request(grading,{...grade,nilai:'0'});assert.equal(r.status,302);r=await request(grading);assert.doesNotMatch(r.text,/id="jawaban-1"/);assert.doesNotMatch(r.text,/aria-label="\d+ jawaban remedial belum dinilai"/);r=await request(grading+'?status=graded');assert.match(r.text,/Nilai 0,00/);
  grade.versi='2';r=await request(grading,grade);assert.equal(r.status,302);r=await request(grading+'?status=graded&pesan_id=1');assert.match(r.text,/Nilai 85,00/);assert.match(r.text,/Sudah baik &lt;b&gt;lanjutkan&lt;\/b&gt;/);
  r=await request(route,grade);assert.match(r.text,/Penilaian telah berubah/);
  actor=101;r=await request('/siswa/pesan_remedial.php');assert.match(r.text,/Nilai tugas: 85,00/);assert.match(r.text,/Sudah baik &lt;b&gt;lanjutkan&lt;\/b&gt;/);assert.equal(snapshot(),grades);
