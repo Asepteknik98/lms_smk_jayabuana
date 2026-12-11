@@ -13,6 +13,7 @@ try{
     $mimes=['pdf'=>'application/pdf','docx'=>'application/vnd.openxmlformats-officedocument.wordprocessingml.document','jpg'=>'image/jpeg','jpeg'=>'image/jpeg','png'=>'image/png','webp'=>'image/webp'];
     header('Content-Type: '.$mimes[pathinfo($target,PATHINFO_EXTENSION)]);header('Content-Length: '.filesize($target));
     header('X-Content-Type-Options: nosniff');header('Cache-Control: private, no-store');
-    header('Content-Disposition: attachment; filename="Portofolio.'.pathinfo($target,PATHINFO_EXTENSION).'"; filename*=UTF-8\'\''.rawurlencode($file['nama_file']));
+    $disposition=(($_GET['lihat']??null)==='1'&&pathinfo($target,PATHINFO_EXTENSION)!=='docx')?'inline':'attachment';
+    header('Content-Disposition: '.$disposition.'; filename="Portofolio.'.pathinfo($target,PATHINFO_EXTENSION).'"; filename*=UTF-8\'\''.rawurlencode($file['nama_file']));
     readfile($target);
 }catch(Throwable $e){http_response_code(404);echo 'Berkas tidak ditemukan atau tidak dapat diakses.';}
