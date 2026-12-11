@@ -395,10 +395,18 @@ if ($role_id === 3 && class_exists('Database')) {
         <a href="ujian.php" class="list-group-item list-group-item-action <?= in_array($current_page,['ujian.php','ujian_nilai.php','ujian_hasil.php'],true) ? 'active' : '' ?>">
             <i class="fa-solid fa-file-circle-question me-2"></i> Ulangan Harian
         </a>
-        <a href="rekap_nilai_guru.php" class="list-group-item list-group-item-action <?= in_array($current_page,['rekap_nilai_guru.php','pesan_remedial.php'],true) ? 'active' : '' ?>">
+        <a href="rekap_nilai_guru.php" class="list-group-item list-group-item-action <?= $current_page === 'rekap_nilai_guru.php' ? 'active' : '' ?>">
             <i class="fa-solid fa-chart-column me-2"></i> Rekap Nilai
         </a>
 
+        <?php $sidebar_remedial_active = in_array($current_page, ['pesan_remedial.php','penilaian_remedial.php'], true); ?>
+        <a href="#sidebarRemedialGuru" class="list-group-item list-group-item-action <?= $sidebar_remedial_active ? 'active' : '' ?>" data-bs-toggle="collapse" role="button" aria-expanded="<?= $sidebar_remedial_active ? 'true' : 'false' ?>" aria-controls="sidebarRemedialGuru">
+            <i class="fa-solid fa-envelope-open-text me-2" aria-hidden="true"></i><span class="flex-grow-1">Remedial</span><i class="fa-solid fa-chevron-down sidebar-menu-chevron" aria-hidden="true"></i>
+        </a>
+        <div class="collapse sidebar-submenu <?= $sidebar_remedial_active ? 'show' : '' ?>" id="sidebarRemedialGuru">
+            <a href="pesan_remedial.php" class="list-group-item list-group-item-action <?= $current_page === 'pesan_remedial.php' ? 'active' : '' ?>"><i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i> Beri Tugas Remedial</a>
+            <a href="penilaian_remedial.php" class="list-group-item list-group-item-action <?= $current_page === 'penilaian_remedial.php' ? 'active' : '' ?>"><i class="fa-solid fa-clipboard-check me-2" aria-hidden="true"></i> Penilaian Remedial</a>
+        </div>
         <a href="rekap_mengajar.php" class="list-group-item list-group-item-action <?= ($current_page === 'rekap_mengajar.php') ? 'active' : '' ?>">
             <i class="fa-solid fa-person-chalkboard me-2"></i> Rekap Mengajar
         </a>
