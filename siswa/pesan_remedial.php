@@ -6,6 +6,10 @@ $db=Database::getInstance();$q=$db->prepare('SELECT s.id,s.nama_lengkap,k.nama_k
 header('Cache-Control: private, no-store');$error='';
 $ajaxSubmit=$_SERVER['REQUEST_METHOD']==='POST'&&($_SERVER['HTTP_X_REMEDIAL_SUBMIT']??'')==='1';
 $reply=static function(array $body,int $status=200):void{http_response_code($status);header('Content-Type: application/json; charset=utf-8');echo json_encode($body,JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);exit;};
+if($_SERVER['REQUEST_METHOD']==='GET'&&isset($_GET['remedial_status'])){
+    try{$state=prm_submission_status($db,$sid,prm_id($_GET['remedial_status']));$reply(['ok'=>true,'api_version'=>1]+$state);}
+    catch(Throwable $e){if($e instanceof PDOException){error_log('Status remedial: '.$e->getMessage());$reply(['ok'=>false,'message'=>'Status tugas belum dapat diperiksa. Coba buka kembali tugas Anda.'],500);}$reply(['ok'=>false,'message'=>$e->getMessage()],404);}
+}
 if($_SERVER['REQUEST_METHOD']==='POST'){
     try{
         if(!$_POST&&!$_FILES&&(int)($_SERVER['CONTENT_LENGTH']??0)>0){http_response_code(413);throw new RuntimeException('Kiriman tidak dapat dibaca atau melebihi batas server. Pilih file yang lebih kecil lalu coba lagi.');}
@@ -42,4 +46,4 @@ require __DIR__.'/../includes/header.php';require __DIR__.'/../includes/sidebar.
 <section class="remedial-student-question"><h3><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Soal / instruksi guru</h3><?php prm_render_instructions($message['instruksi']); ?></section>
 <?php prm_render_student_task($db,$message,$task); ?><?php if(!$message['dibaca_pada']): ?><form method="post" class="remedial-read-form"><input type="hidden" name="csrf_token" value="<?= sanitize($_SESSION['csrf_token']) ?>"><input type="hidden" name="id" value="<?= (int)$message['id'] ?>"><button class="btn btn-outline-primary"><i class="fa-solid fa-check me-2" aria-hidden="true"></i>Tandai sudah dibaca</button><?php if($task&&!$task['dikumpulkan_pada']): ?><small>Menandai dibaca tidak mengumpulkan jawaban tugas.</small><?php endif ?></form><?php endif ?></div></article><?php endforeach ?></main></div><?php require __DIR__.'/../includes/footer.php'; ?>
 
-<script src="../assets/js/pesan-remedial.js?v=2" defer></script>
+<script src="../assets/js/pesan-remedial.js?v=4" defer></script>

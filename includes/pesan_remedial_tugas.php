@@ -16,6 +16,16 @@ function prm_task(PDO $db,int $id): ?array {
     if(!prm_tasks_ready($db))return null;
     $q=$db->prepare('SELECT * FROM pesan_remedial_tugas WHERE pesan_id=?');$q->execute([$id]);return $q->fetch()?:null;
 }
+/** Read-only receipt check, restricted to the authenticated recipient. */
+function prm_submission_status(PDO $db,int $sid,int $id): array {
+    if(!prm_tasks_ready($db))throw new RuntimeException('Pemeriksaan tugas belum tersedia. Hubungi admin.');
+    $q=$db->prepare('SELECT t.jenis,t.dikumpulkan_pada,t.file_jawaban FROM pesan_remedial_tugas t JOIN pesan_remedial m ON m.id=t.pesan_id WHERE m.id=? AND m.siswa_id=?');$q->execute([$id,$sid]);$task=$q->fetch();
+    if(!$task)throw new RuntimeException('Tugas tidak ditemukan untuk akun siswa ini.');
+    $submitted=!empty($task['dikumpulkan_pada']);$available=null;
+    if($submitted&&$task['jenis']==='portofolio')$available=is_string($task['file_jawaban'])&&preg_match('/^[a-f0-9]{48}\.(pdf|docx|jpg|jpeg|png|webp)$/D',$task['file_jawaban'])&&is_file(__DIR__.'/../storage/remedial/'.$task['file_jawaban']);
+    return ['id'=>$id,'submitted'=>$submitted,'submitted_at'=>$task['dikumpulkan_pada'],'file_available'=>$available];
+}
+
 /** Recipient, deadline and one-time submission are checked again inside the transaction. */
 function prm_submit(PDO $db,int $sid,int $id,array $input,array $files): void {
     if(!prm_tasks_ready($db))throw new RuntimeException('Pengumpulan tugas belum tersedia. Hubungi guru.');

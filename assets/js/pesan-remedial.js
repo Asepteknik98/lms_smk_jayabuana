@@ -123,26 +123,66 @@
                 restoreControls = () => controls.forEach(([control, wasDisabled]) => { control.disabled = wasDisabled; });
                 controls.forEach(([control]) => { control.disabled = true; });
                 closeCamera(); progress.hidden = false; progress.value = 0; button.textContent = 'Mengirim jawaban...'; message('Mengirim jawaban. Jangan tutup halaman ini.');
-                const xhr = new XMLHttpRequest(); let finished = false;
+                const xhr = new XMLHttpRequest(); let finished = false, checking = false;
+                const taskId = String(data.get('id'));
                 const fail = text => { if (finished) return; finished = true; recover(text); };
-                xhr.open('POST', form.action || location.href); xhr.setRequestHeader('X-Remedial-Submit', '1'); xhr.timeout = 180000;
-                xhr.upload.addEventListener('progress', e => {
+                // A hidden input named action shadows form.action; read the attribute explicitly.
+                const endpoint = new URL(form.getAttribute('action') || location.href, location.href); endpoint.hash = '';
+                const receiptUrl = new URL(endpoint.href); receiptUrl.hash = 'pesan-' + taskId;
+                function accept(text, redirect) {
                     if (finished) return;
+                    finished = true; submitted = true; sending = false; progress.value = 100; button.textContent = 'Sudah dikumpulkan'; message(text || 'Jawaban berhasil dikumpulkan.', 'success');
+                    try { const destination = new URL(redirect || receiptUrl.href, location.href); if (destination.origin === location.origin) setTimeout(() => location.assign(destination.href), 800); } catch { /* Confirmed receipt remains visible if navigation is unavailable. */ }
+                }
+                function htmlReceipt(text) {
+                    if (!text || !text.includes('pesan-' + taskId)) return null;
+                    const doc = new DOMParser().parseFromString(text, 'text/html');
+                    const task = doc.getElementById('pesan-' + taskId)?.querySelector('.remedial-task-sheet');
+                    return task ? {id: taskId, submitted: task.classList.contains('is-submitted')} : null;
+                }
+                function readStatus() {
+                    return new Promise((resolve, reject) => {
+                        const request = new XMLHttpRequest(), url = new URL(endpoint.href);
+                        url.hash = ''; url.searchParams.set('remedial_status', taskId); url.searchParams.set('_receipt', Date.now());
+                        request.open('GET', url.href); request.timeout = 15000;
+                        request.setRequestHeader('X-Remedial-Status', '1');
+                        request.onload = () => {
+                            if (request.status < 200 || request.status >= 300 || /login\.php/.test(request.responseURL || '')) { reject(new Error('Status tugas belum dapat diperiksa. Buka kembali tugas untuk melihat apakah jawaban sudah terkumpul.')); return; }
+                            let state; try { state = JSON.parse(request.responseText); } catch { state = htmlReceipt(request.responseText); }
+                            if (state && String(state.id) === taskId && typeof state.submitted === 'boolean') resolve(state);
+                            else reject(new Error('Server belum dapat memeriksa status tugas. Minta admin memasang paket pembaruan remedial lengkap. Jawaban di halaman ini tetap tersedia.'));
+                        };
+                        request.onerror = request.ontimeout = request.onabort = () => reject(new Error('Koneksi ke server belum stabil. Periksa status tugas sebelum mengirim ulang. Jawaban dan file di halaman ini tetap tersedia.'));
+                        request.send();
+                    });
+                }
+                async function verifyReceipt(responseText) {
+                    if (finished || checking) return;
+                    checking = true; button.textContent = 'Memeriksa status tugas...'; message('Memeriksa langsung ke server apakah jawaban sudah terkumpul. Mohon tunggu.');
+                    try {
+                        let state = htmlReceipt(responseText);
+                        if (!state?.submitted) state = await readStatus();
+                        if (state.submitted) {
+                            if (state.file_available === false) { fail('Jawaban sudah tercatat, tetapi file portofolio tidak ditemukan. Hubungi guru/admin untuk memeriksa berkas. Jangan kirim ulang.'); return; }
+                            accept('Jawaban sudah diterima dan tercatat sebagai dikumpulkan.');
+                        } else fail('Jawaban belum tercatat sebagai dikumpulkan. Jawaban dan file masih tersedia di halaman ini; silakan coba kirim kembali.');
+                    } catch (e) { fail(e.message || 'Status jawaban belum dapat dipastikan. Buka kembali tugas sebelum mengirim ulang.'); }
+                }
+                xhr.open('POST', endpoint.href); xhr.setRequestHeader('X-Remedial-Submit', '1'); xhr.timeout = 180000;
+                xhr.upload.addEventListener('progress', e => {
+                    if (finished || checking) return;
                     if (e.lengthComputable) { progress.value = Math.round(e.loaded * 100 / e.total); message(progress.value >= 100 ? 'Unggahan terkirim. Menunggu konfirmasi penyimpanan dari server...' : 'Mengirim jawaban: ' + progress.value + '%'); }
                 });
                 xhr.onload = () => {
-                    if (finished) return;
-                    let result; try { result = JSON.parse(xhr.responseText); } catch {
-                        fail(xhr.status === 413 ? 'Kiriman melebihi batas server. Pilih foto/file yang lebih kecil.' : /login\.php/.test(xhr.responseURL || '') ? 'Sesi login berakhir. Masuk kembali melalui tab lain. Jawaban di halaman ini tetap tersedia.' : 'Server belum memberikan konfirmasi yang valid. Periksa status tugas sebelum mengirim ulang, atau hubungi admin.'); return;
-                    }
-                    if (!result || typeof result !== 'object') { fail('Konfirmasi server tidak valid. Periksa status tugas sebelum mengirim ulang.'); return; }
+                    if (finished || checking) return;
+                    if (xhr.status === 413) { fail('Kiriman melebihi batas server. Pilih foto/file yang lebih kecil.'); return; }
+                    if (/login\.php/.test(xhr.responseURL || '')) { fail('Sesi login berakhir. Masuk kembali melalui tab lain. Jawaban di halaman ini tetap tersedia.'); return; }
+                    let result; try { result = JSON.parse(xhr.responseText); } catch { verifyReceipt(xhr.status >= 200 && xhr.status < 300 ? xhr.responseText : null); return; }
+                    if (!result || typeof result !== 'object') { verifyReceipt(null); return; }
                     if (xhr.status < 200 || xhr.status >= 300 || result.ok !== true) { fail(result.message || 'Jawaban belum tersimpan. Coba lagi.'); return; }
-                    finished = true; submitted = true; sending = false; progress.value = 100; button.textContent = 'Sudah dikumpulkan'; message(result.message || 'Jawaban berhasil dikumpulkan.', 'success');
-                    const destination = new URL(result.redirect || location.href, location.href);
-                    if (destination.origin === location.origin) setTimeout(() => location.assign(destination.href), 800);
+                    accept(result.message, result.redirect);
                 };
-                const uncertain = 'Koneksi terputus atau terlalu lama. Server mungkin sudah menerima jawaban. Periksa status tugas sebelum mengirim ulang. Jawaban dan file di halaman ini tetap tersedia.';
-                xhr.onerror = () => fail(uncertain); xhr.ontimeout = () => fail(uncertain); xhr.onabort = () => fail(uncertain);
+                xhr.onerror = xhr.ontimeout = xhr.onabort = () => verifyReceipt(null);
                 xhr.send(data);
             } catch (e) { recover(e.message || 'Kiriman belum dapat diproses. Silakan coba lagi.'); }
         });

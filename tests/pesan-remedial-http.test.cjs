@@ -38,6 +38,8 @@ test('Teacher sends single/bulk remedial messages and student reads them through
  r=await request('/siswa/pesan_remedial.php',{csrf_token:csrf,action:'submit',id:'2',jawaban:'Jawaban asing'});assert.match(r.text,/Tugas bukan untuk Anda/);
  r=await request('/siswa/pesan_remedial.php',{csrf_token:csrf,action:'submit',id:'1',jawaban:''});assert.match(r.text,/Isi jawaban esai/);
  r=await request('/siswa/pesan_remedial.php',{csrf_token:'wrong',action:'submit',id:'1',jawaban:'Jawaban'});assert.equal(r.status,403);
+ r=await request('/siswa/pesan_remedial.php?remedial_status=1');assert.equal(r.status,200);assert.equal(JSON.parse(r.text).submitted,false);
+ r=await request('/siswa/pesan_remedial.php?remedial_status=2');assert.equal(r.status,404);assert.equal(JSON.parse(r.text).ok,false);
  const ajaxHeaders={'X-Remedial-Submit':'1'};
  r=await request('/siswa/pesan_remedial.php',{csrf_token:csrf,action:'submit',id:'1',jawaban:''},ajaxHeaders);assert.equal(r.status,422);assert.equal(JSON.parse(r.text).ok,false);assert.match(JSON.parse(r.text).message,/Isi jawaban esai/);
  r=await request('/siswa/pesan_remedial.php',{csrf_token:'wrong',action:'submit',id:'1',jawaban:'Jawaban'},ajaxHeaders);assert.equal(r.status,403);assert.equal(JSON.parse(r.text).ok,false);
@@ -69,6 +71,7 @@ test('Teacher sends single/bulk remedial messages and student reads them through
  r=await portfolio(portfolio1,'file_portofolio','too-large.pdf',Buffer.alloc(3*1024*1024,65),true);assert.equal(r.status,422);assert.match(JSON.parse(r.text).message,/batas unggah server/);
  r=await portfolio(portfolio1,'file_portofolio','body-too-large.pdf',Buffer.alloc(9*1024*1024,65),true);assert.equal(r.status,413);assert.equal(JSON.parse(r.text).ok,false);
  r=await portfolio(portfolio1,'file_portofolio','Karya.png',png,true);assert.equal(r.status,200);assert.equal(JSON.parse(r.text).ok,true);assert.match(JSON.parse(r.text).redirect,/pesan_remedial.php#pesan-/);
+ r=await request('/siswa/pesan_remedial.php?remedial_status='+portfolio1);assert.equal(JSON.parse(r.text).submitted,true);assert.equal(JSON.parse(r.text).file_available,true);assert.equal(JSON.parse(r.text).id,portfolio1);
  const storedFile=JSON.parse(sql(`$db->exec('USE ${database}');echo json_encode($db->query('SELECT file_jawaban,versi FROM pesan_remedial_tugas WHERE pesan_id=${portfolio1}')->fetch());`));assert.deepEqual(fs.readFileSync(path.join(cwd,'storage/remedial',storedFile.file_jawaban)),png);
  r=await portfolio(portfolio1,'file_portofolio','Retry.png',png,true);assert.equal(JSON.parse(r.text).ok,true);assert.match(JSON.parse(r.text).message,/sudah dikumpulkan/);assert.equal(sql(`$db->exec('USE ${database}');echo $db->query('SELECT versi FROM pesan_remedial_tugas WHERE pesan_id=${portfolio1}')->fetchColumn();`),String(storedFile.versi));
  assert.equal(snapshot(),grades);assert.equal(count(),'4');
