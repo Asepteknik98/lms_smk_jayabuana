@@ -799,3 +799,12 @@ penguncian. Seluruh pengujian memakai data terisolasi.
 Menu **Impor Excel rapor PKL** tersedia di atas daftar siswa pada penugasan PKL admin/guru. Unduh template `.xlsx` sesuai penugasan; NIS, nama, konteks kelas/periode, dan judul kolom tidak boleh diubah. Daftar ID guru berada di bawah siswa. Isi nilai/IKTP 0?100, deskripsi maksimal 300 karakter, ekstrakurikuler A?D, kehadiran 0?366, dan catatan maksimal 500 karakter. Data pelaksanaan PKL opsional; tanggal menggunakan YYYY-MM-DD (format tanggal Excel juga dibaca).
 
 Impor maksimal 5 MB/500 siswa, hanya `.xlsx`, memerlukan CSRF dan akses penugasan yang masih terbuka. Pratinjau tidak menulis data; konfirmasi menyimpan seluruh perubahan secara atomik melalui penyimpanan PKL dengan pemeriksaan versi. Default hanya mengisi kosong; nilai 0 yang tersimpan dilindungi. Pilihan ganti data lama hanya mengganti sel Excel yang berisi, tidak menghapus melalui sel kosong. Pratinjau berlaku 30 menit, sekali pakai, dan gagal jika data siswa/penugasan berubah. Tidak ada perubahan skema atau data rapor reguler.
+
+
+### Pengampu tetap rapor PKL ? Ganjil 2026/2027
+
+Daftar sekolah pada `includes/rapor_pkl_pengampu.php` menentukan pengampu tujuh baris PKL untuk 12 kelas: TKJ 1?4, TP 1, TSM 1?2, TPM 1, TITL 1, TKMI 1, TPTUP 1, dan DPB 1 (semua tingkat 11). Nama kelas XI serta DPB/TPTUP tanpa angka 1 dikenali. Periode lain dan kelas yang tidak tercantum tetap memakai alur sebelumnya.
+
+Guru mengikuti daftar per kelas, bukan dropdown bebas. Kompetensi Teknis berpengampu `INDUSTRI` tanpa membuat akun atau ID guru fiktif. Nama dari daftar tetap tampil jika master guru belum cocok; ID master hanya ditautkan jika nama cocok secara unik setelah normalisasi kapital/tanda baca/spasi. Tidak ada pencocokan nama samar atau perubahan hak akses akun guru.
+
+Pengisian manual, impor dan penyimpanan data bersama memakai daftar yang sama. ID guru pada Excel diabaikan untuk kelas/periode ini; template mencantumkan daftar pengampu tetap. Permintaan mengganti guru melalui data bersama ditolak. Pembukaan dan cetak rapor lama menampilkan daftar baru tanpa migrasi; penyimpanan berikutnya mencatat pengampu yang sesuai. Nilai, KKTP 75, kehadiran, catatan, penugasan wali kelas dan rapor reguler tetap mengikuti aturan masing-masing. Sidik pemeriksaan admin menyertakan daftar pengampu agar perubahan konfigurasi meminta pemeriksaan ulang sebelum penguncian.

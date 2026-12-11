@@ -12,7 +12,7 @@ function pkl_print_reports(PDO $db,int $user,int $assignment=0,int $report=0): a
     }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
 }
 function pkl_print_render(array $a,array $r): void {
-    $d=$r['payload'];$complete=count($d['nilai'])===7;$sum=0;foreach($d['nilai'] as $v){if($v['nilai']===null)$complete=false;else $sum+=(float)$v['nilai'];}
+    $d=pkl_apply_fixed_teachers($r['payload'],$a);$complete=count($d['nilai'])===7;$sum=0;foreach($d['nilai'] as $v){if($v['nilai']===null)$complete=false;else $sum+=(float)$v['nilai'];}
     $ekstra=$d['ekstra'];$middle=(int)ceil(count($ekstra)/2);
     ?>
 <article class="pkl-sheet" aria-label="Rapor PKL <?= rapor_print_escape($r['nama_siswa']) ?>"><div class="pkl-content">

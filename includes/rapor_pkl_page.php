@@ -48,7 +48,7 @@ if($ready){
     try{
         $raw=$_SERVER['REQUEST_METHOD']==='POST'?($_POST['penugasan_id']??0):($_GET['penugasan_id']??(!$admin?($list[0]['id']??0):0));$id=pkl_id($raw,true);
         if($id){$assignment=pkl_assignment($db,$id,$user);$q=$db->prepare('SELECT id,nama_lengkap,nis FROM siswa WHERE kelas_id=? ORDER BY nama_lengkap,id');$q->execute([$assignment['kelas_id']]);$roster=$q->fetchAll();
-            foreach($roster as $s){$r=pkl_load($db,$id,(int)$s['id']);if($r)$reports[(int)$s['id']]=$r;}
+            foreach($roster as $s){$r=pkl_load($db,$id,(int)$s['id']);if($r){$r['payload']=pkl_apply_fixed_teachers($r['payload'],$assignment);$reports[(int)$s['id']]=$r;}}
             $sid=pkl_id($_SERVER['REQUEST_METHOD']==='POST'?($_POST['siswa_id']??0):($_GET['siswa_id']??0),true);
             if($sid){foreach($roster as $s)if((int)$s['id']===$sid)$student=$s;if(!$student)throw new PklAccessDenied('Siswa bukan anggota kelas PKL yang dipilih.');$report=$reports[$sid]??null;}
         }

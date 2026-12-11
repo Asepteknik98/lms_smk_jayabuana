@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__.'/rapor_ekstrakurikuler.php';
+require_once __DIR__.'/rapor_pkl_pengampu.php';
 require_once __DIR__.'/../config/jurusan.php';
 require_once __DIR__.'/rapor_pkl_workflow.php';
 
@@ -58,7 +59,7 @@ function pkl_admin_save(PDO $db,int $user,array $input): int {
             if($action==='lock'){
                 if(!$a['aktif']||!$a['tanggal_terbit'])throw new RuntimeException('Aktifkan penugasan dan isi tanggal penerbitan dahulu.');
                 $q=$db->prepare('SELECT id FROM siswa WHERE kelas_id=?');$q->execute([$a['kelas_id']]);$ids=$q->fetchAll(PDO::FETCH_COLUMN);if(!$ids)throw new RuntimeException('Kelas belum memiliki siswa.');
-                foreach($ids as $sid){$r=pkl_load($db,$id,(int)$sid);if(!$r||!pkl_complete($r))throw new RuntimeException('Lengkapi data PKL, tujuh nilai, nama guru dan deskripsi seluruh siswa sebelum mengunci.');}
+                foreach($ids as $sid){$r=pkl_load($db,$id,(int)$sid);if($r)$r['payload']=pkl_apply_fixed_teachers($r['payload'],$a);if(!$r||!pkl_complete($r))throw new RuntimeException('Lengkapi data PKL, tujuh nilai, nama guru dan deskripsi seluruh siswa sebelum mengunci.');}
             }
             if($action==='lock'&&!pkl_has_review($db,$a))throw new RuntimeException('Admin perlu memeriksa pratinjau satu kelas terbaru sebelum mengunci rapor PKL.');
             $db->prepare('UPDATE rapor_pkl_penugasan SET terkunci=?,versi=versi+1,updated_by=? WHERE id=?')->execute([$action==='lock'?1:0,$user,$id]);pkl_log($db,$id,$user,$action,$a,pkl_assignment($db,$id,$user));$db->commit();return $id;
@@ -83,15 +84,15 @@ function pkl_admin_save(PDO $db,int $user,array $input): int {
 function pkl_number(mixed $v): ?float {
     if($v==='')return null;if(!is_string($v)||!is_numeric($v)||!is_finite((float)$v)||(float)$v<0||(float)$v>100)throw new RuntimeException('Nilai dan KKTP harus 0 sampai 100, atau kosong.');return round((float)$v,2);
 }
-function pkl_payload(PDO $db,array $input): array {
+function pkl_payload(PDO $db,array $input,?array $assignment=null): array {
     $d=pkl_blank();$d['tempat_pkl']=pkl_text($input,'tempat_pkl',120);$d['pembimbing_industri']=pkl_text($input,'pembimbing_industri',100);$d['pembimbing_sekolah']=pkl_text($input,'pembimbing_sekolah',100);$d['catatan']=pkl_text($input,'catatan',500);
     foreach(['tanggal_mulai','tanggal_selesai'] as $k)$d[$k]=pkl_date(pkl_text($input,$k,10));
     if($d['tanggal_mulai']&&$d['tanggal_selesai']&&$d['tanggal_mulai']>$d['tanggal_selesai'])throw new RuntimeException('Tanggal selesai PKL tidak boleh sebelum tanggal mulai.');
     foreach(['sakit','izin','alfa'] as $k){$v=$input[$k]??'0';if(!is_scalar($v)||!ctype_digit((string)$v)||(int)$v>366)throw new RuntimeException('Ketidakhadiran harus 0 sampai 366 hari.');$d[$k]=(int)$v;}
     $grades=$input['nilai']??null;$extras=$input['ekstra']??null;if(!is_array($grades)||count($grades)!==7||!is_array($extras)||count($extras)!==count($d['ekstra']))throw new RuntimeException('Form rapor tidak lengkap. Muat ulang halaman.');
-    $q=$db->query('SELECT id,nama_lengkap FROM guru');$teachers=array_column($q->fetchAll(),'nama_lengkap','id');
-    foreach($d['nilai'] as $i=>&$v){$r=$grades[$i]??null;if(!is_array($r))throw new RuntimeException('Baris penilaian tidak valid.');$tid=pkl_id($r['guru_id']??0,true);if($tid&&!isset($teachers[$tid]))throw new RuntimeException('Guru mata pelajaran tidak ditemukan.');$v['guru_id']=$tid?:null;$v['nama_guru']=$tid?$teachers[$tid]:'';$v['nilai']=pkl_number($r['nilai']??null);$v['iktp']=75;$v['deskripsi']=pkl_text($r,'deskripsi',300);}unset($v);
-    foreach($d['ekstra'] as $i=>&$v){$g=$extras[$i]??null;if(!is_string($g)||!in_array($g,['','A','B','C','D'],true))throw new RuntimeException('Nilai ekstrakurikuler harus A, B, C, D, atau kosong.');$v['grade']=$g;}unset($v);return $d;
+    $q=$db->query('SELECT id,nama_lengkap FROM guru');$teacherRows=$q->fetchAll();$teachers=array_column($teacherRows,'nama_lengkap','id');$fixed=$assignment!==null&&pkl_fixed_teachers($assignment)!==null;
+    foreach($d['nilai'] as $i=>&$v){$r=$grades[$i]??null;if(!is_array($r))throw new RuntimeException('Baris penilaian tidak valid.');$tid=$fixed?0:pkl_id($r['guru_id']??0,true);if($tid&&!isset($teachers[$tid]))throw new RuntimeException('Guru mata pelajaran tidak ditemukan.');$v['guru_id']=$tid?:null;$v['nama_guru']=$tid?$teachers[$tid]:'';$v['nilai']=pkl_number($r['nilai']??null);$v['iktp']=75;$v['deskripsi']=pkl_text($r,'deskripsi',300);}unset($v);
+    foreach($d['ekstra'] as $i=>&$v){$g=$extras[$i]??null;if(!is_string($g)||!in_array($g,['','A','B','C','D'],true))throw new RuntimeException('Nilai ekstrakurikuler harus A, B, C, D, atau kosong.');$v['grade']=$g;}unset($v);return $fixed?pkl_apply_fixed_teachers($d,$assignment,$teacherRows):$d;
 }
 function pkl_save(PDO $db,int $user,array $input): int {
     $assignment=pkl_id($input['penugasan_id']??null);$sid=pkl_id($input['siswa_id']??null);$version=pkl_id($input['versi']??0,true);
@@ -101,7 +102,7 @@ function pkl_save(PDO $db,int $user,array $input): int {
         foreach(['tanggal_terbit','wali_guru_id','nama_kepala_sekolah','konsentrasi','tempat_terbit','aktif','terkunci'] as $k)if(array_key_exists($k,$input))throw new RuntimeException('Data penugasan dan penerbitan hanya dapat diubah melalui pengaturan admin.');
         $q=$db->prepare('SELECT s.*,k.nama_kelas FROM siswa s JOIN kelas k ON k.id=s.kelas_id WHERE s.id=? AND s.kelas_id=? FOR UPDATE');$q->execute([$sid,$a['kelas_id']]);$s=$q->fetch();if(!$s)throw new PklAccessDenied('Siswa bukan anggota kelas PKL ini.');
         $old=pkl_load($db,$assignment,$sid);if(($old?(int)$old['versi']:0)!==$version)throw new RuntimeException('Rapor telah diubah. Muat ulang sebelum menyimpan.');
-        $d=pkl_payload($db,$input);$id=pkl_store($db,$user,$a,$s,$old,$d);$db->commit();return $id;
+        $d=pkl_payload($db,$input,$a);$id=pkl_store($db,$user,$a,$s,$old,$d);$db->commit();return $id;
     }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
 }
 function pkl_prepare(PDO $db,int $user,int $assignment): int {

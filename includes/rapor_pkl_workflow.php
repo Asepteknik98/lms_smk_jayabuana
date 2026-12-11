@@ -9,7 +9,7 @@ function pkl_missing(?array $report): array {
 function pkl_class_state(PDO $db,array $a,?array $documents=null): array {
     $q=$db->prepare('SELECT id,nama_lengkap,nis FROM siswa WHERE kelas_id=? ORDER BY id');$q->execute([$a['kelas_id']]);$students=$q->fetchAll();
     if($documents===null){$q=$db->prepare('SELECT * FROM rapor_pkl WHERE penugasan_id=? ORDER BY id');$q->execute([$a['id']]);$documents=$q->fetchAll();foreach($documents as &$r)$r['payload']=json_decode($r['data'],true,32,JSON_THROW_ON_ERROR);unset($r);}
-    $byStudent=[];$versions=[];foreach($documents as $r){$byStudent[(int)$r['siswa_id']]=$r;$versions[(int)$r['id']]=[(int)$r['siswa_id'],(int)$r['versi'],hash('sha256',$r['data'])];}ksort($versions);
+    $byStudent=[];$versions=[];foreach($documents as $r){$r['payload']=pkl_apply_fixed_teachers($r['payload'],$a);$byStudent[(int)$r['siswa_id']]=$r;$versions[(int)$r['id']]=[(int)$r['siswa_id'],(int)$r['versi'],hash('sha256',$r['data'])];}ksort($versions);if(($fixedRoster=pkl_fixed_teachers($a))!==null)$versions['fixed_pengampu']=$fixedRoster;
     $complete=0;$saved=0;$missing=[];foreach($students as $s){$r=$byStudent[(int)$s['id']]??null;if($r)$saved++;$issues=pkl_missing($r);$missing[(int)$s['id']]=$issues;if(!$issues)$complete++;}
     $total=count($students);$fingerprint=hash('sha256',json_encode([(int)$a['id'],(int)$a['versi'],$a['tanggal_terbit'],$a['konsentrasi'],$a['nama_kepala_sekolah'],$a['tempat_terbit'],$a['nama_wali_kelas'],$students,$versions],JSON_THROW_ON_ERROR));
     return ['total'=>$total,'saved'=>$saved,'complete'=>$complete,'missing'=>$missing,'ready'=>$total>0&&$complete===$total&&$a['aktif']&&!empty($a['tanggal_terbit']),'fingerprint'=>$fingerprint];
@@ -28,6 +28,7 @@ function pkl_review_confirm(PDO $db,int $user,int $id,string $expected): void {
 }
 function pkl_store(PDO $db,int $user,array $a,array $s,?array $old,array $data,string $action='save'): int {
     if(!$db->inTransaction())throw new LogicException('Penyimpanan PKL membutuhkan transaksi.');
+    if(pkl_fixed_teachers($a)!==null)$data=pkl_apply_fixed_teachers($data,$a,$db->query('SELECT id,nama_lengkap FROM guru')->fetchAll());
     $args=[$s['nama_lengkap'],$s['nis']??'',$s['nisn']??'',$a['nama_kelas'],json_encode($data,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE),$user];
     if($old){$id=(int)$old['id'];$db->prepare('UPDATE rapor_pkl SET nama_siswa=?,nis=?,nisn=?,nama_kelas=?,data=?,updated_by=?,versi=versi+1 WHERE id=?')->execute([...$args,$id]);}
     else{$db->prepare('INSERT INTO rapor_pkl(nama_siswa,nis,nisn,nama_kelas,data,updated_by,penugasan_id,siswa_id) VALUES(?,?,?,?,?,?,?,?)')->execute([...$args,$a['id'],$s['id']]);$id=(int)$db->lastInsertId();}
@@ -51,7 +52,7 @@ function pkl_bulk_plan(PDO $db,int $user,array $input): array {
         $changes[$key]=$f;
     }
     $db->beginTransaction();try{
-        $a=pkl_assignment($db,$id,$user,true,true);$targets=[];
+        $a=pkl_assignment($db,$id,$user,true,true);if(pkl_fixed_teachers($a)!==null)foreach($changes as $change)if($change['type']==='teacher')throw new RuntimeException('Guru pengampu PKL sudah ditentukan otomatis sesuai kelas.');$targets=[];
         $q=$db->prepare('SELECT * FROM siswa WHERE id=? AND kelas_id=? FOR UPDATE');
         foreach($ids as $sid){$q->execute([$sid,$a['kelas_id']]);$s=$q->fetch();if(!$s)throw new PklAccessDenied('Ada siswa yang bukan anggota kelas PKL ini.');$old=pkl_load($db,$id,$sid);$d=$old['payload']??pkl_blank();$diff=[];
             foreach($changes as $key=>$f){$type=$f['type'];$previous=$type==='teacher'?($d['nilai'][$f['index']]['guru_id']??null):($type==='number'?$d['nilai'][$f['index']]['iktp']:$d[$key]);
