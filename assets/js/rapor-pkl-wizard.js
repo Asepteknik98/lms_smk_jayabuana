@@ -36,12 +36,21 @@
         const heading = document.createElement('h2'); heading.className = 'h6'; heading.textContent = title;
         body.append(heading); card.append(body); panel.append(card); return body;
     };
+    let prepareForm = null;
     if (classPanel) {
         const prepare = classPanel.querySelector('input[name="action"][value="prepare"]')?.closest('form');
         const importPanel = classPanel.querySelector('.pkl-import-panel');
-        const prepareBody = makeCard('Siapkan rapor satu kelas', panels[1]);
-        if (prepare) prepareBody.append(prepare);
-        if (importPanel) { importPanel.open = true; prepareBody.append(importPanel); }
+        const prepareBody = makeCard('Impor Excel satu kelas', panels[1]);
+        prepareBody.parentElement.classList.add('pkl-import-card');
+        const heading = prepareBody.querySelector('h2');
+        heading.classList.add('pkl-method-heading');
+        const icon = document.createElement('i'); icon.className = 'fa-solid fa-file-excel'; icon.setAttribute('aria-hidden', 'true'); heading.prepend(icon);
+        prepareForm = prepare;
+        if (importPanel) {
+            const contents = importPanel.querySelector(':scope > .card-body');
+            if (contents) while (contents.firstChild) prepareBody.append(contents.firstChild);
+            importPanel.remove();
+        }
         if (roster) {
             const placeRoster = (panel, title, table) => {
                 const body = makeCard(title, panel);
@@ -61,7 +70,16 @@
         panels[4].append(classPanel);
     }
     const bulk = root.querySelector('#pkl-bulk');
-    if (bulk) panels[1].append(bulk);
+    panels[1].classList.add('pkl-prepare-columns');
+    if (bulk) {
+        bulk.open = true; bulk.classList.add('pkl-shared-card'); panels[1].append(bulk);
+        if (prepareForm) {
+            const option = document.createElement('details'); option.className = 'pkl-draft-option';
+            const summary = document.createElement('summary'); summary.textContent = 'Siapkan draf tanpa Excel';
+            const hint = document.createElement('p'); hint.className = 'pkl-help'; hint.textContent = 'Gunakan jika akan mengisi nilai siswa langsung pada langkah berikutnya.';
+            option.append(summary, hint, prepareForm); bulk.querySelector(':scope > .card-body').append(option);
+        }
+    } else if (prepareForm) panels[1].firstElementChild?.querySelector('.card-body')?.append(prepareForm);
     if (editor) { editor.dataset.sharedEditor = 'true'; root.append(editor); }
     const footer = document.createElement('div'); footer.className = 'pkl-wizard-footer';
     const previous = document.createElement('button'); previous.type = 'button'; previous.className = 'btn btn-outline-secondary'; previous.textContent = 'Sebelumnya';
@@ -114,7 +132,7 @@
     navigation.addEventListener('click', event => { const button = event.target.closest('button[data-step]'); if (button && !button.disabled) show(Number(button.dataset.step)); });
     previous.addEventListener('click', () => show(step - 1)); next.addEventListener('click', () => show(step + 1));
     // Validation/preview responses always reopen the corresponding screen.
-    if (root.querySelector('.pkl-import-panel section')) step = 2;
+    if (root.querySelector('.pkl-import-card [aria-label="Pratinjau impor"]')) step = 2;
     if (root.querySelector('[data-pkl-bulk-preview]')) step = 2;
     show(step, false);
 })();

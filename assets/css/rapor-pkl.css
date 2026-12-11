@@ -38,3 +38,38 @@
 @media(max-width:900px){.pkl-wizard-nav{grid-template-columns:1fr}.pkl-wizard-nav button{min-height:44px;border-right:0;border-bottom:1px solid #d7ded9;padding:8px 12px}.pkl-wizard-nav button:last-child{border-bottom:0}.pkl-wizard-nav button.active{box-shadow:inset 3px 0 #347458}.pkl-wizard-footer{flex-wrap:wrap}.pkl-wizard-footer>span{order:-1;flex-basis:100%}}
 
 .pkl-student-picker>summary{cursor:pointer;min-height:36px;padding:8px 0;font-size:.82rem;color:#347458}
+
+/* Preparation screen: import on the left, shared class data on the right. */
+.pkl-prepare-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.pkl-prepare-columns>*{min-width:0}
+.pkl-workspace .pkl-prepare-columns>.card{margin-bottom:0!important}
+.pkl-prepare-columns .pkl-bulk-students{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pkl-prepare-columns .pkl-import-panel>summary{flex-wrap:wrap}
+.pkl-prepare-columns .pkl-import-panel>summary small{margin-left:0}
+.pkl-prepare-columns .pkl-bulk-preview{padding:12px}
+@media(min-width:1001px) and (max-width:1300px){.pkl-prepare-columns .pkl-form-grid{grid-template-columns:1fr}.pkl-prepare-columns .pkl-bulk-students{grid-template-columns:1fr}}
+@media(max-width:1000px){.pkl-prepare-columns{grid-template-columns:1fr;gap:14px}}
+@media(max-width:600px){.pkl-prepare-columns .pkl-bulk-students{grid-template-columns:1fr}}
+
+/* Revised preparation workspace: two clear methods, no nested import card. */
+.pkl-workspace .pkl-prepare-columns{gap:20px}
+.pkl-workspace .pkl-import-card{border-top:3px solid #387358}
+.pkl-workspace .pkl-shared-card{border-top:3px solid #8198a6}
+.pkl-workspace .pkl-method-heading{display:flex;align-items:center;gap:10px;margin:0 0 18px;padding:0 0 13px;border-bottom:1px solid #d9e0dc;font-size:.98rem;font-weight:650;color:#365743}
+.pkl-method-heading i{display:grid;place-items:center;width:32px;height:32px;background:#eaf3ed;border:1px solid #d1e2d7;border-radius:5px;font-size:1.05rem}
+.pkl-import-download{padding:0 0 20px;border-bottom:1px solid #dce2de;margin-bottom:18px}
+.pkl-workspace .pkl-import-download h3,.pkl-workspace .pkl-import-upload h3{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-size:.86rem;font-weight:600;color:#3d5145}
+.pkl-import-download h3 span,.pkl-import-upload h3 span{display:grid;place-items:center;width:24px;height:24px;background:#f0f4f1;border:1px solid #d3ded6;border-radius:3px;font-size:.72rem;flex-shrink:0}
+.pkl-workspace .pkl-import-card .pkl-form-grid{grid-template-columns:1fr;gap:15px;margin:16px 0}
+.pkl-workspace .pkl-import-card .pkl-import-check{width:100%;min-height:44px;margin-bottom:10px}
+.pkl-workspace .pkl-import-card>.card-body>.pkl-calculation{margin-top:8px;margin-bottom:0}
+.pkl-workspace .pkl-shared-card>summary{min-height:68px;padding:16px 18px;background:#f8fafb;border-bottom:1px solid #d9e0e3;font-size:.92rem}
+.pkl-workspace .pkl-shared-card>summary small{background:#edf1f4;color:#5e7482;padding:3px 7px;border-radius:3px;font-size:.7rem}
+.pkl-workspace .pkl-shared-card .pkl-panel-title{margin-top:18px;padding:8px 10px;font-size:.8rem;background:#f4f6f5}
+.pkl-workspace .pkl-shared-card .pkl-help{font-size:.77rem}
+.pkl-workspace .pkl-shared-card .pkl-savebar>span{flex-basis:100%}
+.pkl-workspace .pkl-shared-card .pkl-savebar>.btn{width:100%;min-height:42px}
+.pkl-draft-option{border-top:1px solid #dce2de;margin-top:20px;padding-top:10px}
+.pkl-draft-option>summary{font-size:.77rem;color:#66796d;min-height:40px}
+.pkl-draft-option form{margin-bottom:0!important}
+@media(max-width:1000px){.pkl-workspace .pkl-prepare-columns{gap:16px}}
