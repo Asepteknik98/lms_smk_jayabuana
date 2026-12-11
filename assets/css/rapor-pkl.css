@@ -73,3 +73,41 @@
 .pkl-draft-option>summary{font-size:.77rem;color:#66796d;min-height:40px}
 .pkl-draft-option form{margin-bottom:0!important}
 @media(max-width:1000px){.pkl-workspace .pkl-prepare-columns{gap:16px}}
+
+/* One shared student switcher; the full roster belongs to the review/print step. */
+.pkl-workspace .pkl-student-bar{border-top:3px solid #819b89;margin-bottom:14px}
+.pkl-student-bar>.card-body{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(0,1.2fr);align-items:center;gap:8px 24px}
+.pkl-student-bar h2{margin:0;font-size:1rem;font-weight:650;color:#365743}
+.pkl-student-bar .pkl-help{margin:0;grid-column:1 / -1;font-size:.78rem}
+.pkl-student-field{min-width:0}
+.pkl-student-field label{font-size:.76rem!important;margin:0 0 5px!important}
+.pkl-student-field .form-select{width:100%;min-width:0;min-height:42px}
+@media(max-width:700px){.pkl-student-bar>.card-body{grid-template-columns:1fr;gap:12px}.pkl-student-field .form-select{font-size:16px;min-height:44px}}
+
+/* Student editing: compact searchable directory beside the worksheet. */
+.pkl-workspace>main{margin:0!important;width:100%}
+.pkl-editing-workspace{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:start}
+.pkl-editing-workspace>*{min-width:0}
+.pkl-workspace .pkl-student-directory{border-top:3px solid #718f7b;margin-bottom:0}
+.pkl-workspace .pkl-student-directory>.card-body{padding:14px}
+.pkl-student-directory h2{margin:0 0 14px;font-size:.94rem;font-weight:650;color:#385441}
+.pkl-student-directory label{font-size:.75rem!important}
+.pkl-student-directory .form-control{width:100%;min-width:0}
+.pkl-student-count{font-size:.73rem;color:#728078;margin:9px 0}
+.pkl-student-list{display:flex;flex-direction:column;max-height:min(60dvh,600px);overflow:auto;border:1px solid #d4dcd6;scrollbar-width:thin}
+.pkl-student-link{display:flex;flex-direction:column;gap:4px;padding:12px 10px;background:#fff;border-bottom:1px solid #e1e6e2;color:#344b3d;text-decoration:none;min-height:58px;overflow-wrap:anywhere}
+.pkl-student-link:last-child{border-bottom:0}
+.pkl-student-link strong{font-size:.77rem;line-height:1.5}
+.pkl-student-link small{font-size:.69rem;color:#77877b}
+.pkl-student-link:hover{background:#f2f6f3;color:#254e35}
+.pkl-student-link.active{background:#e8f2ec;box-shadow:inset 3px 0 #347458;color:#245b3b}
+.pkl-student-link:focus-visible{outline:2px solid #347458;outline-offset:-2px}
+.pkl-workspace .pkl-edit-empty{min-height:360px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px;background:#fff}
+.pkl-edit-empty>i{display:grid;place-items:center;width:54px;height:54px;border:1px solid #d9e4dc;background:#f1f6f3;color:#6a8975;border-radius:8px;font-size:1.5rem;margin-bottom:16px}
+.pkl-edit-empty h2{font-size:1rem;font-weight:650;color:#415e4c;margin:0 0 9px}
+.pkl-edit-empty p{max-width:340px;margin:0}
+.pkl-workspace .pkl-editing-workspace #pkl-editor{margin:0!important}
+.pkl-editing-workspace fieldset{border:0;margin:0;padding:0}
+.pkl-editing-workspace .pkl-grades{min-width:850px!important}
+@media(max-width:900px){.pkl-editing-workspace{grid-template-columns:220px minmax(0,1fr);gap:12px}}
+@media(max-width:700px){.pkl-editing-workspace{grid-template-columns:1fr}.pkl-student-list{max-height:210px}.pkl-workspace .pkl-edit-empty{min-height:200px;padding:24px 16px}.pkl-student-directory .form-control{font-size:16px}}

@@ -37,6 +37,7 @@
         body.append(heading); card.append(body); panel.append(card); return body;
     };
     let prepareForm = null;
+    let studentBar = null, studentHint = null, editingWorkspace = null;
     if (classPanel) {
         const prepare = classPanel.querySelector('input[name="action"][value="prepare"]')?.closest('form');
         const importPanel = classPanel.querySelector('.pkl-import-panel');
@@ -52,20 +53,42 @@
             importPanel.remove();
         }
         if (roster) {
-            const placeRoster = (panel, title, table) => {
-                const body = makeCard(title, panel);
-                if (editor) {
-                    const chooser = document.createElement('details'); chooser.className = 'pkl-student-picker';
-                    const summary = document.createElement('summary'); summary.textContent = 'Ganti siswa';
-                    chooser.append(summary, table); body.append(chooser);
-                } else body.append(table);
-            };
-            placeRoster(panels[2], 'Pilih siswa untuk mengisi nilai', roster);
-            const copy = roster.cloneNode(true);
-            copy.querySelectorAll('a[href*="siswa_id="]').forEach(link => {
-                const url = new URL(link.href); url.searchParams.set('step', '4'); link.href = url.href;
+            editingWorkspace = document.createElement('div'); editingWorkspace.className = 'pkl-editing-workspace';
+            studentBar = document.createElement('aside'); studentBar.className = 'card pkl-student-directory';
+            const body = document.createElement('div'); body.className = 'card-body';
+            const heading = document.createElement('h2'); heading.className = 'h6'; heading.textContent = 'Daftar siswa';
+            const label = document.createElement('label'); label.htmlFor = 'pkl-student-search'; label.textContent = 'Cari nama atau NIS';
+            const search = document.createElement('input'); search.id = 'pkl-student-search'; search.type = 'search'; search.className = 'form-control'; search.placeholder = 'Cari siswa...'; search.autocomplete = 'off';
+            const list = document.createElement('nav'); list.className = 'pkl-student-list'; list.setAttribute('aria-label', 'Pilih siswa rapor PKL');
+            const selected = editor?.querySelector('[name="siswa_id"]')?.value || '';
+            const items = [];
+            roster.querySelectorAll('tbody tr').forEach(row => {
+                const original = row.querySelector('a[href*="siswa_id="]'); if (!original) return;
+                const id = new URL(original.href).searchParams.get('siswa_id');
+                const cell = row.querySelector('th[scope="row"]'); if (!cell || !id) return;
+                const name = cell.cloneNode(true); name.querySelectorAll('small').forEach(node => node.remove());
+                const nis = cell.querySelector('small')?.textContent.trim() || '';
+                const link = document.createElement('a'); link.href = original.href; link.className = 'pkl-student-link';
+                const title = document.createElement('strong'); title.textContent = name.textContent.trim();
+                const detail = document.createElement('small'); detail.textContent = nis;
+                link.append(title, detail); if (id === selected) { link.classList.add('active'); link.setAttribute('aria-current', 'true'); }
+                link.addEventListener('click', () => { const url = new URL(link.href); url.searchParams.set('step', step); url.hash = 'pkl-editor'; link.href = url.href; });
+                items.push({link, text: (title.textContent + ' ' + nis).toLocaleLowerCase('id')}); list.append(link);
             });
-            placeRoster(panels[3], 'Pilih siswa untuk melengkapi rapor', copy);
+            const count = document.createElement('p'); count.className = 'pkl-student-count'; count.setAttribute('role', 'status');
+            const noMatch = document.createElement('p'); noMatch.className = 'pkl-help'; noMatch.textContent = 'Siswa tidak ditemukan.';
+            function filterStudents() { const query = search.value.trim().toLocaleLowerCase('id'); let visible = 0; items.forEach(item => { item.link.hidden = !item.text.includes(query); if (!item.link.hidden) visible++; }); count.textContent = visible + ' dari ' + items.length + ' siswa'; noMatch.hidden = visible !== 0; }
+            search.addEventListener('input', filterStudents); filterStudents();
+            body.append(heading, label, search, count, list, noMatch); studentBar.append(body); editingWorkspace.append(studentBar);
+            if (!editor) {
+                const empty = document.createElement('section'); empty.className = 'card pkl-edit-empty';
+                const icon = document.createElement('i'); icon.className = 'fa-solid fa-user-pen'; icon.setAttribute('aria-hidden', 'true');
+                const title = document.createElement('h2'); title.textContent = 'Pilih siswa untuk mulai mengisi';
+                studentHint = document.createElement('p'); studentHint.className = 'pkl-help';
+                empty.append(icon, title, studentHint); editingWorkspace.append(empty);
+            }
+            root.append(editingWorkspace);
+
         }
         panels[4].append(classPanel);
     }
@@ -80,7 +103,7 @@
             option.append(summary, hint, prepareForm); bulk.querySelector(':scope > .card-body').append(option);
         }
     } else if (prepareForm) panels[1].firstElementChild?.querySelector('.card-body')?.append(prepareForm);
-    if (editor) { editor.dataset.sharedEditor = 'true'; root.append(editor); }
+    if (editor) { editor.dataset.sharedEditor = 'true'; (editingWorkspace || root).append(editor); }
     const footer = document.createElement('div'); footer.className = 'pkl-wizard-footer';
     const previous = document.createElement('button'); previous.type = 'button'; previous.className = 'btn btn-outline-secondary'; previous.textContent = 'Sebelumnya';
     const status = document.createElement('span'); status.setAttribute('aria-live', 'polite');
@@ -110,6 +133,10 @@
         }
         step = !hasClass ? 1 : value;
         panels.forEach((panel, index) => { panel.hidden = index + 1 !== step; });
+        if (editingWorkspace) {
+            editingWorkspace.hidden = step !== 3 && step !== 4;
+            if (studentHint) studentHint.textContent = step === 3 ? 'Pilih nama pada daftar untuk mengisi nilai dan deskripsi mata pelajaran.' : 'Pilih nama pada daftar untuk mengisi kehadiran, catatan, dan pelengkap siswa.';
+        }
         if (editor) {
             editor.hidden = step !== 3 && step !== 4;
             editor.querySelectorAll('[data-pkl-editor-step]').forEach(section => { section.hidden = Number(section.dataset.pklEditorStep) !== step; });
