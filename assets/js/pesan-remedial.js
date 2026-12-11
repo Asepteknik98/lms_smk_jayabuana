@@ -1,38 +1,153 @@
-/* Each portfolio form owns its camera stream and selected file. */
+/* Keep each task's file, camera and upload state isolated. */
 (() => {
     'use strict';
-    document.querySelectorAll('[data-remedial-task][data-type="portofolio"]').forEach(form => {
-        const cameraFile=form.querySelector('[data-camera-file]'),file=form.querySelector('[data-portfolio-file]');
-        const panel=form.querySelector('[data-camera-panel]'),video=panel.querySelector('video');
-        const status=form.querySelector('[data-file-status]'),preview=form.querySelector('[data-photo-preview]');
-        let stream=null,url=null,opening=false,generation=0;
-        function close(){generation++;stream?.getTracks().forEach(track=>track.stop());stream=null;video.srcObject=null;panel.hidden=true;}
-        function show(input){
-            if(!input.files.length)return;
-            (input===cameraFile?file:cameraFile).value='';
-            if(url)URL.revokeObjectURL(url);url=null;preview.hidden=true;
-            const chosen=input.files[0];status.textContent='Dipilih: '+chosen.name;
-            if(chosen.size>10*1024*1024){status.textContent='File terlalu besar. Maksimal 10 MB.';input.value='';return;}
-            if(['image/jpeg','image/png','image/webp'].includes(chosen.type)){url=URL.createObjectURL(chosen);preview.src=url;preview.hidden=false;}
+    document.querySelectorAll('[data-remedial-task]').forEach(form => {
+        const portfolio = form.dataset.type === 'portofolio';
+        const button = form.querySelector('[data-submit-answer]') || form.querySelector('.remedial-send button');
+        const feedback = form.querySelector('[data-submit-feedback]');
+        const progress = form.querySelector('[data-upload-progress]');
+        if (!button || !feedback || !progress) return;
+        const originalButton = button.innerHTML;
+        const limit = Math.min(10 * 1024 * 1024, Number(form.dataset.uploadLimit) || 10 * 1024 * 1024);
+        const cameraFile = form.querySelector('[data-camera-file]'), file = form.querySelector('[data-portfolio-file]');
+        const panel = form.querySelector('[data-camera-panel]'), video = panel?.querySelector('video');
+        const status = form.querySelector('[data-file-status]'), preview = form.querySelector('[data-photo-preview]');
+        let stream = null, previewUrl = null, opening = false, cameraVersion = 0, fileVersion = 0;
+        let selected = null, selectedKey = null, processing = Promise.resolve(), sending = false, submitted = false;
+        function message(text, kind = 'info') {
+            feedback.textContent = text; feedback.dataset.state = kind; feedback.hidden = false;
         }
-        file.addEventListener('change',()=>{close();show(file);});cameraFile.addEventListener('change',()=>{close();show(cameraFile);});
-        form.querySelector('[data-camera-open]').addEventListener('click',async()=>{
-            if(opening)return;
-            if(/Android|iPhone|iPad/i.test(navigator.userAgent)||!navigator.mediaDevices?.getUserMedia||!window.isSecureContext){cameraFile.click();return;}
-            close();const current=generation;opening=true;
-            try{const next=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-                if(current!==generation){next.getTracks().forEach(track=>track.stop());return;}
-                stream=next;video.srcObject=stream;panel.hidden=false;await video.play();status.textContent='Kamera aktif. Tekan Ambil foto.';
-            }catch{close();status.textContent='Kamera belum dapat dibuka. Izinkan akses kamera atau gunakan Pilih file.';}
-            finally{opening=false;}
+        function error(text) { message(text, 'error'); feedback.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+        function closeCamera() {
+            cameraVersion++; stream?.getTracks().forEach(track => track.stop()); stream = null;
+            if (video) video.srcObject = null; if (panel) panel.hidden = true;
+        }
+        function canvasBlob(canvas, quality) {
+            return new Promise((resolve, reject) => {
+                const timer = setTimeout(() => reject(new Error('Foto belum dapat diproses. Pilih ulang foto JPG atau gunakan Pilih file.')), 20000);
+                try { canvas.toBlob(blob => { clearTimeout(timer); blob ? resolve(blob) : reject(new Error('Foto tidak dapat diproses. Pilih foto JPG lain.')); }, 'image/jpeg', quality); }
+                catch (e) { clearTimeout(timer); reject(e); }
+            });
+        }
+        async function photoFile(source) {
+            const url = URL.createObjectURL(source), image = new Image();
+            try {
+                await new Promise((resolve, reject) => {
+                    const timer = setTimeout(() => reject(new Error('Foto terlalu lama dibaca. Coba foto JPG yang lebih kecil.')), 20000);
+                    image.onload = () => { clearTimeout(timer); resolve(); };
+                    image.onerror = () => { clearTimeout(timer); reject(new Error('Format foto tidak dapat dibaca di perangkat ini. Pilih foto JPG, PNG, atau WEBP.')); };
+                    image.src = url;
+                });
+                if (!image.naturalWidth || !image.naturalHeight) throw new Error('Foto kosong atau rusak. Ambil ulang foto.');
+                let maxSide = 2000, quality = .84, blob;
+                const canvas = document.createElement('canvas');
+                for (let attempt = 0; attempt < 5; attempt++) {
+                    const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+                    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale)); canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+                    const context = canvas.getContext('2d'); if (!context) throw new Error('Perangkat belum dapat mengolah foto. Pilih file JPG yang lebih kecil.');
+                    context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height); context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                    blob = await canvasBlob(canvas, quality);
+                    if (blob.size <= limit) break; maxSide = Math.round(maxSide * .72); quality -= .08;
+                }
+                if (!blob || blob.size > limit) throw new Error('Foto masih terlalu besar. Gunakan foto dengan ukuran lebih kecil.');
+                const supported = /\.(jpe?g|png|webp)$/i.test(source.name);
+                if (supported && source.size <= blob.size && source.size <= limit) return source;
+                return new File([blob], (source.name.replace(/\.[^.]+$/, '') || 'Foto-portofolio') + '.jpg', {type: 'image/jpeg'});
+            } finally { URL.revokeObjectURL(url); image.onload = image.onerror = null; }
+        }
+        function selectFile(source, key) {
+            const current = ++fileVersion; selected = null; selectedKey = key;
+            if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = null; preview.hidden = true;
+            if (!source) { status.textContent = 'Belum ada file dipilih.'; processing = Promise.resolve(); return; }
+            status.textContent = 'Menyiapkan: ' + source.name; message('Menyiapkan foto atau file. Mohon tunggu.');
+            processing = (async () => {
+                try {
+                    const image = /^image\//i.test(source.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(source.name);
+                    let ready;
+                    if (image) ready = await photoFile(source);
+                    else {
+                        if (!/\.(pdf|docx)$/i.test(source.name)) throw new Error('Pilih JPG, PNG, WEBP, PDF, atau DOCX.');
+                        if (source.size > limit) throw new Error('File terlalu besar. Batas unggah perangkat/server: ' + (limit / 1048576).toFixed(1) + ' MB.');
+                        ready = source;
+                    }
+                    if (current !== fileVersion) return;
+                    selected = ready; status.textContent = 'Siap dikirim: ' + ready.name + ' (' + (ready.size / 1048576).toFixed(2) + ' MB)';
+                    if (/^image\//.test(ready.type)) { previewUrl = URL.createObjectURL(ready); preview.src = previewUrl; preview.hidden = false; }
+                    message('File siap. Tekan Kirim jawaban remedial.');
+                } catch (e) { if (current === fileVersion) { status.textContent = 'File belum siap dikirim.'; error(e.message || 'Foto belum dapat diproses. Pilih ulang file.'); } }
+            })();
+        }
+        if (portfolio) {
+            file.addEventListener('change', () => { closeCamera(); cameraFile.value = ''; selectFile(file.files[0], file.name); });
+            cameraFile.addEventListener('change', () => { closeCamera(); file.value = ''; selectFile(cameraFile.files[0], cameraFile.name); });
+            form.querySelector('[data-camera-open]').addEventListener('click', async () => {
+                if (opening || sending) return;
+                if (/Android|iPhone|iPad/i.test(navigator.userAgent) || !navigator.mediaDevices?.getUserMedia || !window.isSecureContext) { cameraFile.click(); return; }
+                closeCamera(); const current = cameraVersion; opening = true;
+                try {
+                    const next = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}}, audio: false});
+                    if (current !== cameraVersion) { next.getTracks().forEach(track => track.stop()); return; }
+                    stream = next; video.srcObject = stream; panel.hidden = false; await video.play(); status.textContent = 'Kamera aktif. Tekan Ambil foto.';
+                } catch { closeCamera(); error('Kamera belum dapat dibuka. Izinkan kamera atau gunakan Pilih file.'); }
+                finally { opening = false; }
+            });
+            form.querySelector('[data-camera-close]').addEventListener('click', closeCamera);
+            form.querySelector('[data-camera-capture]').addEventListener('click', async () => {
+                if (!video.videoWidth || !stream) { error('Tunggu sampai gambar kamera terlihat.'); return; }
+                const current = cameraVersion;
+                try {
+                    const canvas = document.createElement('canvas'), scale = Math.min(1, 2000 / Math.max(video.videoWidth, video.videoHeight));
+                    canvas.width = Math.round(video.videoWidth * scale); canvas.height = Math.round(video.videoHeight * scale);
+                    const context = canvas.getContext('2d'); if (!context) throw new Error('Kamera belum dapat mengambil foto. Gunakan Pilih file.');
+                    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    const blob = await canvasBlob(canvas, .84); if (current !== cameraVersion) return;
+                    const photo = new File([blob], 'Portofolio-kamera.jpg', {type: 'image/jpeg'});
+                    file.value = ''; try { const transfer = new DataTransfer(); transfer.items.add(photo); cameraFile.files = transfer.files; } catch { /* The selected Blob is submitted directly on browsers without assignable FileList. */ }
+                    selectFile(photo, cameraFile.name); closeCamera();
+                } catch (e) { closeCamera(); error(e.message || 'Foto belum berhasil diambil. Gunakan Pilih file.'); }
+            });
+        }
+        form.addEventListener('invalid', () => error('Periksa isian jawaban yang belum lengkap sebelum mengirim.'), true);
+        form.addEventListener('submit', async event => {
+            event.preventDefault(); if (sending || submitted) return;
+            sending = true; button.disabled = true; button.textContent = 'Menyiapkan kiriman...';
+            let restoreControls = () => {};
+            function recover(text) { sending = false; restoreControls(); button.disabled = false; button.innerHTML = originalButton; progress.hidden = true; error(text); }
+            try {
+                let prepared; do { prepared = processing; await prepared; } while (prepared !== processing);
+                if (portfolio && !selected) { recover('Foto/file belum siap. Ambil foto atau pilih file yang valid terlebih dahulu.'); return; }
+                if (!form.checkValidity()) { recover('Periksa isian jawaban.'); form.reportValidity(); return; }
+                const data = new FormData(form); data.delete('foto_kamera'); data.delete('file_portofolio');
+                if (portfolio) data.append(selectedKey || 'file_portofolio', selected, selected.name);
+                const controls = [...form.querySelectorAll('input, textarea, select, button')].map(control => [control, control.disabled]);
+                restoreControls = () => controls.forEach(([control, wasDisabled]) => { control.disabled = wasDisabled; });
+                controls.forEach(([control]) => { control.disabled = true; });
+                closeCamera(); progress.hidden = false; progress.value = 0; button.textContent = 'Mengirim jawaban...'; message('Mengirim jawaban. Jangan tutup halaman ini.');
+                const xhr = new XMLHttpRequest(); let finished = false;
+                const fail = text => { if (finished) return; finished = true; recover(text); };
+                xhr.open('POST', form.action || location.href); xhr.setRequestHeader('X-Remedial-Submit', '1'); xhr.timeout = 180000;
+                xhr.upload.addEventListener('progress', e => {
+                    if (finished) return;
+                    if (e.lengthComputable) { progress.value = Math.round(e.loaded * 100 / e.total); message(progress.value >= 100 ? 'Unggahan terkirim. Menunggu konfirmasi penyimpanan dari server...' : 'Mengirim jawaban: ' + progress.value + '%'); }
+                });
+                xhr.onload = () => {
+                    if (finished) return;
+                    let result; try { result = JSON.parse(xhr.responseText); } catch {
+                        fail(xhr.status === 413 ? 'Kiriman melebihi batas server. Pilih foto/file yang lebih kecil.' : /login\.php/.test(xhr.responseURL || '') ? 'Sesi login berakhir. Masuk kembali melalui tab lain. Jawaban di halaman ini tetap tersedia.' : 'Server belum memberikan konfirmasi yang valid. Periksa status tugas sebelum mengirim ulang, atau hubungi admin.'); return;
+                    }
+                    if (!result || typeof result !== 'object') { fail('Konfirmasi server tidak valid. Periksa status tugas sebelum mengirim ulang.'); return; }
+                    if (xhr.status < 200 || xhr.status >= 300 || result.ok !== true) { fail(result.message || 'Jawaban belum tersimpan. Coba lagi.'); return; }
+                    finished = true; submitted = true; sending = false; progress.value = 100; button.textContent = 'Sudah dikumpulkan'; message(result.message || 'Jawaban berhasil dikumpulkan.', 'success');
+                    const destination = new URL(result.redirect || location.href, location.href);
+                    if (destination.origin === location.origin) setTimeout(() => location.assign(destination.href), 800);
+                };
+                const uncertain = 'Koneksi terputus atau terlalu lama. Server mungkin sudah menerima jawaban. Periksa status tugas sebelum mengirim ulang. Jawaban dan file di halaman ini tetap tersedia.';
+                xhr.onerror = () => fail(uncertain); xhr.ontimeout = () => fail(uncertain); xhr.onabort = () => fail(uncertain);
+                xhr.send(data);
+            } catch (e) { recover(e.message || 'Kiriman belum dapat diproses. Silakan coba lagi.'); }
         });
-        form.querySelector('[data-camera-close]').addEventListener('click',close);
-        form.querySelector('[data-camera-capture]').addEventListener('click',()=>{
-            if(!video.videoWidth||!stream){status.textContent='Tunggu sampai gambar kamera terlihat.';return;}
-            const current=generation,canvas=document.createElement('canvas'),scale=Math.min(1,2000/video.videoWidth);canvas.width=Math.round(video.videoWidth*scale);canvas.height=Math.round(video.videoHeight*scale);canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
-            canvas.toBlob(blob=>{if(!blob||current!==generation)return;try{const transfer=new DataTransfer();transfer.items.add(new File([blob],'Portofolio-kamera.jpg',{type:'image/jpeg'}));cameraFile.files=transfer.files;show(cameraFile);close();}catch{status.textContent='Gunakan tombol Pilih file untuk mengunggah foto dari perangkat.';close();}},'image/jpeg',.88);
-        });
-        form.addEventListener('submit',event=>{if(!file.files.length&&!cameraFile.files.length){event.preventDefault();status.textContent='Ambil foto atau pilih file terlebih dahulu.';file.focus();return;}close();});
-        document.addEventListener('visibilitychange',()=>{if(document.hidden)close();});window.addEventListener('pagehide',()=>{close();if(url)URL.revokeObjectURL(url);});
+        window.addEventListener('beforeunload', event => { if (sending) { event.preventDefault(); event.returnValue = ''; } });
+        document.addEventListener('visibilitychange', () => { if (document.hidden) closeCamera(); });
+        window.addEventListener('pagehide', () => { closeCamera(); if (previewUrl) URL.revokeObjectURL(previewUrl); });
     });
 })();

@@ -66,3 +66,10 @@
 @media(max-width:359px){.remedial-hero>img{width:84px}.remedial-hero h2{font-size:1.15rem}.remedial-hero p{font-size:.72rem}.remedial-student-page .remedial-student-guide li{font-size:.67rem}}
 
 .remedial-hero p{max-width:none}
+
+/* Upload feedback stays beside the send action on small and large screens. */
+.remedial-student-page .remedial-submit-feedback{padding:12px 14px;border:1px solid #cbdcf0;background:#eff6ff;color:#244f81;border-radius:6px;font-size:.88rem;line-height:1.6;overflow-wrap:anywhere;order:0}
+.remedial-student-page .remedial-submit-feedback[data-state="error"]{background:#fff1f1;border-color:#ebbbbb;color:#983535}
+.remedial-student-page .remedial-submit-feedback[data-state="success"]{background:#eaf8ef;border-color:#aad3b7;color:#24633a}
+.remedial-upload-progress{display:block;width:100%;height:14px;accent-color:#347458;order:0}
+.remedial-student-page [data-submit-answer]:disabled{opacity:.75;cursor:wait}

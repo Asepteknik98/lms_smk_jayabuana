@@ -63,13 +63,17 @@ function pr_answer(array $task,array $input): string {
 }
 
 function pr_upload(array $file): array {
-    if(($file['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK||($file['size']??0)>10*1024*1024||!is_uploaded_file($file['tmp_name']??''))throw new RuntimeException('Unggah file portofolio maksimal 10 MB.');
+    $uploadError=$file['error']??UPLOAD_ERR_NO_FILE;
+    if($uploadError!==UPLOAD_ERR_OK){$messages=[UPLOAD_ERR_INI_SIZE=>'File melebihi batas unggah server. Pilih file yang lebih kecil.',UPLOAD_ERR_FORM_SIZE=>'File melebihi batas ukuran formulir.',UPLOAD_ERR_PARTIAL=>'Unggahan terputus sebelum selesai. Periksa koneksi lalu kirim ulang.',UPLOAD_ERR_NO_FILE=>'Pilih foto atau file portofolio terlebih dahulu.',UPLOAD_ERR_NO_TMP_DIR=>'Penyimpanan sementara server belum tersedia. Hubungi admin.',UPLOAD_ERR_CANT_WRITE=>'Server tidak dapat menyimpan unggahan. Hubungi admin.',UPLOAD_ERR_EXTENSION=>'Unggahan dihentikan oleh pengaturan server. Hubungi admin.'];throw new RuntimeException($messages[$uploadError]??'Unggahan belum berhasil. Coba kirim ulang.');}
+    if(($file['size']??0)>10*1024*1024)throw new RuntimeException('Unggah file portofolio maksimal 10 MB.');
+    if(!is_uploaded_file($file['tmp_name']??''))throw new RuntimeException('Berkas unggahan tidak valid. Pilih ulang foto atau file.');
     $ext=strtolower(pathinfo($file['name'],PATHINFO_EXTENSION));
     $allowed=['pdf'=>['application/pdf'],'docx'=>['application/zip','application/vnd.openxmlformats-officedocument.wordprocessingml.document'],'jpg'=>['image/jpeg'],'jpeg'=>['image/jpeg'],'png'=>['image/png'],'webp'=>['image/webp']];
     $mime=(new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
     if(!isset($allowed[$ext])||!in_array($mime,$allowed[$ext],true))throw new RuntimeException('File harus PDF, DOCX, JPG, PNG, atau WEBP.');
     $name=bin2hex(random_bytes(24)).'.'.$ext;$folder=__DIR__.'/../storage/remedial/';
     if(!is_dir($folder)||!is_file($folder.'.htaccess'))throw new RuntimeException('Penyimpanan portofolio belum tersedia. Hubungi admin.');
+    if(!is_writable($folder))throw new RuntimeException('Folder penyimpanan portofolio tidak dapat ditulis oleh server. Hubungi admin.');
     if(!move_uploaded_file($file['tmp_name'],$folder.$name))throw new RuntimeException('File belum berhasil disimpan.');
     return ['file_jawaban'=>$name,'nama_file'=>mb_substr(basename(str_replace('\\','/',$file['name'])),0,255)];
 }

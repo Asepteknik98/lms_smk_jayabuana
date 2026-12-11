@@ -1,6 +1,13 @@
 <?php
 require_once __DIR__.'/jenis_tugas_remedial.php';
 
+class PrmAlreadySubmitted extends RuntimeException {}
+function prm_upload_limit(): int {
+    $bytes=static function(string $setting): int { $value=trim((string)ini_get($setting)); if($value===''||(float)$value<=0)return PHP_INT_MAX; $units=['k'=>1024,'m'=>1048576,'g'=>1073741824];return (int)((float)$value*($units[strtolower(substr($value,-1))]??1)); };
+    return max(1,min(10*1024*1024,$bytes('upload_max_filesize'),$bytes('post_max_size')-65536));
+}
+
+
 function prm_tasks_ready(PDO $db): bool {
     try{$db->query('SELECT pesan_id,jenis,jawaban,file_jawaban,dikumpulkan_pada,nilai,versi FROM pesan_remedial_tugas LIMIT 0');return true;}
     catch(PDOException $e){if(in_array($e->getCode(),['42S02','42S22'],true))return false;throw $e;}
@@ -15,7 +22,9 @@ function prm_submit(PDO $db,int $sid,int $id,array $input,array $files): void {
     $stored=[];$db->beginTransaction();
     try{
         $q=$db->prepare('SELECT m.*,t.jenis,t.dikumpulkan_pada FROM pesan_remedial m JOIN pesan_remedial_tugas t ON t.pesan_id=m.id JOIN siswa s ON s.id=m.siswa_id JOIN pengajaran p ON p.id=m.pengajaran_id AND p.kelas_id=s.kelas_id WHERE m.id=? AND m.siswa_id=? FOR UPDATE');$q->execute([$id,$sid]);$task=$q->fetch();
-        if(!$task||$task['dikumpulkan_pada']||($task['batas_waktu']&&strtotime($task['batas_waktu'])<time()))throw new RuntimeException('Tugas bukan untuk Anda, sudah dikumpulkan, atau batas waktunya berakhir.');
+        if(!$task)throw new RuntimeException('Tugas bukan untuk Anda atau data kelas telah berubah.');
+        if($task['dikumpulkan_pada'])throw new PrmAlreadySubmitted('Jawaban remedial sudah dikumpulkan. Periksa status tugas Anda.');
+        if($task['batas_waktu']&&strtotime($task['batas_waktu'])<time())throw new RuntimeException('Pengumpulan ditolak karena batas waktunya berakhir.');
         $answer=$input['jawaban']??'';
         if(!is_string($answer)||mb_strlen(trim($answer))>30000)throw new RuntimeException('Jawaban maksimal 30.000 karakter.');$answer=trim($answer);
         $uploads=[];foreach(['foto_kamera','file_portofolio'] as $key)if(isset($files[$key])&&($files[$key]['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE)$uploads[]=$files[$key];
