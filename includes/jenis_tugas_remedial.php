@@ -62,6 +62,28 @@ function pr_answer(array $task,array $input): string {
     return $answer;
 }
 
+/** Prepare private upload storage before accepting any student file. */
+function pr_storage_directory(): string {
+    $folder=__DIR__.'/../storage/remedial/';
+    if(!is_dir($folder)&&!@mkdir($folder,0755,true)&&!is_dir($folder))throw new RuntimeException('Server belum dapat membuat folder penyimpanan remedial. Pengelola hosting perlu memberikan izin tulis pada folder storage.');
+    if(!is_writable($folder))throw new RuntimeException('Folder penyimpanan portofolio tidak dapat ditulis oleh server. Hubungi admin.');
+    $protection=$folder.'.htaccess';
+    if(!is_file($protection)||filesize($protection)===0){
+        $temporary=@tempnam($folder,'.remedial-protection-');
+        if($temporary===false)throw new RuntimeException('Server belum dapat menyiapkan perlindungan folder remedial. Hubungi admin.');
+        try{
+            $rules="Require all denied\n";
+            if(@file_put_contents($temporary,$rules)!==strlen($rules))throw new RuntimeException('Perlindungan folder remedial belum dapat disimpan. Hubungi admin.');
+            @chmod($temporary,0644);
+            // Publish a complete protection file before moving any uploaded answer.
+            if(!is_file($protection)||filesize($protection)===0){if(!@rename($temporary,$protection)&&!is_file($protection))throw new RuntimeException('Perlindungan folder remedial belum dapat dipasang. Hubungi admin.');}
+        }finally{if(is_file($temporary))@unlink($temporary);}
+    }
+    clearstatcache(true,$protection);
+    if(!is_file($protection)||filesize($protection)===0)throw new RuntimeException('Perlindungan folder remedial belum tersedia. Hubungi admin.');
+    return $folder;
+}
+
 function pr_upload(array $file): array {
     $uploadError=$file['error']??UPLOAD_ERR_NO_FILE;
     if($uploadError!==UPLOAD_ERR_OK){$messages=[UPLOAD_ERR_INI_SIZE=>'File melebihi batas unggah server. Pilih file yang lebih kecil.',UPLOAD_ERR_FORM_SIZE=>'File melebihi batas ukuran formulir.',UPLOAD_ERR_PARTIAL=>'Unggahan terputus sebelum selesai. Periksa koneksi lalu kirim ulang.',UPLOAD_ERR_NO_FILE=>'Pilih foto atau file portofolio terlebih dahulu.',UPLOAD_ERR_NO_TMP_DIR=>'Penyimpanan sementara server belum tersedia. Hubungi admin.',UPLOAD_ERR_CANT_WRITE=>'Server tidak dapat menyimpan unggahan. Hubungi admin.',UPLOAD_ERR_EXTENSION=>'Unggahan dihentikan oleh pengaturan server. Hubungi admin.'];throw new RuntimeException($messages[$uploadError]??'Unggahan belum berhasil. Coba kirim ulang.');}
@@ -71,9 +93,7 @@ function pr_upload(array $file): array {
     $allowed=['pdf'=>['application/pdf'],'docx'=>['application/zip','application/vnd.openxmlformats-officedocument.wordprocessingml.document'],'jpg'=>['image/jpeg'],'jpeg'=>['image/jpeg'],'png'=>['image/png'],'webp'=>['image/webp']];
     $mime=(new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
     if(!isset($allowed[$ext])||!in_array($mime,$allowed[$ext],true))throw new RuntimeException('File harus PDF, DOCX, JPG, PNG, atau WEBP.');
-    $name=bin2hex(random_bytes(24)).'.'.$ext;$folder=__DIR__.'/../storage/remedial/';
-    if(!is_dir($folder)||!is_file($folder.'.htaccess'))throw new RuntimeException('Penyimpanan portofolio belum tersedia. Hubungi admin.');
-    if(!is_writable($folder))throw new RuntimeException('Folder penyimpanan portofolio tidak dapat ditulis oleh server. Hubungi admin.');
-    if(!move_uploaded_file($file['tmp_name'],$folder.$name))throw new RuntimeException('File belum berhasil disimpan.');
+    $name=bin2hex(random_bytes(24)).'.'.$ext;$folder=pr_storage_directory();
+    if(!@move_uploaded_file($file['tmp_name'],$folder.$name))throw new RuntimeException('File belum berhasil disimpan.');
     return ['file_jawaban'=>$name,'nama_file'=>mb_substr(basename(str_replace('\\','/',$file['name'])),0,255)];
 }

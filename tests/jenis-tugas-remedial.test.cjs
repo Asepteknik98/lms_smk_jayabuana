@@ -39,8 +39,11 @@ echo 'PASS types';
 
 test('Portfolio upload accepts a real image and rejects disguised executable content', async () => {
     const folder=fs.mkdtempSync(path.join(os.tmpdir(),'lms-remedial-upload-'));
-    const helper=path.resolve(__dirname,'../includes/jenis_tugas_remedial.php').replaceAll('\\','/');
-    const storage=path.resolve(__dirname,'../storage/remedial').replaceAll('\\','/');
+    // Copy the helper into a temporary website so the upload must create its own storage.
+    fs.mkdirSync(path.join(folder,'includes'));
+    const helper=path.join(folder,'includes/jenis_tugas_remedial.php').replaceAll('\\','/');
+    fs.copyFileSync(path.resolve(__dirname,'../includes/jenis_tugas_remedial.php'),helper);
+    const storage=path.join(folder,'storage/remedial').replaceAll('\\','/');
     fs.writeFileSync(path.join(folder,'index.php'),`<?php
 require '${helper}';header('Content-Type: application/json');$file=[];
 try{$file=pr_upload($_FILES['file_portofolio']??[]);echo json_encode(['ok'=>true,'name'=>$file['nama_file'],'stored'=>is_file('${storage}/'.$file['file_jawaban'])]);}
@@ -59,11 +62,17 @@ finally{if($file)unlink('${storage}/'.$file['file_jawaban']);}
         const form=new FormData();form.append('file_portofolio',new Blob([png],{type:'image/png'}),'portofolio.png');
         const accepted=await fetch(`http://127.0.0.1:${port}`,{method:'POST',body:form});
         const acceptedBody=await accepted.text();assert.equal(accepted.status,200,acceptedBody);assert.doesNotMatch(acceptedBody,/<br/,acceptedBody);assert.deepEqual(JSON.parse(acceptedBody),{ok:true,name:'portofolio.png',stored:true});
+        assert.equal(fs.readFileSync(path.join(storage,'.htaccess'),'utf8'),'Require all denied\n');
+        const oldAnswer=path.join(storage,'old-answer.txt');fs.writeFileSync(oldAnswer,'keep this answer');
+        fs.unlinkSync(path.join(storage,'.htaccess'));
+        const retry=new FormData();retry.append('file_portofolio',new Blob([png],{type:'image/png'}),'kamera.png');
+        const restored=await fetch(`http://127.0.0.1:${port}`,{method:'POST',body:retry});assert.equal(restored.status,200);assert.equal((await restored.json()).stored,true);assert.equal(fs.readFileSync(oldAnswer,'utf8'),'keep this answer');
+        assert.equal(fs.readFileSync(path.join(storage,'.htaccess'),'utf8'),'Require all denied\n');
         const forged=new FormData();forged.append('file_portofolio',new Blob(['<?php echo "bad"; ?>'],{type:'image/png'}),'jawaban.png');
         const rejected=await fetch(`http://127.0.0.1:${port}`,{method:'POST',body:forged});
         assert.equal(rejected.status,422);assert.deepEqual(await rejected.json(),{ok:false});
     } finally {
         const closed=new Promise(resolve=>server.once('exit',resolve));server.kill();await closed;
-        fs.unlinkSync(path.join(folder,'index.php'));fs.rmdirSync(folder);
+        const target=fs.realpathSync(folder);assert.equal(path.dirname(target),fs.realpathSync(os.tmpdir()));assert.ok(path.basename(target).startsWith('lms-remedial-upload-'));fs.rmSync(target,{recursive:true,force:true,maxRetries:10,retryDelay:100});
     }
 });
