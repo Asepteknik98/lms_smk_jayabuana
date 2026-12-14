@@ -1,0 +1,17 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const {spawnSync}=require('node:child_process');const path=require('node:path');
+test('Regular and PKL print round half up and total displayed grades without changing input data',()=>{
+const php=String.raw`<?php
+require 'includes/rapor_print_view.php';require 'includes/rapor_pkl_print.php';
+function ck($v,$m){if(!$v)throw new RuntimeException($m);}
+foreach([[89.73,'90'],[89.49,'89'],[89.5,'90'],[0,'0'],[75,'75'],[100,'100'],[null,'']] as [$v,$expected])ck(rapor_print_number($v)===$expected,'Boundary '.json_encode($v));
+$r=['nama_siswa'=>'Contoh','nis'=>'001','nisn'=>'0001','nama_kelas'=>'Kelas Contoh','jurusan'=>'TKJ','tahun_ajaran'=>'2026/2027','semester'=>'Ganjil','jenis'=>'UAS','sakit'=>0,'izin'=>0,'alfa'=>0,'catatan_wali_kelas'=>'Catatan','nama_kepala_sekolah'=>'Kepala','nama_wali_kelas'=>'Wali','tempat_terbit'=>'Tangerang','tanggal_terbit'=>'2026-12-18','mapel'=>[],'ekstra'=>[],'peringkat'=>['peringkat'=>2,'peserta'=>30]];
+foreach([89.49,89.49] as $i=>$value)$r['mapel'][]=['pengajaran_id'=>$i+1,'nama_mapel'=>'Mapel '.($i+1),'kelompok'=>'Umum','nama_guru'=>'Guru','nilai_akhir'=>$value,'deskripsi'=>'Capaian','saran'=>''];
+$original=$r;ob_start();rapor_print_render($r);$html=ob_get_clean();ck($r===$original,'Regular input unchanged');$doc=new DOMDocument;libxml_use_internal_errors(true);$doc->loadHTML($html);$xp=new DOMXPath($doc);
+$cells=$xp->query('//td[@class="score"]');ck($cells->length===2&&$cells[0]->textContent==='89'&&$cells[1]->textContent==='89','Regular marks rounded');ck(str_contains($html,'<th>JUMLAH</th><td>178</td>'),'Regular sum uses displayed marks');ck(str_contains($html,'<th>RATA-RATA</th><td>89</td>'),'Regular average uses displayed marks');ck(str_contains($html,'class="ranking-value">2</td>'),'Rank preserved');
+$r['mapel'][1]['nilai_akhir']=null;ob_start();rapor_print_render($r);$incomplete=ob_get_clean();ck(str_contains($incomplete,'<th>JUMLAH</th><td></td>')&&str_contains($incomplete,'<th>RATA-RATA</th><td></td>'),'Regular missing scores keep blank totals');
+$a=['nama_kelas'=>'11 Contoh','semester'=>'Ganjil','tahun_ajaran'=>'2026/2027','konsentrasi'=>'TKJ','tempat_terbit'=>'Tangerang','tanggal_terbit'=>'2026-12-18','nama_kepala_sekolah'=>'Kepala','nama_wali_kelas'=>'Wali'];
+$d=pkl_blank();foreach($d['nilai'] as &$v){$v['nilai']=89.49;$v['nama_guru']='Guru';$v['deskripsi']='Capaian';}unset($v);
+$p=['payload'=>$d,'nama_siswa'=>'Contoh','nama_kelas'=>'11 Contoh','nis'=>'001','nisn'=>'0001'];$original=$p;ob_start();pkl_print_render($a,$p);$html=ob_get_clean();ck($p===$original,'PKL payload unchanged');$doc->loadHTML($html);$xp=new DOMXPath($doc);$cells=$xp->query('//td[contains(@class,"pkl-score")]');ck($cells->length===7,'Seven PKL subjects');foreach($cells as $cell)ck($cell->textContent==='89','PKL mark rounded');$totals=$xp->query('//tr[@class="pkl-total"]/td[1]');ck($totals[0]->textContent==='623'&&$totals[1]->textContent==='89','PKL sum and average use rounded marks');
+$p['payload']['nilai'][0]['nilai']=null;ob_start();pkl_print_render($a,$p);$html=ob_get_clean();$doc->loadHTML($html);$xp=new DOMXPath($doc);foreach($xp->query('//tr[@class="pkl-total"]/td[1]') as $cell)ck($cell->textContent==='','PKL missing scores keep totals blank');echo 'OK';`;
+const r=spawnSync('C:/xampp/php/php.exe',[],{input:php,encoding:'utf8',cwd:path.resolve(__dirname,'..')});assert.equal(r.status,0,r.stderr+r.stdout);assert.equal(r.stdout,'OK');
+});

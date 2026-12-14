@@ -2,8 +2,8 @@ const {test}=require('node:test');const assert=require('node:assert/strict');con
 test('Remedial messages use current weighted grades and KKM, enforce teacher/student scope, deduplicate and preserve grades',()=>{
 const php=String.raw`<?php
 require 'tests/fixtures/rapor-autosave-setup.php';require 'includes/pesan_remedial.php';require 'includes/penugasan_remedial.php';
-$sql=file_get_contents('database/2026_12_04_pesan_remedial.sql');$sql=preg_replace('/^\s*CONSTRAINT [^\n]+\n/m','',$sql);$sql=preg_replace('/,\s*\)/',"\n)",$sql);$db->exec(str_replace('CREATE TABLE IF NOT EXISTS','CREATE TEMPORARY TABLE',$sql));
-$sql=file_get_contents('database/2026_12_04_pesan_remedial_tugas.sql');$sql=preg_replace('/^\s*CONSTRAINT [^\n]+\n/m','',$sql);$sql=preg_replace('/,\s*\)/',"\n)",$sql);$db->exec(str_replace('CREATE TABLE IF NOT EXISTS','CREATE TEMPORARY TABLE',$sql));
+$sql=file_get_contents('database/2026_12_04_pesan_remedial.sql');$sql=preg_replace('/^\s*CONSTRAINT [^\n]+\n/m','',$sql);$sql=preg_replace('/,\s*\)/',"\n)",$sql);$db->exec(str_replace('CREATE TABLE IF NOT EXISTS','CREATE TEMPORARY TABLE IF NOT EXISTS',$sql));
+$sql=file_get_contents('database/2026_12_04_pesan_remedial_tugas.sql');$sql=preg_replace('/^\s*CONSTRAINT [^\n]+\n/m','',$sql);$sql=preg_replace('/,\s*\)/',"\n)",$sql);$db->exec(str_replace('CREATE TABLE IF NOT EXISTS','CREATE TEMPORARY TABLE IF NOT EXISTS',$sql));
 $db->exec('UPDATE pengajaran SET kkm=85 WHERE id=1');$info=prm_context($db,1,1);$rows=prm_candidates($db,$info);ck($rows[1]['nilai_akhir']===82.0&&$rows[1]['remedial'],'Weighted 40/60 result below KKM85');ck($rows[2]['nilai_akhir']===86.0&&!$rows[2]['remedial'],'Above KKM not eligible');reject(fn()=>prm_context($db,2,1));
 $input=['instruksi'=>'Kerjakan latihan <script>alert(1)</script>','siswa'=>['1'],'batas_waktu'=>''];
 $grades=$db->query('SELECT * FROM nilai_komponen ORDER BY id')->fetchAll();$reports=$db->query('SELECT * FROM rapor ORDER BY id')->fetchAll();

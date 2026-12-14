@@ -62,7 +62,8 @@ function rapor_description_sources(array $sources,int $level): array {
     $coding=[];foreach($sources as $source)if(rapor_print_subject_key($source['nama_mapel'])===rapor_print_subject_key('Koding dan Kecerdasan Artifisial'))$coding[]=(string)($source['deskripsi']??'');
     $mapped['Informatika']=count($coding)===1?$coding[0]:'';
     if($level>=11)$mapped['Mata Pelajaran Pilihan']=$mapped[$vocational]??'';
-    return ['ids'=>$ids,'titles'=>$mapped];
+    $remedial=[];foreach($sources as $source)if(!empty($source['remedial_selesai']))$remedial[(int)$source['pengajaran_id']]=75.0;
+    return ['ids'=>$ids,'titles'=>$mapped,'remedial'=>$remedial];
 }
 
 /** Keep the homeroom editor aligned with the same final Coding source used for print. */

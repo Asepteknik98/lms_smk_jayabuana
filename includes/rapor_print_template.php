@@ -86,6 +86,7 @@ function rapor_print_apply_source_values(array $rows,array $report): array {
     $values=$report['print_source_values']??[];$level=rapor_print_level($report);
     $vocational=$level===10?'Dasar-Dasar Program Keahlian':'Konsentrasi Keahlian';$seenVocational=false;$result=[];
     foreach($rows as $row){
+        $remedial=$report['print_source_descriptions']['remedial']??[];$pid=(int)($row['pengajaran_id']??0);if(isset($remedial[$pid]))$row['nilai_akhir']=75.0;
         $title=rapor_print_subject_title((string)$row['nama_mapel'],$level);
         if($title!==null&&array_key_exists($title,$values)){
             if($title===$vocational){if($seenVocational)continue;$seenVocational=true;}

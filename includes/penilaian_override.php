@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/remedial_nilai_akhir.php';
 require_once __DIR__.'/ujian_harian.php';
 function po_auto_names(): array { return ['Ulangan Harian','Tugas Harian','Kehadiran']; }
 
@@ -13,6 +14,10 @@ function po_automatic(PDO $db,int $pid,int $sid): array {
 }
 
 // Saved automatic-component rows are explicit overrides. Deleting one restores live data.
+/**
+ * @param mixed $grades Submitted scores, validated as an array before saving.
+ * @param mixed $modes Submitted score modes, validated as an array before saving.
+ */
 function po_save(PDO $db,int $guru,int $pid,$grades,$modes): void {
     if(!is_array($grades)||!is_array($modes))throw new RuntimeException('Isian nilai tidak valid.');
     $db->beginTransaction();

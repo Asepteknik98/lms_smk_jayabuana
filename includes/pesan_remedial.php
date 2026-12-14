@@ -21,14 +21,15 @@ function prm_candidates(PDO $db,array $info,bool $lock=false): array {
     $ready=$components&&abs(array_sum(array_column($components,'bobot'))-100)<.001;
     $q=$db->prepare('SELECT id,nama_lengkap FROM siswa WHERE kelas_id=? ORDER BY nama_lengkap,id'.($lock?' FOR UPDATE':''));$q->execute([$info['kelas_id']]);$students=$q->fetchAll();
     $q=$db->prepare('SELECT n.* FROM nilai_komponen n JOIN komponen_penilaian k ON k.id=n.komponen_id WHERE k.pengajaran_id=?'.($lock?' FOR UPDATE':''));$q->execute([$info['id']]);$saved=[];foreach($q->fetchAll() as $r)$saved[$r['siswa_id']][$r['komponen_id']]=$r['nilai'];
+    $completed=rna_completed($db,(int)$info['id']);
     $result=[];
     foreach($students as $s){$automatic=po_automatic($db,(int)$info['id'],(int)$s['id']);$complete=$ready;$sum=0;
         foreach($components as $c){$value=$saved[$s['id']][$c['id']]??$automatic[$c['nama_komponen']]??null;
             if($value===null||!is_numeric($value)||!is_finite((float)$value)||(float)$value<0||(float)$value>100){$complete=false;continue;}
             $sum+=(float)$value*(float)$c['bobot']/100;
         }
-        $s['nilai_akhir']=$complete?round($sum,2):null;
-        $s['remedial']=$s['nilai_akhir']!==null&&$s['nilai_akhir']<(float)$info['kkm'];$result[(int)$s['id']]=$s;
+        $s['nilai_akhir']=isset($completed[(int)$s['id']])?75.0:($complete?round($sum,2):null);
+        $s['remedial']=!isset($completed[(int)$s['id']])&&$s['nilai_akhir']!==null&&$s['nilai_akhir']<(float)$info['kkm'];$result[(int)$s['id']]=$s;
     }
     return $result;
 }

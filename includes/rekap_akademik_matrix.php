@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__.'/ujian_harian.php';
 require_once __DIR__.'/rekap_akademik.php';
+require_once __DIR__.'/remedial_nilai_akhir.php';
 
 function ram_columns(): array {
     return ['Ulangan Harian','Tugas Harian','Kehadiran','UTS','UAS','Ujian Praktik','Nilai Akhir','Deskripsi Capaian Pembelajaran'];
@@ -12,7 +13,7 @@ function ram_data(PDO $db, int $kelas, string $tahun, string $semester): array {
     $stmt=$db->prepare('SELECT id,nisn,nama_lengkap FROM siswa WHERE kelas_id=? ORDER BY nama_lengkap,id');$stmt->execute([$kelas]);$students=[];
     foreach($stmt->fetchAll() as $s){$s['subjects']=[];$students[$s['id']]=$s;}
     foreach($subjects as &$subject){
-        $pid=(int)$subject['id'];
+        $pid=(int)$subject['id'];$completed=rna_completed($db,$pid);
         $stmt=$db->prepare('SELECT id,nama_komponen,bobot FROM komponen_penilaian WHERE pengajaran_id=? ORDER BY urutan,id');$stmt->execute([$pid]);$components=$stmt->fetchAll();
         $subject['weights']=[];
         foreach($components as $c)$subject['weights'][$c['nama_komponen']]=(float)$c['bobot'];
@@ -38,7 +39,7 @@ function ram_data(PDO $db, int $kelas, string $tahun, string $semester): array {
                 if($value===null)$missing=true;else $total+=$value*(float)$c['bobot']/100;
             }
             $ready=abs(array_sum(array_column($components,'bobot'))-100)<.001;
-            $values['Nilai Akhir']=!$ready?'Bobot belum 100%':($missing?'Belum lengkap':round($total,2));
+            $values['Nilai Akhir']=isset($completed[(int)$sid])?75.0:(!$ready?'Bobot belum 100%':($missing?'Belum lengkap':round($total,2)));
             foreach(['Deskripsi Capaian Pembelajaran'=>'deskripsi'] as $label=>$field){
                 $parts=[];
                 foreach(['UTS','UAS'] as $period)$parts[]=$period.': '.(trim($notes[$sid][$period][$field]??'')?:'Belum diisi');

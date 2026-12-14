@@ -3,6 +3,7 @@ require_once __DIR__.'/../config/session.php';
 require_once __DIR__.'/../config/auth.php';
 require_once __DIR__.'/../config/database.php';
 require_once __DIR__.'/../config/helper.php';
+require_once __DIR__.'/../includes/remedial_nilai_akhir.php';
 check_access([1]);$db=Database::getInstance();
 if (($_GET['scope']??'')==='gabungan') { require __DIR__.'/../includes/rekap_akademik_admin.php'; exit; }
 
@@ -37,8 +38,9 @@ if($info){
  $stmt->execute([$selected,$selected,$selected]);$aktivitas=$stmt->fetch()?:$aktivitas;
  $stmt=$db->prepare('SELECT siswa_id,catatan FROM catatan_siswa_pengajaran WHERE pengajaran_id=?');$stmt->execute([$selected]);foreach($stmt->fetchAll() as $r)$catatan[(int)$r['siswa_id']]=$r['catatan'];
  $stmt=$db->prepare('SELECT nk.siswa_id,nk.komponen_id,nk.nilai FROM nilai_komponen nk JOIN komponen_penilaian kp ON kp.id=nk.komponen_id WHERE kp.pengajaran_id=?');$stmt->execute([$selected]);foreach($stmt->fetchAll() as $r)$nilai_manual[(int)$r['siswa_id']][(int)$r['komponen_id']]=(float)$r['nilai'];
+ $completed=rna_completed($db,$selected);
  $auto_map=['Ulangan Harian'=>'nilai_ulangan','Tugas Harian'=>'nilai_tugas','Kehadiran'=>'nilai_kehadiran'];
- foreach($siswa as $row){$sid=(int)$row['id'];$akhir=0;$nilai_komponen=[];foreach($komponen as $k){$v=(float)($nilai_manual[$sid][(int)$k['id']]??(isset($auto_map[$k['nama_komponen']])?$row[$auto_map[$k['nama_komponen']]]:0));if(isset($auto_map[$k['nama_komponen']]))$row[$auto_map[$k['nama_komponen']]]=$v;$nilai_komponen[(int)$k['id']]=$v;$akhir+=$v*(float)$k['bobot']/100;}$row['nilai_komponen']=$nilai_komponen;$row['nilai_akhir']=$akhir;$row['catatan']=$catatan[$sid]??'';$hasil[]=$row;}
+ foreach($siswa as $row){$sid=(int)$row['id'];$akhir=0;$nilai_komponen=[];foreach($komponen as $k){$v=(float)($nilai_manual[$sid][(int)$k['id']]??(isset($auto_map[$k['nama_komponen']])?$row[$auto_map[$k['nama_komponen']]]:0));if(isset($auto_map[$k['nama_komponen']]))$row[$auto_map[$k['nama_komponen']]]=$v;$nilai_komponen[(int)$k['id']]=$v;$akhir+=$v*(float)$k['bobot']/100;}$row['nilai_komponen']=$nilai_komponen;$row['nilai_akhir']=isset($completed[$sid])?75.0:$akhir;$row['catatan']=$catatan[$sid]??'';$hasil[]=$row;}
  if($mode==='siswa')$hasil=array_values(array_filter($hasil,static fn($r)=>(int)$r['id']===$siswa_filter));
 }
 $siap=abs($total_bobot-100)<.001;

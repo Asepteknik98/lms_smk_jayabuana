@@ -39,10 +39,11 @@ function rapor_sources(PDO $db, int $kelas, int $siswa, string $tahun, string $s
         foreach($components as $c){$v=$c['nilai']??($auto[$c['nama_komponen']]??null);if($v===null)$missing=true;else $total+=(float)$v*(float)$c['bobot']/100;}
         $ready=abs(array_sum(array_column($components,'bobot'))-100)<.001;
         $q=$db->prepare('SELECT cp.deskripsi,cp.saran FROM komponen_penilaian kp LEFT JOIN capaian_penilaian cp ON cp.komponen_id=kp.id AND cp.siswa_id=? WHERE kp.pengajaran_id=? AND kp.nama_komponen=? ORDER BY kp.id');$q->execute([$siswa,$pid,$jenis]);$notes=$q->fetchAll();
-        $p['nilai_akhir']=$ready&&!$missing?round($total,2):null;
+        $p['remedial_selesai']=isset(rna_completed($db,$pid,$siswa)[$siswa]);
+        $p['nilai_akhir']=$p['remedial_selesai']?75.0:($ready&&!$missing?round($total,2):null);
         $p['deskripsi']=count($notes)===1?($notes[0]['deskripsi']??''):'';
         $p['saran']=count($notes)===1?($notes[0]['saran']??''):'';
-        $p['peringatan']=!$ready?'Bobot belum 100%':($missing?'Nilai belum lengkap':'');
+        $p['peringatan']=$p['remedial_selesai']?'':(!$ready?'Bobot belum 100%':($missing?'Nilai belum lengkap':''));
         if(count($notes)>1)$p['peringatan'].=' Komponen '.$jenis.' ganda; periksa rekap.';
         $p['sumber_diambil_pada']=date('Y-m-d H:i:s');$sources[$pid]=$p;
     }
