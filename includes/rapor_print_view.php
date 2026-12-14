@@ -21,9 +21,10 @@ function rapor_print_person_name(string $name): string {
     }
     return $html;
 }
-/** @param mixed $value Saved numeric value; null renders as an empty cell. */
+/** Display-only whole numbers; source values and ranking calculations remain untouched.
+ * @param mixed $value Saved numeric value; null renders as an empty cell. */
 function rapor_print_number($value): string {
-    return $value===null?'':rtrim(rtrim(number_format((float)$value,2,',','.'),'0'),',');
+    return $value===null?'':number_format(round((float)$value,0,PHP_ROUND_HALF_UP),0,',','.');
 }
 function rapor_print_date(?string $date): string {
     if(!$date)return '................................';
@@ -61,7 +62,7 @@ function rapor_print_render(array $r): void {
     $assessmentTitle=trim($titles['penilaian']??'')?:'PENILAIAN SUMATIF '.($r['jenis']==='UAS'?'AKHIR':'TENGAH').' SEMESTER';
     $concentration=mb_strtoupper(school_jurusan_name(trim($titles['konsentrasi']??'')?:($r['jurusan']?:'—')),'UTF-8');
     $rows=$r['mapel']?: (rapor_print_level($r)?[]:rapor_print_template_rows([]));$complete=(bool)$rows;$sum=0;$academicCount=count($rows);
-    foreach($rows as $m){if($m['nilai_akhir']===null)$complete=false;else $sum+=(float)$m['nilai_akhir'];}
+    foreach($rows as $m){if($m['nilai_akhir']===null)$complete=false;else $sum+=round((float)$m['nilai_akhir'],0,PHP_ROUND_HALF_UP);}
     // Mulok mirrors an existing subject, so it does not count its score twice.
     if(!empty($r['mulok'])){
         $hasMulok=false;foreach($rows as $row)if(rapor_print_subject_key($row['nama_mapel'])===rapor_print_subject_key($r['mulok']['nama_mapel'])){$hasMulok=true;break;}
@@ -72,7 +73,7 @@ function rapor_print_render(array $r): void {
         // Totals follow the displayed academic values; derived Mulok is not counted twice.
         $academic=array_values(array_filter($rows,static fn($row)=>$row['kelompok']!=='Mulok'&&empty($row['mulok_otomatis'])));
         $complete=(bool)$academic;$academicCount=count($academic);$sum=0;
-        foreach($academic as $row){if($row['nilai_akhir']===null)$complete=false;else $sum+=(float)$row['nilai_akhir'];}
+        foreach($academic as $row){if($row['nilai_akhir']===null)$complete=false;else $sum+=round((float)$row['nilai_akhir'],0,PHP_ROUND_HALF_UP);}
     }
 
     ?>
