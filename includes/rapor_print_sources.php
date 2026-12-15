@@ -38,6 +38,31 @@ function rapor_vocational_live_rows(array $rows,array $sources,int $level): arra
     }unset($row);return $rows;
 }
 
+/** PAI sources already belong to the requested student, class and period. */
+function rapor_selected_pai_source(array $rows,array $pai,int $level): ?array {
+    $title='Pendidikan Agama Islam dan Budi Pekerti';
+    foreach($rows as $row){
+        if(rapor_print_subject_title((string)($row['nama_mapel']??''),$level)!==$title)continue;
+        $pid=(int)($row['pengajaran_id']??0);
+        if($pid)return $pai[$pid]??null;
+    }
+    return count($pai)===1?reset($pai):null;
+}
+
+/** Read-time refresh only; component scores and saved report rows remain untouched. */
+function rapor_pai_live_rows(array $rows,array $sources,int $level): array {
+    if(!in_array($level,[10,11,12],true))return $rows;
+    $title='Pendidikan Agama Islam dan Budi Pekerti';$pai=[];
+    foreach($sources as $source)if(rapor_print_subject_title((string)$source['nama_mapel'],$level)===$title)$pai[(int)$source['pengajaran_id']]=$source;
+    if(!$pai)return $rows;
+    foreach($rows as &$row){
+        if(rapor_print_subject_title((string)($row['nama_mapel']??''),$level)!==$title)continue;
+        $source=rapor_selected_pai_source([$row],$pai,$level);
+        $row['nilai_akhir']=$source['nilai_akhir']??null;$row['nama_guru']=$source['nama_guru']??'';
+        $row['deskripsi']=$source['deskripsi']??'';$row['peringatan']=$source['peringatan']??'Sumber PAI belum tersedia atau pilihan pengajaran perlu diperiksa.';
+    }unset($row);return $rows;
+}
+
 /** Resolve print values and source teachers for the same student, class and semester. */
 function rapor_print_source_values(PDO $db,array $report,?array &$teachers=null,?array &$descriptions=null): array {
     $teachers=[];$descriptions=[];
@@ -47,10 +72,12 @@ function rapor_print_source_values(PDO $db,array $report,?array &$teachers=null,
     $descriptions=rapor_description_sources($sources,$level,$report['mapel']??[]);
     $vocationalTitle=$level===10?'Dasar-Dasar Program Keahlian':'Konsentrasi Keahlian';
     $ipasTitle='Projek Ilmu Pengetahuan Alam & Sosial';
+    $paiTitle='Pendidikan Agama Islam dan Budi Pekerti';
     $pjokTitle='Pendidikan Jasmani, Olahraga & Kesehatan';
-    $pjok=[];$pancasila=[];$ipas=[];$coding=[];
+    $pai=[];$pjok=[];$pancasila=[];$ipas=[];$coding=[];
     foreach($sources as $source){
         $title=rapor_print_subject_title($source['nama_mapel'],$level);
+        if($title===$paiTitle)$pai[(int)$source['pengajaran_id']]=$source;
         if($title===$pjokTitle)$pjok[(int)$source['pengajaran_id']]=$source;
         if($title==='Pendidikan Pancasila')$pancasila[]=$source;
         if($title===$ipasTitle)$ipas[]=$source;
@@ -69,6 +96,12 @@ function rapor_print_source_values(PDO $db,array $report,?array &$teachers=null,
     $pancasilaValue=count($pancasila)===1?rapor_print_source_average($pancasila):null;
     $values=['Pendidikan Pancasila'=>$pancasilaValue,$vocationalTitle=>($selectedVocational['nilai_akhir']??null),$ipasTitle=>count($ipas)===1?rapor_print_source_average($ipas):null];
     if(count($pancasila)===1){$teachers['Pendidikan Pancasila']=(string)$pancasila[0]['nama_guru'];$descriptions['titles']['Pendidikan Pancasila']=(string)$pancasila[0]['deskripsi'];if($level<=11)$descriptions['titles']['Sejarah']=(string)$pancasila[0]['deskripsi'];}
+    if($pai){
+        $paiSource=rapor_selected_pai_source($report['mapel']??[],$pai,$level);
+        $values[$paiTitle]=$paiSource['nilai_akhir']??null;
+        $teachers[$paiTitle]=$paiSource['nama_guru']??'';
+        $descriptions['titles'][$paiTitle]=$paiSource['deskripsi']??'';
+    }
     if(($level===10||$level===11)&&$pjok){
         // Refresh PJOK from its selected assignment, never from an unrelated teacher or period.
         $selectedPjok=[];
