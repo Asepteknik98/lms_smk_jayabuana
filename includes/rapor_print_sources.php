@@ -154,7 +154,8 @@ function rapor_description_sources(array $sources,int $level,array $rows=[]): ar
         $mapped['Membatik']=count($mulokSources)===1?(string)$mulokSources[0]['deskripsi']:'';
     }
     $remedial=[];foreach($sources as $source)if(!empty($source['remedial_selesai']))$remedial[(int)$source['pengajaran_id']]=75.0;
-    return ['ids'=>$ids,'titles'=>$mapped,'remedial'=>$remedial];
+    $assignments=[];foreach($sources as $source)$assignments[(int)$source['pengajaran_id']]=array_intersect_key($source,array_flip(['nilai_akhir','nama_guru','deskripsi','peringatan']));
+    return ['ids'=>$ids,'titles'=>$mapped,'remedial'=>$remedial,'assignments'=>$assignments];
 }
 
 /** Keep the homeroom editor aligned with the same final Coding source used for print. */

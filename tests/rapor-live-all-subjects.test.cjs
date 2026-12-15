@@ -1,0 +1,27 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const {spawnSync}=require('node:child_process');
+test('All selected regular subjects follow saved teacher updates across grades 10/11/12 without rewriting reports',()=>{
+const php=String.raw`<?php
+require 'tests/fixtures/rapor-autosave-setup.php';require 'includes/rapor_print_data.php';require 'includes/rapor_print_view.php';$_SESSION=['user_id'=>900,'role_id'=>1];
+$db->exec("INSERT INTO mapel(id,kode_mapel,nama_mapel,kelompok) VALUES(3,'EN','Bahasa Inggris','Umum'),(4,'EX','Mapel Tambahan','Kejuruan');
+INSERT INTO pengajaran(id,guru_id,mapel_id,kelas_id,tahun_ajaran,semester,kkm) VALUES(4,1,3,1,'2026/2027','Ganjil',75),(5,2,2,1,'2026/2027','Ganjil',75),(6,1,4,1,'2026/2027','Ganjil',75),(7,1,2,1,'2026/2027','Genap',75);
+INSERT INTO komponen_penilaian(id,pengajaran_id,nama_komponen,bobot,urutan) VALUES(4,4,'UTS',100,1),(5,5,'UTS',100,1),(6,6,'UTS',100,1),(7,7,'UTS',100,1);
+INSERT INTO nilai_komponen(komponen_id,siswa_id,nilai) VALUES(4,1,76.5),(5,1,99),(6,1,0),(7,1,100);
+INSERT INTO capaian_penilaian(komponen_id,siswa_id,deskripsi,saran) VALUES(4,1,'Capaian Inggris',''),(5,1,'Guru berbeda',''),(6,1,'Capaian tambahan','')");
+$saved=$db->query('SELECT * FROM rapor_mapel ORDER BY id')->fetchAll();$grades=$db->query('SELECT * FROM nilai_komponen ORDER BY id')->fetchAll();$r=rapor_load($db,1);
+foreach([[2,'Bahasa Indonesia'],[4,'Bahasa Inggris'],[6,'Mapel Tambahan']] as [$pid,$name])$r['mapel'][]=['pengajaran_id'=>$pid,'nama_mapel'=>$name,'nama_guru'=>'Nama lama','nilai_akhir'=>null,'deskripsi'=>'Deskripsi lama','kelompok'=>'Umum','saran'=>''];
+foreach([10,11,12] as $level){$r['nama_kelas']=$level.' TKJ 1';$r['print_source_values']=rapor_print_source_values($db,$r,$teachers,$descriptions);$r['print_source_teachers']=$teachers;$r['print_source_descriptions']=$descriptions;
+$rows=rapor_print_apply_source_values($r['mapel'],$r);$byId=array_column($rows,null,'pengajaran_id');ck($byId[1]['nilai_akhir']===82.0,'Math current mark');ck($byId[2]['nilai_akhir']===95.0&&$byId[2]['nama_guru']==='Guru Satu','Indonesian follows selected teacher, never other teacher99');ck($byId[4]['nilai_akhir']===76.5&&$byId[4]['deskripsi']==='Capaian Inggris','English live source');ck($byId[6]['nilai_akhir']===0.0,'Additional subject zero preserved');
+$source=rapor_sources($db,1,1,'2026/2027','Ganjil','UTS');$editor=rapor_apply_live_assignments($r['mapel'],$source);ck(array_column($editor,'nilai_akhir')===array_column($rows,'nilai_akhir'),'Editor agrees with print');}
+ck($db->query('SELECT * FROM nilai_komponen ORDER BY id')->fetchAll()===$grades,'Read-only refresh never changes teacher grades');ck($db->query('SELECT * FROM rapor_mapel ORDER BY id')->fetchAll()===$saved,'Existing reports remain intact');
+// Simulate the teacher saving a new score and description while the report stays unchanged.
+$db->exec("UPDATE nilai_komponen SET nilai=81.85 WHERE komponen_id=3 AND siswa_id=1;UPDATE capaian_penilaian SET deskripsi='Capaian terbaru Bahasa Indonesia' WHERE komponen_id=3 AND siswa_id=1");$afterTeacher=$db->query('SELECT * FROM nilai_komponen ORDER BY id')->fetchAll();
+foreach([10,11,12] as $level){$r['nama_kelas']=$level.' TKJ 1';$r['print_source_values']=rapor_print_source_values($db,$r,$teachers,$descriptions);$r['print_source_descriptions']=$descriptions;$r['print_source_teachers']=$teachers;
+$rows=rapor_print_apply_source_values($r['mapel'],$r);$bi=array_values(array_filter($rows,fn($row)=>$row['nama_mapel']==='Bahasa Indonesia'))[0];ck($bi['nilai_akhir']===81.85&&$bi['deskripsi']==='Capaian terbaru Bahasa Indonesia','Reopening reads teacher update without resaving report');
+ob_start();rapor_print_render($r);$html=ob_get_clean();$doc=new DOMDocument;libxml_use_internal_errors(true);$doc->loadHTML($html);$xp=new DOMXPath($doc);$cell=$xp->query('//tr[@data-grade-row][td/div[@class="subject-name"]="Bahasa Indonesia"]/td[@class="score"]');ck($cell->length===1&&$cell[0]->textContent==='82','Updated print mark rounds82 for grade'.$level);
+}
+$other=$r;$other['siswa_id']=2;$other['print_source_values']=rapor_print_source_values($db,$other,$teachers,$descriptions);$other['print_source_descriptions']=$descriptions;$other['print_source_teachers']=$teachers;$rows=rapor_print_apply_source_values($other['mapel'],$other);$byId=array_column($rows,null,'pengajaran_id');ck($byId[2]['nilai_akhir']===96.0,'Other student isolated');
+$other=$r;$other['semester']='Genap';$other['print_source_values']=rapor_print_source_values($db,$other,$teachers,$descriptions);$other['print_source_descriptions']=$descriptions;$rows=rapor_print_apply_source_values($other['mapel'],$other);$byId=array_column($rows,null,'pengajaran_id');ck($byId[2]['nilai_akhir']===null,'Wrong-period assignment never borrows grade100');
+$db->exec('DELETE FROM nilai_komponen WHERE komponen_id=3 AND siswa_id=1');$r['print_source_values']=rapor_print_source_values($db,$r,$teachers,$descriptions);$r['print_source_descriptions']=$descriptions;$rows=rapor_print_apply_source_values($r['mapel'],$r);$byId=array_column($rows,null,'pengajaran_id');ck($byId[2]['nilai_akhir']===null,'Incomplete mark remains empty rather than using other teacher');
+ck($db->query('SELECT * FROM rapor_mapel ORDER BY id')->fetchAll()===$saved,'No report writes across all reloads');echo 'OK';`;
+const r=spawnSync('C:/xampp/php/php.exe',[],{input:php,encoding:'utf8'});assert.equal(r.status,0,r.stderr+r.stdout);assert.equal(r.stdout,'OK');
+});

@@ -88,9 +88,25 @@ function rapor_print_template_rows(array $saved,array $report=[]): array {
     usort($rows,static fn($a,$b)=>$a['sort']<=>$b['sort']);return array_column($rows,'row');
 }
 
+/** Read current values by the saved teaching ID; never update the stored report. */
+function rapor_apply_live_assignments(array $rows,array $sources): array {
+    foreach($rows as &$row){
+        $pid=(int)($row['pengajaran_id']??0);
+        if(!$pid)continue; // Legacy/manual rows without a source retain their saved data.
+        $source=$sources[$pid]??null;
+        $row['nilai_akhir']=$source['nilai_akhir']??null;
+        if($source!==null){
+            $row['nama_guru']=$source['nama_guru']??($row['nama_guru']??'');
+            $row['deskripsi']=$source['deskripsi']??'';
+            $row['peringatan']=$source['peringatan']??'';
+        }else $row['peringatan']='Pengajaran sumber tidak tersedia untuk siswa, kelas, atau periode rapor ini.';
+    }unset($row);return $rows;
+}
+
 /** Apply print values and explicitly mapped teachers without rewriting saved records. */
 function rapor_print_apply_source_values(array $rows,array $report): array {
     if(empty($report['print_source_values'])&&empty($report['print_source_descriptions']))return $rows;
+    if(array_key_exists('assignments',$report['print_source_descriptions']??[]))$rows=rapor_apply_live_assignments($rows,$report['print_source_descriptions']['assignments']);
     $values=$report['print_source_values']??[];$level=rapor_print_level($report);
     $vocational=$level===10?'Dasar-Dasar Program Keahlian':'Konsentrasi Keahlian';$seenVocational=false;$result=[];
     foreach($rows as $row){

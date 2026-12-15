@@ -92,6 +92,7 @@ if($posted&&is_array($posted['mapel']??null)){
         if($row){$row['id']=$mid;$row['refresh']=!empty($m['refresh']);$rows[]=$row;}
     }
 }
+$rows=rapor_apply_live_assignments($rows,$sources);
 foreach($rows as &$remedialRow)if(!empty($sources[(int)($remedialRow['pengajaran_id']??0)]['remedial_selesai']))$remedialRow['nilai_akhir']=75.0;unset($remedialRow);
 $vocationalLevel=rapor_print_level(is_array($identity)?$identity:($report??[]));
 $rows=rapor_vocational_live_rows($rows,$sources,$vocationalLevel);
