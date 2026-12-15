@@ -15,7 +15,7 @@ foreach(['siswa','kelas','guru','mapel','pengajaran','komponen_penilaian','nilai
     $db->exec(str_replace('CREATE TABLE','CREATE TEMPORARY TABLE',$ddl));
 }
 $db->exec("INSERT INTO guru(id,user_id,nama_lengkap) VALUES(1,1,'Guru Contoh')");
-foreach([1=>['X','PJOK','Pencak Silat'],2=>['XI','Seni Budaya','Membatik'],3=>['XII','Produk Kreatif dan Kewirausahaan','Rampak Bedug']] as $id=>[$level,$subject,$title]){
+foreach([1=>['X','PJOK','Pencak Silat'],2=>['XI','MUATAN LOKAL','Membatik'],3=>['XII','Produk Kreatif dan Kewirausahaan','Rampak Bedug']] as $id=>[$level,$subject,$title]){
     $db->prepare('INSERT INTO kelas(id,nama_kelas,tingkat,jurusan) VALUES(?,?,?,?)')->execute([$id,$level.' A',$level,'TKJ']);
     $db->prepare('INSERT INTO siswa(id,user_id,kelas_id,nis,nisn,nama_lengkap) VALUES(?,?,?,?,?,?)')->execute([$id,$id,$id,'00'.$id,'000'.$id,'Contoh '.$level]);
     $db->prepare("INSERT INTO mapel(id,kode_mapel,nama_mapel,kelompok) VALUES(?,?,?,'Umum')")->execute([$id,'UJI'.$id,$subject]);

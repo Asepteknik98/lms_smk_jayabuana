@@ -59,6 +59,13 @@ function rapor_print_source_values(PDO $db,array $report,?array &$teachers=null,
         $teachers[$vocationalTitle]=$selectedVocational!==null?(string)$selectedVocational['nama_guru']:'';
         $teachers['Mata Pelajaran Pilihan']=$teachers[$vocationalTitle];
     }
+    if($level===11){
+        $mulokSources=array_values(array_filter($sources,static fn(array $source):bool=>rapor_print_subject_key((string)$source['nama_mapel'])==='muatanlokal'));
+        $mulokSource=count($mulokSources)===1?$mulokSources[0]:null;
+        $values['Membatik']=$mulokSource['nilai_akhir']??null;
+        $teachers['Membatik']=$mulokSource['nama_guru']??'';
+        $descriptions['titles']['Membatik']=$mulokSource['deskripsi']??'';
+    }
     return $values;
 }
 
@@ -75,6 +82,10 @@ function rapor_description_sources(array $sources,int $level): array {
     $coding=[];foreach($sources as $source)if(rapor_print_subject_key($source['nama_mapel'])===rapor_print_subject_key('Koding dan Kecerdasan Artifisial'))$coding[]=(string)($source['deskripsi']??'');
     $mapped['Informatika']=count($coding)===1?$coding[0]:'';
     if($level>=11)$mapped['Mata Pelajaran Pilihan']=$mapped[$vocational]??'';
+    if($level===11){
+        $mulokSources=array_values(array_filter($sources,static fn(array $source):bool=>rapor_print_subject_key((string)$source['nama_mapel'])==='muatanlokal'));
+        $mapped['Membatik']=count($mulokSources)===1?(string)$mulokSources[0]['deskripsi']:'';
+    }
     $remedial=[];foreach($sources as $source)if(!empty($source['remedial_selesai']))$remedial[(int)$source['pengajaran_id']]=75.0;
     return ['ids'=>$ids,'titles'=>$mapped,'remedial'=>$remedial];
 }

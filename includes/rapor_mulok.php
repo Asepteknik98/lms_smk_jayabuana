@@ -11,7 +11,7 @@ function rapor_mulok(PDO $db,array $report): ?array {
     }
     $rules=[
         'X'=>['Pencak Silat',['pjok','pendidikanjasmaniolahragadankesehatan']],
-        'XI'=>['Membatik',['senibudaya']],
+        'XI'=>['Membatik',['muatanlokal']],
         'XII'=>['Rampak Bedug',['pkk','produkkreatifdankewirausahaan']]
     ];
     $level=['10'=>'X','11'=>'XI','12'=>'XII'][$level]??$level;
