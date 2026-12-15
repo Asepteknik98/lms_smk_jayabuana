@@ -43,7 +43,7 @@ foreach([1=>['X','PJOK','Pencak Silat'],2=>['XI','MUATAN LOKAL','Membatik'],3=>[
 
     $r['mulok']=rapor_mulok($db,$r);$r['mapel']=[['nama_mapel'=>$subject,'nama_guru'=>'Guru Contoh','kelompok'=>'Umum','nilai_akhir'=>80,'deskripsi'=>'Capaian','saran'=>'Saran']];
     ob_start();rapor_print_render($r);$filled=ob_get_clean();
-    ck(str_contains($filled,$title)&&str_contains($filled,'class="score">94</td>'),'Live Mulok shown in print');
+    ck($level==='XII'?!str_contains($filled,$title):(str_contains($filled,$title)&&str_contains($filled,'class="score">94</td>')),'Mulok visible for X/XI and hidden for XII');
     unset($r['mulok'],$r['mapel']);
     ck(serialize($r)===$before,'Report snapshot untouched');
     $other=$r;$other['jenis']='UAS';ck((float)rapor_mulok($db,$other)['nilai_akhir']===94.0,'UAS uses same final semester score');
@@ -56,7 +56,7 @@ foreach([1=>['X','PJOK','Pencak Silat'],2=>['XI','MUATAN LOKAL','Membatik'],3=>[
     $r['mulok']=rapor_mulok($db,$r);ck($r['mulok']['nilai_akhir']===null,'Missing source is null');
     $r['mapel']=[['nama_mapel'=>$subject,'nama_guru'=>'Guru Contoh','kelompok'=>'Umum','nilai_akhir'=>80,'deskripsi'=>'Capaian','saran'=>'Saran']];
     ob_start();rapor_print_render($r);$html=ob_get_clean();
-    ck(str_contains($html,$title)&&str_contains($html,'C. Muatan Lokal')&&str_contains($html,'class="score">&mdash;'),'Preview / print / browser PDF missing marker');
+    ck($level==='XII'?(!str_contains($html,$title)&&!str_contains($html,'C. Muatan Lokal')):(str_contains($html,$title)&&str_contains($html,'C. Muatan Lokal')&&str_contains($html,'class="score">&mdash;')),'Missing Mulok marker for X/XI and hidden section for XII');
     ck(str_contains($html,'<th>RATA-RATA</th><td>80</td>'),'Mulok not double counted');
     $db->prepare('DELETE FROM pengajaran WHERE id=?')->execute([$id]);
     ck(rapor_mulok($db,$r)['nilai_akhir']===null,'Missing source subject');

@@ -21,9 +21,11 @@ function rapor_print_source_values(PDO $db,array $report,?array &$teachers=null,
     $descriptions=rapor_description_sources($sources,$level);
     $vocationalTitle=$level===10?'Dasar-Dasar Program Keahlian':'Konsentrasi Keahlian';
     $ipasTitle='Projek Ilmu Pengetahuan Alam & Sosial';
-    $pancasila=[];$vocational=[];$ipas=[];$coding=[];
+    $pjokTitle='Pendidikan Jasmani, Olahraga & Kesehatan';
+    $pjok=[];$pancasila=[];$vocational=[];$ipas=[];$coding=[];
     foreach($sources as $source){
         $title=rapor_print_subject_title($source['nama_mapel'],$level);
+        if($title===$pjokTitle)$pjok[(int)$source['pengajaran_id']]=$source;
         if($title==='Pendidikan Pancasila')$pancasila[]=$source;
         if($title===$vocationalTitle)$vocational[]=$source;
         if($title===$ipasTitle)$ipas[]=$source;
@@ -40,6 +42,19 @@ function rapor_print_source_values(PDO $db,array $report,?array &$teachers=null,
     $pancasilaValue=count($pancasila)===1?rapor_print_source_average($pancasila):null;
     $values=['Pendidikan Pancasila'=>$pancasilaValue,$vocationalTitle=>rapor_print_source_average($vocational),$ipasTitle=>count($ipas)===1?rapor_print_source_average($ipas):null];
     if(count($pancasila)===1){$teachers['Pendidikan Pancasila']=(string)$pancasila[0]['nama_guru'];$descriptions['titles']['Pendidikan Pancasila']=(string)$pancasila[0]['deskripsi'];if($level<=11)$descriptions['titles']['Sejarah']=(string)$pancasila[0]['deskripsi'];}
+    if(($level===10||$level===11)&&$pjok){
+        // Refresh PJOK from its selected assignment, never from an unrelated teacher or period.
+        $selectedPjok=[];
+        foreach($report['mapel']??[] as $saved){
+            if(rapor_print_subject_title((string)$saved['nama_mapel'],$level)!==$pjokTitle)continue;
+            $selectedPid=(int)($saved['pengajaran_id']??0);
+            if(isset($pjok[$selectedPid]))$selectedPjok[$selectedPid]=$pjok[$selectedPid];
+        }
+        $pjokSource=count($selectedPjok)===1?reset($selectedPjok):(count($pjok)===1?reset($pjok):null);
+        $values[$pjokTitle]=$pjokSource['nilai_akhir']??null;
+        $teachers[$pjokTitle]=$pjokSource['nama_guru']??'';
+        $descriptions['titles'][$pjokTitle]=$pjokSource['deskripsi']??'';
+    }
     if($level<=11){$values['Sejarah']=$pancasilaValue;$teachers['Sejarah']=count($pancasila)===1?(string)$pancasila[0]['nama_guru']:'';}
     $values['Informatika']=count($coding)===1?rapor_print_source_average($coding):null;
     $teachers['Informatika']=count($coding)===1?(string)$coding[0]['nama_guru']:'';
