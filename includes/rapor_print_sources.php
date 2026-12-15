@@ -45,7 +45,20 @@ function rapor_print_source_values(PDO $db,array $report,?array &$teachers=null,
     $teachers['Informatika']=count($coding)===1?(string)$coding[0]['nama_guru']:'';
     $values['Koding dan Kecerdasan Artifisial']=$values['Informatika'];
     $teachers['Koding dan Kecerdasan Artifisial']=$teachers['Informatika'];
-    if($level>=11)$values['Mata Pelajaran Pilihan']=$values[$vocationalTitle];
+    if($level>=11){
+        $values['Mata Pelajaran Pilihan']=$values[$vocationalTitle];
+        // Follow the single assignment on the vocational row retained by the print template.
+        $selectedVocational=null;
+        foreach($report['mapel']??[] as $saved){
+            if(rapor_print_subject_title((string)$saved['nama_mapel'],$level)!==$vocationalTitle)continue;
+            $selectedPid=(int)($saved['pengajaran_id']??0);
+            $selectedVocational=$sources[$selectedPid]??null;
+            break;
+        }
+        if($selectedVocational===null&&count($vocational)===1)$selectedVocational=$vocational[0];
+        $teachers[$vocationalTitle]=$selectedVocational!==null?(string)$selectedVocational['nama_guru']:'';
+        $teachers['Mata Pelajaran Pilihan']=$teachers[$vocationalTitle];
+    }
     return $values;
 }
 
