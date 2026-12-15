@@ -69,6 +69,10 @@ function rapor_print_render(array $r): void {
         if(!$hasMulok)$rows[]=$r['mulok'];
     }
     $rows=rapor_print_apply_source_values(rapor_print_template_rows($rows,$r),$r);
+    // Presentation only: regular grade 12 no longer displays the local-content section.
+    if(rapor_print_level($r)===12)$rows=array_values(array_filter($rows,static fn(array $row):bool=>
+        rapor_print_group_title((string)($row['kelompok']??''))!=='C. Muatan Lokal'
+        &&rapor_print_subject_title((string)($row['nama_mapel']??''),12)!=='Rampak Bedug'));
     if(!empty($r['print_source_values'])){
         // Totals follow the displayed academic values; derived Mulok is not counted twice.
         $academic=array_values(array_filter($rows,static fn($row)=>$row['kelompok']!=='Mulok'&&empty($row['mulok_otomatis'])));
