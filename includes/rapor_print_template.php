@@ -32,7 +32,7 @@ function rapor_print_subject_title(string $name,int $level): ?string {
         'Projek Ilmu Pengetahuan Alam & Sosial'=>['Ilmu Pengetahuan Sosial','IPS','Project Ilmu Pengetahuan Alam dan Sosial','IPAS','Projek IPAS','Proyek IPAS','Project IPAS','Projek Ilmu Pengetahuan Alam dan Sosial','Proyek Ilmu Pengetahuan Alam dan Sosial','Ilmu Pengetahuan Alam dan Sosial'],
         'Dasar-Dasar Program Keahlian'=>['Dasar Dasar Kejuruan','Dasar Program Keahlian'],
         'Konsentrasi Keahlian'=>['Kejuruan'],
-        'Kreativitas, Inovasi & Kewirausahaan'=>['KIK','PKK','Produk Kreatif dan Kewirausahaan','Projek Kreatif dan Kewirausahaan','Proyek Kreatif dan Kewirausahaan','Kreativitas Inovasi dan Kewirausahaan'],
+        'Kreativitas, Inovasi & Kewirausahaan'=>['KIK','PKK','Produk Kreatif dan Kewirausahaan','Projek Kreatif dan Kewirausahaan','Proyek Kreatif dan Kewirausahaan','Kreativitas Inovasi dan Kewirausahaan','Kreatifitas Inovasi dan Kewirausahaan'],
         'Mata Pelajaran Pilihan'=>['Mapel Pilihan','Pelajaran Pilihan'],
         'Pencak Silat'=>[], 'Membatik'=>['Batik'], 'Rampak Bedug'=>[]
     ];
@@ -56,6 +56,14 @@ function rapor_print_template_rows(array $saved,array $report=[]): array {
     $level=rapor_print_level($report);$curriculum=rapor_print_curriculum($level);
     // Hide this subject on printed reports while retaining its stored data.
     $saved=array_values(array_filter($saved,static fn(array $row):bool=>rapor_print_subject_title((string)($row['nama_mapel']??''),$level)!=='Seni & Budaya'));
+    // A legacy spelling must use its real source row instead of an empty curriculum duplicate.
+    $entrepreneurship='Kreativitas, Inovasi & Kewirausahaan';
+    $hasEntrepreneurshipData=false;
+    foreach($saved as $row)if(rapor_print_subject_title((string)($row['nama_mapel']??''),$level)===$entrepreneurship
+        && (($row['nilai_akhir']??null)!==null||trim((string)($row['nama_guru']??''))!==''||trim((string)($row['deskripsi']??''))!==''))$hasEntrepreneurshipData=true;
+    if($hasEntrepreneurshipData)$saved=array_values(array_filter($saved,static fn(array $row):bool=>
+        rapor_print_subject_title((string)($row['nama_mapel']??''),$level)!==$entrepreneurship
+        ||($row['nilai_akhir']??null)!==null||trim((string)($row['nama_guru']??''))!==''||trim((string)($row['deskripsi']??''))!==''));
     if(!$saved&&!$curriculum){
         $rows=[];for($i=0;$i<9;$i++)$rows[]=['nama_mapel'=>'','kelompok'=>$i<4?'Umum':'Kejuruan','nama_guru'=>'','nilai_akhir'=>null,'deskripsi'=>'','saran'=>''];return $rows;
     }
