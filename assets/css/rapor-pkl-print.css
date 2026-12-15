@@ -14,3 +14,10 @@
 /* Keep workplace identity labels on one line, including in compact F4 output. */
 .pkl-identities dl:last-child{grid-template-columns:43mm minmax(0,1fr)}
 .pkl-identities dl:last-child dt{white-space:nowrap;overflow-wrap:normal}
+
+/* PKL signature order matches the regular report; names share one baseline. */
+.pkl-signatures{grid-template-columns:repeat(3,minmax(0,1fr));gap:5mm}
+.pkl-signatures>div{display:grid;grid-template-rows:minmax(13mm,auto) 16mm auto;min-width:0;align-content:start;break-inside:avoid;page-break-inside:avoid}
+.pkl-signatures .pkl-signature-heading{min-height:13mm;overflow-wrap:anywhere}
+.pkl-signatures strong{align-self:start;overflow-wrap:anywhere;line-height:1.2}
+.pkl-parent-name{white-space:nowrap}
