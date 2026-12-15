@@ -120,7 +120,8 @@ function rapor_apply_source_descriptions(array $rows,array $report): array {
     $mappedTitles=['Sejarah','Informatika','Mata Pelajaran Pilihan',$level===10?'Dasar-Dasar Program Keahlian':'Konsentrasi Keahlian'];
     if($level===11)$mappedTitles[]='Membatik';
     foreach($rows as &$row){$title=rapor_print_subject_title((string)$row['nama_mapel'],$level);$id=(int)($row['pengajaran_id']??0);
-        if(in_array($title,$mappedTitles,true)&&array_key_exists($title,$map['titles']??[]))$row['deskripsi']=$map['titles'][$title];
+        if($title===($level===10?'Dasar-Dasar Program Keahlian':'Konsentrasi Keahlian')&&$id&&array_key_exists($id,$map['ids']??[]))$row['deskripsi']=$map['ids'][$id];
+        elseif(in_array($title,$mappedTitles,true)&&array_key_exists($title,$map['titles']??[]))$row['deskripsi']=$map['titles'][$title];
         elseif($id&&array_key_exists($id,$map['ids']??[]))$row['deskripsi']=$map['ids'][$id];
         elseif(!empty($row['print_placeholder'])&&array_key_exists($title,$map['titles']??[]))$row['deskripsi']=$map['titles'][$title];
     }unset($row);return $rows;
