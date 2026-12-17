@@ -61,7 +61,7 @@
         }
         document.body.classList.add('print-ready'); button.disabled = false;
         if (pdfButton) pdfButton.disabled = false;
-        status.textContent = `Siap: ${reports.length} siswa, ${reports.length * 2} halaman F4 (210 × 330 mm). Setiap siswa dimulai pada halaman baru.`;
+        status.textContent = `Siap: ${reports.length} siswa, ${reports.length * 2} halaman untuk dicetak pada F4 (215 × 330 mm). Setiap siswa dimulai pada halaman baru.`;
         status.classList.remove('error');
     }
     button.addEventListener('click', () => { layout(); if (!button.disabled) window.print(); });

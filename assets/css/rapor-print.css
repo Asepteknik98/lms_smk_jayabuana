@@ -70,8 +70,8 @@ table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px so
 
 /* Compact native-print margins only; the download layout above stays unchanged. */
 @media print{
- @page{size:210mm 330mm;margin:0}
- .sheet{width:210mm;height:330mm;margin:0;padding:5mm;border:0;outline:none;box-shadow:none}
+ @page{size:215mm 330mm;margin:0}
+ .sheet{width:215mm;height:330mm;margin:0;padding:5mm;border:0;outline:none;box-shadow:none}
  .sheet .sheet-content{height:313mm;padding:0}
  .sheet .page-footer{left:5mm;right:5mm;bottom:5mm}
 }
