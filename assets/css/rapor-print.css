@@ -51,3 +51,27 @@ table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px so
 .report .academic-title{text-transform:none}
 
 .grades .kktp{text-align:center;vertical-align:middle;white-space:nowrap}
+
+.print-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.print-toolbar #download-pdf-button{background:#247354}
+.pdf-download-status{background:#edf6f0;border-color:#a9cbbb;color:#24543d}
+.pdf-download-status[hidden]{display:none!important}
+@media(max-width:760px){.print-toolbar{flex-wrap:wrap;gap:12px;padding:12px 16px}.print-toolbar>div:not(.print-actions){flex-basis:100%;order:3}.print-actions{margin-left:auto}.print-toolbar .print-actions button{min-height:44px;padding:10px 13px}}
+@media print{.pdf-download-status{display:none!important}}
+
+/* Remove only the outer page frame; worksheet cell borders remain intact. */
+.sheet{border:0;outline:none}
+
+/* F4 with 5 mm print margins and 2 mm inner spacing (about 7 mm to the content). */
+@page{size:210mm 330mm;margin:5mm}
+.sheet{width:200mm;height:319mm;padding:2mm}
+.sheet .sheet-content{height:307mm;padding:0}
+.sheet .page-footer{left:2mm;right:2mm;bottom:2mm}
+
+/* Compact native-print margins only; the download layout above stays unchanged. */
+@media print{
+ @page{size:210mm 330mm;margin:0}
+ .sheet{width:210mm;height:330mm;margin:0;padding:5mm;border:0;outline:none;box-shadow:none}
+ .sheet .sheet-content{height:313mm;padding:0}
+ .sheet .page-footer{left:5mm;right:5mm;bottom:5mm}
+}

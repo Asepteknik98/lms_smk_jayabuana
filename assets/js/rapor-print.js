@@ -8,6 +8,9 @@
     });
     const status = document.getElementById('layout-status');
     const button = document.getElementById('print-button');
+    const pdfButton = document.getElementById('download-pdf-button');
+    const pdfStatus = document.getElementById('pdf-download-status');
+    let exporting = false;
     function fill(body, items) {
         if (!items.length) return;
         body.replaceChildren(); let group = null, number = 0;
@@ -43,7 +46,9 @@
         return false;
     }
     function layout() {
+        if (exporting) return;
         button.disabled = true;
+        if (pdfButton) pdfButton.disabled = true;
         // Print media hides unready reports. Keep them measurable during validation.
         document.body.classList.add('print-measuring');
         document.body.classList.remove('print-ready');
@@ -55,10 +60,28 @@
             status.classList.add('error'); return;
         }
         document.body.classList.add('print-ready'); button.disabled = false;
+        if (pdfButton) pdfButton.disabled = false;
         status.textContent = `Siap: ${reports.length} siswa, ${reports.length * 2} halaman F4 (210 × 330 mm). Setiap siswa dimulai pada halaman baru.`;
         status.classList.remove('error');
     }
     button.addEventListener('click', () => { layout(); if (!button.disabled) window.print(); });
+    pdfButton?.addEventListener('click', async () => {
+        layout();
+        if (pdfButton.disabled || exporting) return;
+        exporting=true; button.disabled=true; pdfButton.disabled=true;
+        pdfButton.setAttribute('aria-busy','true');
+        pdfStatus.hidden=false; pdfStatus.classList.remove('error');
+        try {
+            if (!window.RaporPdf) throw new Error('Komponen PDF belum tersedia. Muat ulang halaman.');
+            await window.RaporPdf.download(pdfButton.dataset.filename || 'Rapor_Siswa.pdf', message => { pdfStatus.textContent=message; });
+        } catch (error) {
+            pdfStatus.textContent=error.message || 'PDF belum berhasil dibuat. Silakan coba kembali.';
+            pdfStatus.classList.add('error');
+        } finally {
+            exporting=false; pdfButton.removeAttribute('aria-busy'); layout();
+        }
+    });
     window.addEventListener('beforeprint', layout);
+    window.addEventListener('afterprint', layout);
     Promise.all([document.fonts.ready, ...[...document.images].map(img => img.complete ? Promise.resolve() : new Promise(resolve => { img.addEventListener('load', resolve, {once:true}); img.addEventListener('error', resolve, {once:true}); }))]).then(layout);
 })();
