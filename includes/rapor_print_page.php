@@ -39,7 +39,7 @@ if($batch&&$missing)$warnings[]='Belum memiliki rapor tersimpan dan tidak ikut d
 $pdfName='Rapor_'.($reports?($batch?$className:$reports[0]['nama_siswa']).'_'.$reports[0]['jenis'].'_'.$reports[0]['semester'].'_'.$reports[0]['tahun_ajaran']:'Siswa');
 $pdfName=preg_replace('/[^\p{L}\p{N}_.-]+/u','_', $pdfName).'.pdf';
 ?>
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rapor<?= $reports?' - '.rapor_print_escape($batch?$className:$reports[0]['nama_siswa']):'' ?></title><link rel="stylesheet" href="../assets/css/rapor-print.css?v=22"></head>
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rapor<?= $reports?' - '.rapor_print_escape($batch?$className:$reports[0]['nama_siswa']):'' ?></title><link rel="stylesheet" href="../assets/css/rapor-print.css?v=23"></head>
 <body>
 <nav class="print-toolbar"><a href="<?= rapor_print_escape($back) ?>">Kembali ke rapor</a><div><strong><?= $batch?'Cetak satu kelas — '.rapor_print_escape($className):'Cetak per siswa' ?></strong><p><?= count($reports) ?> siswa · <?= count($reports)*2 ?> halaman F4. Pilih F4 210 × 330 mm, skala 100%, dan nonaktifkan header/footer browser.</p></div><div class="print-actions"><button type="button" id="print-button" disabled>Cetak</button><button type="button" id="download-pdf-button" data-filename="<?= rapor_print_escape($pdfName) ?>" disabled>Unduh PDF</button></div></nav>
 <p class="notice pdf-download-status" id="pdf-download-status" role="status" aria-live="polite" hidden></p>

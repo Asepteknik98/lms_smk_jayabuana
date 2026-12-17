@@ -75,3 +75,7 @@ table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px so
  .sheet .sheet-content{height:313mm;padding:0}
  .sheet .page-footer{left:5mm;right:5mm;bottom:5mm}
 }
+
+/* Keep the approval label above the signature image, including canvas PDF capture. */
+.head-signature .signature-heading,.head-signature>strong{position:relative;z-index:2}
+.head-signature .signature-space{z-index:1}
